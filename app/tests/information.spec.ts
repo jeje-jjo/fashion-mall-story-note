@@ -3,25 +3,21 @@ import { expect, test } from "@playwright/test";
 test("의류 상세에서 제작·활용·속성·궁합을 함께 보고 직접 수정한다", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 900 });  // 12-02부터 옷 상세 펼침은 휴대폰 폭에서만
   await page.goto("./");
   await page.locator('[data-cst="전체 옷"]:visible').click();
   if (!(await page.locator("#cloQ").count())) await page.locator('[data-act="cloqopen"]').click();
   await page.locator("#cloQ").fill("체크 A라인");
   await page.locator('[data-oclo="143"]').first().click();
   const detail = page.locator("#clothesList .detail");
-  for (const title of ["만드는 법", "이 옷이 필요한 곳", "의류 정보", "스타일 점수", "상의·하의 궁합"]) {
-    await expect(detail.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  }
-  await expect(detail).toContainText("1,560 G");
-  await expect(detail).toContainText("0/3 완료");
-  await expect(detail).toContainText("잘 어울리는 옷");
-  await expect(detail).toContainText("피해야 할 조합");
+  // 12-02 상세 새 틀: 수치 + 만드는 법만
+  await expect(detail.getByRole("heading", { name: "만드는 법", exact: true })).toBeVisible();
+  await expect(detail).toContainText("1,560G");
   await detail.getByRole("button", { name: "정보 수정", exact: true }).click();
   await page.locator("#cf-o-143").selectOption({ label: "리본" });
   await page.getByRole("button", { name: "변경사항 저장" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(detail.locator(".fact-rows").first()).toContainText("리본");
-  await expect(detail.getByRole("heading", { name: "상의·하의 궁합" })).toBeVisible();
+  await expect(detail.locator(".dv-recipe")).toContainText("리본");
   expect(errors).toEqual([]);
 });
 

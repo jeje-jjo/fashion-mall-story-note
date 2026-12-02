@@ -1235,3 +1235,61 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root .hsearch .swrap { min-width: 0; height: 100%; }
 :root:root .swrap > button.sclear { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); margin: 0; }
 :root:root:root .swrap { align-self: center; height: auto; }
+
+/* ===== 상세 새 틀(제제 2026-12-02, 옷 상세부터): 카드 안 카드 없음 · 얇은 구분선 · 작은 제목 · 핵심 먼저 ===== */
+:root:root:root .detail.item-detail.dv-host { background: color-mix(in srgb, var(--soft) 40%, var(--card)); border: 0; border-left: 3px solid color-mix(in srgb, var(--blue) 45%, var(--line)); border-radius: 0 10px 10px 0; box-shadow: none; padding: 12px 14px 10px; }
+:root:root .dv { font-size: 13px; color: var(--fg); }
+:root:root .dv-top { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+:root:root .dv-stats { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; font-size: 12px; color: var(--fg3); }
+:root:root .dv-stats > span { white-space: nowrap; }
+:root:root .dv-stats > span + span::before { content: "·"; margin: 0 7px; color: var(--line); color: color-mix(in srgb, var(--fg3) 60%, transparent); }
+:root:root .dv-stats b { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
+:root:root .dv-acts { display: flex; gap: 6px; flex: none; }
+:root:root .dv-acts .dv-ic { all: unset; box-sizing: border-box; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg2); cursor: pointer; font-size: 15px; line-height: 1; }
+:root:root .dv-acts .dv-ic .ui-icon, :root:root .dv-acts .dv-ic svg { width: 15px; height: 15px; }
+:root:root .dv-acts .dv-ic.clostar.on { color: #D9567A; border-color: color-mix(in srgb, #D9567A 40%, var(--line)); }
+:root:root[data-theme="dark"] .dv-acts .dv-ic.clostar.on { color: #F08AA8; }
+:root:root .dv-acts .dv-ic:focus-visible { outline: 2px solid color-mix(in srgb, var(--blue) 50%, transparent); outline-offset: 1px; }
+:root:root .dv-sec { padding: 10px 0 0; }
+:root:root .dv-main > .dv-sec + .dv-sec, :root:root .dv-side > .dv-sec + .dv-sec { margin-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+:root:root .dv-sec > h4 { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; color: var(--fg3); letter-spacing: 0; }
+:root:root .dv-kv { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 2px 0; line-height: 1.55; }
+:root:root .dv-kv > span { color: var(--fg3); font-size: 12px; }
+:root:root .dv-kv > b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+:root:root .dv small { color: var(--fg3); font-weight: 500; font-size: 11.5px; margin-left: 2px; }
+:root:root .dv small.ok, :root:root .dv span.ok { color: var(--blue-ink); }
+:root:root .dv-line { margin: 0; line-height: 1.6; color: var(--fg2); }
+:root:root .dv-line b { color: var(--fg); }
+:root:root .dv-recipe { display: flex; flex-wrap: wrap; gap: 6px; }
+:root:root .dv-rc { --c: var(--r-pat); font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 6px; color: color-mix(in srgb, var(--c) 72%, var(--fg)); background: color-mix(in srgb, var(--c) 11%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
+:root:root .dv-rc.r-mat { --c: var(--r-mat); } :root:root .dv-rc.r-opt { --c: var(--r-opt); }
+:root:root .dv-rc.off { border-style: dashed; background: transparent; color: var(--fg3); }
+:root:root .dv-empty { margin: 10px 0 0; font-size: 12px; color: var(--fg3); }
+:root:root .dv-more { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: baseline; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--fg2); }
+:root:root .dv-more small { font-weight: 400; }
+:root:root .dv-side { display: none; }
+:root:root .dv-grid.more .dv-side { display: block; }
+:root:root .dv-rec { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--card); }
+:root:root .dv-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); font-size: 11px; color: var(--fg3); }
+:root:root .dv-foot .text-action { font-size: 11.5px; }
+:root:root .dv .reference-block { margin-top: 8px; }
+@media (min-width: 740px) {
+  :root:root .dv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  :root:root .dv-grid .dv-side { display: block; grid-column: 2; grid-row: 1; padding-left: 28px; margin-left: -14px; border-left: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  :root:root .dv-grid .dv-more { display: none; }
+  :root:root .dv-grid .dv-main { grid-column: 1; grid-row: 1; }
+}
+/* 수치 줄: 가운뎃점 대신 간격(줄이 바뀌어도 앞에 점이 남지 않게) */
+:root:root .dv-stats { gap: 3px 14px; }
+:root:root .dv-stats > span + span::before { content: none; }
+:root:root:root .dv-grid { display: block; }
+
+/* 옷 줄(제제 2026-12-02): 넓은 화면은 펼침 없이 한 줄 + 줄 끝 동작(즐겨찾기·정보 수정·전투 추천). 휴대폰만 펼침 */
+:root:root .row-acts { display: none; }
+@media (min-width: 740px) {
+  :root:root #clothesList .row-acts { display: flex; gap: 6px; flex: none; align-items: center; margin-left: 8px; }
+  :root:root #clothesList .row-acts .dv-ic { all: unset; box-sizing: border-box; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg3); cursor: pointer; font-size: 14px; line-height: 1; }
+  :root:root #clothesList .row-acts .dv-ic svg { width: 14px; height: 14px; }
+  :root:root #clothesList .row-acts .dv-ic.clostar.on { color: #D9567A; border-color: color-mix(in srgb, #D9567A 40%, var(--line)); }
+  :root:root #clothesList .row-chev, :root:root #clothesList .item-detail { display: none !important; }
+}

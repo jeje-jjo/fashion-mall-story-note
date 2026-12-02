@@ -22,7 +22,8 @@ test("검색·다중 필터·완료·상세가 빌드된 엔진에서 동작한�
   await expect(target).toHaveAttribute("aria-pressed", "true");
   await page.locator(`[data-oclo="${id}"]`).first().click();
   await expect(page.locator(`[data-oclo="${id}"]`).first()).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#clothesList .detail")).toBeVisible();
+  // 12-02부터 넓은 화면은 옷 상세를 펼치지 않고 줄 끝 동작 버튼으로(휴대폰만 펼침)
+  await expect(page.locator("#clothesList .row-acts").first()).toBeVisible();
   for (const value of ["캐주얼", "스트리트"]) {
     await page.locator(`.filter-grid [data-ccat="${value}"]`).click();
     await expect(page.locator(`.filter-grid [data-ccat="${value}"]`)).toHaveAttribute("aria-pressed", "true");

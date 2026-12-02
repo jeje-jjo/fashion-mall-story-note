@@ -104,7 +104,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,itemCnt:S.itemCnt,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,dvMore:S.dvMore,itemCnt:S.itemCnt,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -1347,6 +1347,31 @@ async function saveBtFull(i){
   if (db) try{ await writeSerial(`battles/b${i}`, rec); }catch(e){ showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
 }
 /* 옷 상세 맨 위: 사이트 기준값 먼저(제제 원칙), 기록한 품질·매력(2026-10-30 영상)은 "기록 보기"로 연다 */
+/* ===== 옷 상세 새 틀(제제 2026-12-02): 안쪽 카드 없이 구분선·작은 제목. 수치 + 만드는 법만(새로 열리는 것~더 보기는 필요 없다고 해서 뺌).
+   동작(즐겨찾기·정보 수정·전투 추천)은 위 오른쪽 한곳, 누를 수 없는 건 글자로만 ===== */
+function cloDetailV2(c){
+  const st = c.site || {}, g = GS_BY[c.id], recordOpen = S.cloRecOpen === c.id;
+  const nf = v => v == null || v === "" ? null : (typeof v === "number" || /^\d+$/.test(String(v)) ? Number(v).toLocaleString("ko-KR") : String(v));
+  const stats = [["품질", nf(st.q)], ["인기", nf(st.pop)], ["가격", st.price != null ? `${nf(st.price)}G` : null], ["재고", nf(st.stock)], ["Tier", nf(st.tier)]].filter(([,v]) => v != null);
+  const on = (S.cloStar || []).includes(c.id), bi = battleOf(c);
+  const kv = rows => rows.filter(([,v]) => v != null && v !== "").map(([k, v]) => `<div class="dv-kv"><span>${esc(k)}</span><b>${v}</b></div>`).join("");
+  const sec = (title, body, cls = "") => body ? `<section class="dv-sec ${cls}"><h4>${esc(title)}</h4>${body}</section>` : "";
+  /* 만드는 법: 옷본·재료·옵션을 의류 필터 줄 색 글자 칩으로 */
+  const rc = (k, v, ok) => `<span class="dv-rc r-${k} ${ok ? "" : "off"}" title="${ok ? "열림" : "아직 안 고른 값"}">${esc(v || "없음")}</span>`;
+  const has = (v, L) => !v || v === "없음" || v === "???" || (L || []).includes(v);
+  const recipe = `<div class="dv-recipe">${rc("pat", c.p, has(c.p, S.cloPat))}${rc("mat", c.m, has(c.m, S.cloMat))}${rc("opt", c.o, has(c.o, S.cloOpt))}</div>`;
+  const acts = `<div class="dv-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button><button type="button" class="dv-ic" data-sheet="clo|${c.id}" aria-label="정보 수정" title="정보 수정">${ICON.pen}</button><button type="button" class="dv-ic" data-sheet="battle|${c.id}" aria-label="전투 추천 ${bi >= 0 ? "관리" : "추가"}" title="전투 추천">${ICON.sword}</button></div>`;
+  const records = g ? `<button class="text-action" data-clorec="${c.id}" aria-expanded="${recordOpen}">${recordOpen ? "내 기록 접기" : "내 기록 보기"}</button>` : "";
+  return `<div class="dv">
+    <div class="dv-top"><div class="dv-stats">${stats.map(([k, v]) => `<span>${k === "Tier" ? "T" : `${k} `}<b>${v}</b></span>`).join("")}</div>${acts}</div>
+    <div class="dv-grid">
+      <div class="dv-main">${sec("만드는 법", recipe)}</div>
+    </div>
+    ${recordOpen && g ? `<div class="dv-rec">${kv([["품질", esc(g[1])], ["매력", esc(g[2])], ["확인일", "2026-10-30 게임 화면"]])}</div>` : ""}
+    <div class="dv-foot"><span>${c.site?.preview ? "화면 검토용 예시 수치" : c.site ? "기준값: KairoHistory" : "기준값: 기존 노트"}</span>${records}</div>
+    ${c.x ? referenceBlock(`clo-${c.id}-notes`, "기존 추가옵션 메모", `<p>${esc(withNames(c.x))}</p>`) : ""}
+  </div>`;
+}
 function cloSiteBlock(c){
   const st = c.site || {};
   const money = v => v == null ? null : Number(v).toLocaleString("ko-KR") + " G";
@@ -1683,9 +1708,10 @@ function viewClo(){
           </button>
 
           ${c.site ? `<span class="rowvals" aria-hidden="true"><span>품질 ${c.site.q ?? "-"}</span><span>인기 ${c.site.pop ?? "-"}</span><span>${c.site.price!=null ? Number(c.site.price).toLocaleString("ko-KR")+"G" : "-"}</span></span>` : ""}
-          <button class="iconbtn" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>
+          ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); return `<span class="row-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button><button type="button" class="dv-ic" data-sheet="clo|${c.id}" aria-label="정보 수정" title="정보 수정">${ICON.pen}</button><button type="button" class="dv-ic" data-sheet="battle|${c.id}" aria-label="전투 추천" title="전투 추천">${ICON.sword}</button></span>`; })()}
+          <button class="iconbtn row-chev" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>
         </div>
-        ${opened ? `<div class="detail item-detail">${(() => { const on = (S.cloStar || []).includes(c.id); return `<button type="button" class="clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${esc(cloName(c))} ${on ? "즐겨찾기 빼기" : "즐겨찾기"}">${on ? "★" : "☆"}</button>`; })()}${cloSiteBlock(c)}<div class="detail-actions"><button class="btn ghost" data-sheet="clo|${c.id}">${ICON.pen}정보 수정</button><button class="btn ghost" data-sheet="battle|${c.id}">${ICON.sword}전투 추천 ${battleOf(c)>=0?"관리":"추가"}</button></div>${hybrid()?"":cloEditor(c)}</div>` : ""}
+        ${opened ? `<div class="detail item-detail dv-host">${cloDetailV2(c)}${hybrid()?"":cloEditor(c)}</div>` : ""}
       </div>`; }).join("") : `<div class="empty">조건에 맞는 옷이 없어요</div>`}</div>
     ${rows.length>200?`<div class="empty" style="padding:12px">200벌까지 보여요. 검색으로 좁혀 주세요.</div>`:""}
     <div class="optcnt-sub">${cntBox}</div>
@@ -3691,6 +3717,7 @@ document.addEventListener("click", e => {
   if (d.act==="ocall"){ saveOptCnt({}, []); S.ocPick = null; toast("필요한 옵션 개수와 고른 옷을 모두 지웠어요"); return; }
   if (d.needmode){ S.needMode = d.needmode === "다음" ? "next" : "all"; remember(); render(); return; }
   if (d.act==="sclear"){ const inp = b.previousElementSibling; if (inp && inp.matches("input")){ inp.value = ""; inp.dispatchEvent(new Event("input", {bubbles:true})); inp.focus(); } return; }
+  if (d.act==="dvmore"){ S.dvMore = !S.dvMore; remember(); render(); return; }
   if (d.act==="optcnt"){ S.optCntOpen = !S.optCntOpen; render(); return; }
   if (d.act==="orderedit"){ S.orderEdit = !S.orderEdit; render(); return; }
   if (d.act==="orderreset"){ saveChipOrder({}); toast("옷본·재료·옵션을 기본 순서로 돌렸어요"); return; }
