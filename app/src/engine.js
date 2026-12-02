@@ -3520,7 +3520,10 @@ document.addEventListener("click", e => {
   if (d.nmdone){ toggleClo(+d.nmdone); return; }
   if (d.csub){ S.coordSub = d.csub; S.setOpen = null; remember(); render(); return; }
   if (d.clostar !== undefined){ const id = +d.clostar, cur = S.cloStar || [], on = !cur.includes(id); S.cloStar = on ? [...cur, id] : cur.filter(x => x !== id);
-    const c = CLO_BY_ID.get(id); toast(on ? `${cloName(c)} 즐겨찾기` : `${cloName(c)} 즐겨찾기 뺌`); render();
+    /* 별을 누르면 펼친 상세는 닫고, 목록 순서가 바뀌어도 화면 위치는 그대로(제제 2026-12-02) */
+    const c = CLO_BY_ID.get(id), y = scrollY; if (S.cloOpen === id) S.cloOpen = null;
+    toast(on ? `${cloName(c)} 즐겨찾기` : `${cloName(c)} 즐겨찾기 뺌`); render();
+    scrollTo({top: y, behavior: "instant"}); requestAnimationFrame(() => scrollTo({top: y, behavior: "instant"}));
     if (db) writeSerial("ui/clostar", {ids:S.cloStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.setstar !== undefined){ const id = +d.setstar, cur = S.setStar || [], on = !cur.includes(id); S.setStar = on ? [...cur, id] : cur.filter(x => x !== id);
     toast(on ? `세트 ${id}에 별 · 옷을 코디 추천에 넣었어요` : `세트 ${id} 별 뺌`); render();
