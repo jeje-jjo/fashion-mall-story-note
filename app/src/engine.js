@@ -3492,6 +3492,10 @@ function render(){
         const nx = Rk == null ? 0 : Rk + 1;
         return `<button type="button" class="tab-month tab-rank" data-rankset="${nx}" aria-label="지금 랭크 ${Rk ?? "안 정함"}, 누르면 랭크 ${nx}로"><span class="tic tm-ic"><b class="tr-k">R</b></span><span class="tm-l">${Rk == null ? "랭크" : `랭크 ${Rk}`} <b>▸</b></span></button>`; })()
       + `<button type="button" class="tab-month" data-act="gdnext" aria-label="${esc(mLab)}, 누르면 다음 달로"><span class="tic tm-ic">${ICON.cal}</span><span class="tm-l">${esc(gd ? `${gd.m || 4}월` : "날짜")} <b>▸</b></span></button>`; }
+  /* 검색칸 오른쪽 끝 ×(제제 2026-12-02): 누르면 한 번에 지움. 글씨가 있을 때만 보임(CSS :placeholder-shown) */
+  document.querySelectorAll("input.search").forEach(el => { if (el.parentElement.classList.contains("swrap")) return;
+    const w = document.createElement("span"); w.className = "swrap"; el.replaceWith(w); w.appendChild(el);
+    w.insertAdjacentHTML("beforeend", `<button type="button" class="sclear" data-act="sclear" aria-label="검색어 지우기">×</button>`); });
   applyLang();
 }
 
@@ -3680,6 +3684,7 @@ document.addEventListener("click", e => {
   if (d.act==="ocsel"){ const cnt = {...(S.optCnt||{})}; (S.cloOpt||[]).forEach(k => delete cnt[k]); saveOptCnt(cnt, (S.optPicks||[]).filter(id => !(S.cloOpt||[]).includes(CLO_BY_ID.get(id)?.o || "없음"))); toast("고른 옵션의 개수를 0으로 했어요"); return; }
   if (d.act==="ocall"){ saveOptCnt({}, []); S.ocPick = null; toast("필요한 옵션 개수와 고른 옷을 모두 지웠어요"); return; }
   if (d.needmode){ S.needMode = d.needmode === "다음" ? "next" : "all"; remember(); render(); return; }
+  if (d.act==="sclear"){ const inp = b.previousElementSibling; if (inp && inp.matches("input")){ inp.value = ""; inp.dispatchEvent(new Event("input", {bubbles:true})); inp.focus(); } return; }
   if (d.act==="optcnt"){ S.optCntOpen = !S.optCntOpen; render(); return; }
   if (d.act==="orderedit"){ S.orderEdit = !S.orderEdit; render(); return; }
   if (d.act==="orderreset"){ saveChipOrder({}); toast("옷본·재료·옵션을 기본 순서로 돌렸어요"); return; }

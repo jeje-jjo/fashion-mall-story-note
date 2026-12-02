@@ -591,15 +591,15 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 :root:root .cloview .cloq-btn { width: var(--ctl-hh); height: var(--ctl-hh); flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg2); display: inline-grid; place-items: center; padding: 0; }
 :root:root .cloview .cloq-btn .ui-icon { width: 16px; height: 16px; }
 :root:root .cloview .cloq-btn.on { background: var(--blue-soft); color: var(--blue-ink); border-color: color-mix(in srgb, var(--blue) 40%, transparent); }
-:root:root .tools.cloview-below > #cloQ { flex: 1 1 100%; order: 9 !important; margin-top: 8px !important; }
+:root:root .tools.cloview-below > #cloQ, :root:root .tools.cloview-below > .swrap { flex: 0 0 auto; order: 9 !important; margin-top: 8px !important; width: 100%; }
 :root:root .cloview-below .cloview { align-items: center; }
 :root:root .tools.cloview-below { flex-direction: column !important; align-items: stretch; }
 /* 검색 줄: 위 구분선 없앰, 폰은 전체/추천 두 개, 검색창 글씨는 본문 크기(제제 2026-11-19) */
 :root:root .tools.cloview-below { border-top: 0 !important; padding-top: 0 !important; }
 :root:root .cloview .ck-phone { display: none; }
 @media (max-width: 739px) { :root:root .cloview .ck-desk { display: none; } :root:root .cloview .ck-phone { display: inline-flex; } }
-:root:root .tools.cloview-below > #cloQ { font-size: var(--t-body) !important; height: 36px !important; min-height: 36px !important; box-sizing: border-box; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 36px; }
-:root:root .tools.cloview-below > #cloQ::placeholder { font-size: var(--t-body); }
+:root:root .tools.cloview-below > #cloQ, :root:root .tools.cloview-below > .swrap > #cloQ { font-size: var(--t-body) !important; height: 36px !important; min-height: 36px !important; box-sizing: border-box; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 36px; }
+:root:root .tools.cloview-below > #cloQ::placeholder, :root:root .tools.cloview-below > .swrap > #cloQ::placeholder { font-size: var(--t-body); }
 /* 마네킹: 회색 = 아직(옷 완료 전·액세서리 안 삼). 흐리게 대신 회색 글씨로(제제 2026-11-19) */
 :root:root .mq-pc.dim { opacity: 1; color: var(--fg3); font-weight: 450; }
 :root:root .mq-pc.dim small { color: var(--fg3); opacity: .8; }
@@ -1223,3 +1223,15 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
   border: 1px solid color-mix(in srgb, var(--rhm) 35%, var(--line)); box-shadow: none;
 }
 :root:root:root:root:root .fhead.rowhead:has(.rdot) .chip.on:is([data-ccat="전체"],[data-cpat="전체"],[data-cmat="전체"],[data-copt="전체"]) b { color: inherit; opacity: .75; }
+
+/* 검색칸 지우기 ×: 칸 오른쪽 안에 겹쳐 둠, 비어 있으면 숨김 */
+:root:root:root input.search { padding-right: 34px; }
+:root:root button.sclear { flex: none; align-self: center; position: relative; z-index: 1; width: 24px; height: 24px; margin-left: -30px; margin-right: 6px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1; color: var(--fg2); background: color-mix(in srgb, var(--fg3) 18%, transparent); }
+:root:root input.search:placeholder-shown + button.sclear { display: none; }
+:root:root input.search::-webkit-search-cancel-button { display: none; }
+/* 검색칸을 감싸는 칸: 원래 검색칸 자리(줄 넘김 포함)를 그대로 차지하고, ×는 칸 안 오른쪽에 겹침 */
+:root:root .swrap { position: relative; display: flex; flex: 1 1 150px; min-width: 150px; }
+:root:root .swrap > input.search { flex: 1 1 auto; width: 100%; min-width: 0; }
+:root:root .hsearch .swrap { min-width: 0; height: 100%; }
+:root:root .swrap > button.sclear { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); margin: 0; }
+:root:root:root .swrap { align-self: center; height: auto; }
