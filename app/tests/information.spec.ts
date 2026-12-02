@@ -3,21 +3,16 @@ import { expect, test } from "@playwright/test";
 test("의류 상세에서 제작·활용·속성·궁합을 함께 보고 직접 수정한다", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.setViewportSize({ width: 390, height: 900 });  // 12-02부터 옷 상세 펼침은 휴대폰 폭에서만
+  await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("./");
   await page.locator('[data-cst="전체 옷"]:visible').click();
   if (!(await page.locator("#cloQ").count())) await page.locator('[data-act="cloqopen"]').click();
   await page.locator("#cloQ").fill("체크 A라인");
-  await page.locator('[data-oclo="143"]').first().click();
-  const detail = page.locator("#clothesList .detail");
-  // 12-02 상세 새 틀: 수치 + 만드는 법만
-  await expect(detail.getByRole("heading", { name: "만드는 법", exact: true })).toBeVisible();
-  await expect(detail).toContainText("1,560G");
-  // 12-02부터 상세에는 즐겨찾기 버튼만(정보 수정·전투 추천 버튼 뺌)
-  await detail.getByRole("button", { name: "즐겨찾기", exact: true }).click();
-  // 별을 누르면 상세는 닫히고 줄에 '★ 즐겨찾기' 표시
-  await expect(detail).toHaveCount(0);
-  await expect(page.locator("#clothesList")).toContainText("★ 즐겨찾기");
+  // 12-02: 옷 줄 첫 줄 태그는 장르 하나, 둘째 줄은 아이콘, 펼치면 아이콘별 원래 태그. 즐겨찾기는 줄 끝 ☆
+  const row = page.locator('[data-oclo="143"]').first().locator("xpath=ancestor::div[contains(@class,'row')][1]");
+  await expect(row.locator(".t .tag")).toHaveCount(1);
+  await row.locator('[data-clostar="143"]').click();
+  await expect(page.locator('[data-clostar="143"]').first()).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
 

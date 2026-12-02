@@ -670,7 +670,30 @@ const newLines = c => { const o = optOf(c), out = [];
     else if (o.likeType==="신규 매장") out.push(["매장", `${o.likeDetail||"매장 미정"}(${o.like})`]);
     else out.push(["선호", o.like]); }
   return out; };
-const LEGEND = `<div class="legend"><span><i style="background:${SEM_COLOR.guest}"></i>손님</span><span><i style="background:${SEM_COLOR.shop}"></i>매장</span><span><i style="background:${SEM_COLOR.item}"></i>아이템</span><span><i style="background:${SEM_COLOR.battle}"></i>챌린지</span><span class="lg-sep">아래 줄 점:</span><span><i style="background:${SEM_COLOR.req}"></i>손님 요청</span><span><i style="background:${SEM_COLOR.set}"></i>코디 세트</span><span><i style="background:${SEM_COLOR.mq}"></i>마네킹</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+/* 옷 줄 아이콘 4종(제제 2026-12-02): 신규 손님 · 시설 잠금 해제(매장·아이템) · 손님 요청 · 전투 마네킹(세운 마네킹에 든 옷) */
+const BI = {
+  guest: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19.5c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5"/><path d="M19 7.5v6M16 10.5h6"/></svg>`,
+  unlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 6.9-.9"/><path d="M12 15v2"/></svg>`,
+  req: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg>`,
+  mq: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l1.2 4.5L14.5 14h-5L7.8 8z"/><path d="M12 14v6M8.5 20.5h7"/></svg>`,
+};
+const BI_C = {guest:"var(--bi-guest)", unlock:"var(--bi-unlock)", req:"var(--bi-req)", mq:"var(--bi-mq)"};
+const biIcon = k => `<i class="bi bi-${k}" style="color:${BI_C[k]}">${BI[k]}</i>`;
+const LEGEND = `<div class="legend bilegend"><span>${biIcon("guest")}신규 손님</span><span>${biIcon("unlock")}시설 잠금 해제</span><span>${biIcon("req")}손님 요청</span><span>${biIcon("mq")}전투 마네킹</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+/* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
+function cloBadgeData(c){
+  const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;
+  if (o.guest) out.push(["guest", "신규 손님", semTag("guest", `${kt("손님")}${esc(o.guest)}`)]);
+  if (o.like && (o.likeType === "아이템" || o.likeType === "신규 매장"))
+    out.push(["unlock", "시설 잠금 해제", o.likeType === "아이템" ? semTag("item", `${kt("아이템")}${esc(o.likeDetail || SEED)}(${esc(o.like)})`) : semTag("shop", `${kt("매장")}${esc(o.likeDetail || "매장 미정")}(${esc(o.like)})`)]);
+  const guests = [...new Set(DATA.coord.filter(r => coordHasClo(r, c)).map(coordName))];
+  if (guests.length) out.push(["req", "손님 요청", guests.map(g => semTag("req", esc(g))).join("")]);
+  const mqs = []; Object.entries(S.mqBuilt || {}).forEach(([k, v]) => { if (v?.built && Object.values(v.outfits || {}).some(x => Object.values(x || {}).includes(c.id))) mqs.push(`${layGName(v.genre)} ${+k.split("k")[1] + 1}`); });
+  if (mqs.length) out.push(["mq", "전투 마네킹", mqs.map(m => semTag("mq", esc(m))).join("")]);
+  return out;
+}
+const cloIcons = L => L.length ? `<span class="biicons">${L.map(([k, l]) => `<span title="${l}" aria-label="${l}">${biIcon(k)}</span>`).join("")}</span>` : "";
+const cloBadgeRows = L => L.map(([k, l, tags]) => `<div class="birow">${biIcon(k)}<span class="birow-l">${l}</span><span class="birow-t">${tags}</span></div>`).join("");
 const LIKE_TYPES = ["신규 매장","아이템"];
 const SEED = "인기 UP 씨앗";
 /* 기본정보 수정: clofix/c{id} = {c?,p?,m?,o?,col?,s?,tg?}. 원본은 c._o에 보관, 스냅샷마다 원본 복원 후 덮어씀 */
@@ -1702,7 +1725,7 @@ function viewClo(){
     ${LEGEND}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
       /* 모든 옷 체크(제제 2026-12-02): 일반 옷도 완료 체크 칸. 보기 구분(옵션기준/전체기준, 추천 종류)은 그대로 */
-      const tr = true, d = cloDone(c), opened = S.cloOpen===c.id;
+      const tr = true, d = cloDone(c), bdg = cloBadgeData(c), opened = S.cloOpen===c.id && bdg.length > 0;
       const X = withNames(c.x);
       const want = X.match(/\[원함\]([^→\s]+(?: [^→\s\[]+)?)/);
       const shop = X.match(/^([^\[]+)\[([^\]]+)\]/);
@@ -1710,15 +1733,15 @@ function viewClo(){
         <div class="row ${d?"done":""} ${btOn && btHits(c)===btCs.length && btCs.length ? "btfull" : ""}">
           ${tr ? `<button data-tclo="${c.id}" aria-pressed="${!!d}" aria-label="${esc(cloName(c))} 완료 바꾸기">${ck(d)}</button>` : `<span style="width:26px;flex:none"></span>`}
           <button class="body" data-oclo="${c.id}" aria-expanded="${opened}" style="text-align:left">
-            <div class="t">${S.cloImg?.[String(c.id)] ? `<img class="li-img" src="${S.cloImg[String(c.id)]}" alt="" width="28" height="28" loading="lazy">` : ""}<span class="item-number">#${String(c.id).padStart(3,"0")}</span><span class="n">${esc(cloName(c))}</span>${catTag(c.c)}${SP_OPTS.includes(c.o)?semTag("sp","★ "+esc(c.o)):""}${rowOptTags(c)}${isChal(c)?`<span class="tag chal">${btWorn(c) ? `챌린지 · ${ICON.sword}` : "챌린지"}</span>`:""}${btOn ? btMatchTag(c) : ""}${Object.keys(S.clofix[c.id]||{}).length?semTag("fix","수정됨"):""}${want?`<span class="tag blue">원함</span>`:shop?`<span class="tag amber">상점</span>`:""}</div>
-            <div class="s"><span class="sspec">${[c.p,c.m,c.o].filter(Boolean).map(esc).join(" · ")}${X?` — ${esc(X)}`:""}</span>${cloUseTags(c)}</div>
+            <div class="t">${S.cloImg?.[String(c.id)] ? `<img class="li-img" src="${S.cloImg[String(c.id)]}" alt="" width="28" height="28" loading="lazy">` : ""}<span class="item-number">#${String(c.id).padStart(3,"0")}</span><span class="n">${esc(cloName(c))}</span>${catTag(c.c)}${/* 첫 줄 태그는 장르 하나만(제제 2026-12-02) */ ""}${false?`<span class="tag blue">원함</span>`:shop?`<span class="tag amber">상점</span>`:""}</div>
+            <div class="s"><span class="sspec">${[c.p,c.m,c.o].filter(Boolean).map(esc).join(" · ")}</span>${cloIcons(bdg)}</div>
           </button>
 
           ${c.site ? `<span class="rowvals" aria-hidden="true"><span>품질 ${c.site.q ?? "-"}</span><span>인기 ${c.site.pop ?? "-"}</span><span>${c.site.price!=null ? Number(c.site.price).toLocaleString("ko-KR")+"G" : "-"}</span></span>` : ""}
           ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); return `<span class="row-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button></span>`; })()}
-          <button class="iconbtn row-chev" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>
+          ${bdg.length ? `<button class="iconbtn row-chev" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>` : `<span class="row-chev-sp" aria-hidden="true"></span>`}
         </div>
-        ${opened ? `<div class="detail item-detail dv-host">${cloDetailV2(c)}${hybrid()?"":cloEditor(c)}</div>` : ""}
+        ${opened ? `<div class="detail item-detail dv-host clotags">${cloBadgeRows(bdg)}</div>` : ""}
       </div>`; }).join("") : `<div class="empty">조건에 맞는 옷이 없어요</div>`}</div>
     ${rows.length>200?`<div class="empty" style="padding:12px">200벌까지 보여요. 검색으로 좁혀 주세요.</div>`:""}
     <div class="optcnt-sub">${cntBox}</div>
