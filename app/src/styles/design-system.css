@@ -1200,3 +1200,14 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root .btsnew-h b { color: var(--blue-ink); }
 :root:root:root .btsnew-a { margin-top: 14px; }
 :root:root:root .btsnew { margin: 14px 0; padding: 14px; }
+
+/* 코디 세트 옷 정보: 카드 안에 펼침(제제 2026-12-02). 옅은 안쪽 칸, 정보는 두 칸씩 */
+:root:root .setcard .setinl { margin-top: 10px; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--soft) 60%, var(--card)); }
+:root:root .setcard .setinl-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+:root:root .setcard .setinl-h .mq-img { width: 32px; height: 32px; flex: none; }
+:root:root .setcard .setinl-h .iconbtn { width: 28px; height: 28px; min-width: 0; color: var(--fg3); }
+:root:root .setcard .setinl-h .iconbtn .ui-icon { width: 14px; height: 14px; }
+:root:root .setcard .setinl-h .chip .ui-icon { width: 14px; height: 14px; margin-right: 2px; }
+:root:root .setcard .setinl .setpop-facts { gap: 6px 12px; font-size: var(--t-meta); }
+:root:root .setcard .setinl .setpop-facts dd { font-size: var(--t-body); }
+:root:root .optsp-h .chip[disabled] { opacity: .45; pointer-events: none; }

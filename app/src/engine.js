@@ -505,7 +505,7 @@ const chipBtn = ([k,label,meta], cur, attr, key) => `<button class="chip ${isOn(
 const spBlock = (list, cur) => { const sp = list.filter(([k]) => SP_OPTS.includes(k)); if (!sp.length) return "";
   const all = sp.every(([k]) => cur.includes(k)), n = sp.filter(([k]) => cur.includes(k)).length;
   const fo = !!S.spFold;
-  return `<div class="optsp ${fo?"is-folded":""}"><div class="optsp-h"><span class="sublbl" style="margin:0">★ 특수옵션</span><span class="hint">${n}/${sp.length} 선택</span><button class="chip sm fold" data-act="spfold" aria-expanded="${!fo}">${fo?`<span class="ph-x">펼치기 </span>▾`:`<span class="ph-x">접기 </span>▴`}</button><button class="chip sm spchip ${all?"on":""}" data-act="spall" aria-pressed="${all}">${all?"특수 해제":"특수 전체"}</button></div>${fo ? "" : `<div class="chips cfoldchips is-expanded" aria-label="특수옵션 선택">${sp.map(x => chipBtn(x, cur, "copt", "opt")).join("")}</div>`}</div>`; };
+  return `<div class="optsp ${fo?"is-folded":""}"><div class="optsp-h"><span class="sublbl" style="margin:0">★ 특수옵션</span><span class="hint">${n}/${sp.length} 선택</span><button class="chip sm fold" data-act="spfold" aria-expanded="${!fo}">${fo?`<span class="ph-x">펼치기 </span>▾`:`<span class="ph-x">접기 </span>▴`}</button><button class="chip sm" data-act="spnone" ${n ? "" : "disabled"}>해제</button><button class="chip sm spchip ${all?"on":""}" data-act="spall" aria-pressed="${all}">전체</button></div>${fo ? "" : `<div class="chips cfoldchips is-expanded" aria-label="특수옵션 선택">${sp.map(x => chipBtn(x, cur, "copt", "opt")).join("")}</div>`}</div>`; };
 
 const cloName = c => S.names.clo[c.id] || c.n;
 const cloRenamed = () => { const m = {}; DATA.clo.forEach(c => { const nn = S.names.clo[c.id]; if (nn && nn !== c.n) m[c.n] = nn; }); return m; };
@@ -1896,24 +1896,23 @@ function viewSets(){
     return `<button type="button" class="pill ${d?"must":""}" data-setpill="${key}" aria-expanded="${S.setOpen===key}">${d?"✓ ":""}${esc(cloName(it.c))}</button>`;
   };
   /* 옷 상세는 카드 안에 펼치지 않고 팝업으로(제제 2026-12-02). 바깥·× 누르면 닫힘, 완료 체크하면 닫힘 */
-  const detail = () => { if (!S.setOpen) return ""; needCloImg(); const [sidS, cidS] = S.setOpen.split(":"), cid = +cidS;
+  const detail = (only) => { if (!S.setOpen) return ""; needCloImg(); const [sidS, cidS] = S.setOpen.split(":"), cid = +cidS; if (only && String(only.s.id) !== sidS) return "";
     const x = [...all, ...BT].find(v => String(v.s.id) === sidS), it = x?.items.find(v => v.id === cid); if (!it || !it.c) return "";
     const c = it.c, st = c.site || {}, d = cloDone(c);
     const facts = [["옷본", c.p], ["재료", c.m], ["옵션", c.o], ["계절", c.s], ["품질", st.q], ["인기", st.pop], ["가격", st.price], ["Tier", st.tier]].filter(([,v]) => v!=null && v!=="");
-    return `<div class="comodal-back setpop-back" data-setpop-back="1"><div class="comodal setpop" role="dialog" aria-modal="true" aria-label="${esc(cloName(c))} 정보">
-      <div class="comodal-h">${cloImgTag(c)}<span class="setpop-t"><b>${esc(cloName(c))}</b><small>${esc(c.c || "")} · ${x.bn ? `전투 ${x.bn}` : `세트 ${x.s.id}`}</small></span><span class="fc-gap" aria-hidden="true"></span>
+    /* 팝업 대신 카드 안에 펼침(제제 2026-12-02 다시): 그림·이름·완료 버튼 한 줄 + 정보 두 칸씩 */
+    return `<div class="setinl"><div class="setinl-h">${cloImgTag(c)}<span class="setpop-t"><b>${esc(cloName(c))}</b><small>${esc(c.c || "")}</small></span><span class="fc-gap" aria-hidden="true"></span>
         <button type="button" class="chip sm ${d ? "" : "on"}" data-setdone="${c.id}">${d ? "완료 취소" : `${ICON.ok}완료 체크`}</button>
-        <button type="button" class="iconbtn" data-act="setpop-x" aria-label="창 닫기">${ICON.x}</button></div>
-      <div class="comodal-b"><dl class="setpop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? nf0(v) : v)}</dd>`).join("")}</dl></div>
-    </div></div>`; };
+        <button type="button" class="iconbtn" data-act="setpop-x" aria-label="접기">${ICON.x}</button></div>
+      <dl class="setpop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? nf0(v) : v)}</dd>`).join("")}</dl></div>`; };
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
     <div class="fc-h">${S.setG === "전체" && stOn(x) ? `<span class="setg">${typeTag(x.s.genre)}${catTag(x.s.sub)}</span>` : ""}<b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
-    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${S.setAsk === x.s.id ? `<div class="setask"><span>옷도 각각 즐겨찾기할까요?</span><button type="button" class="chip sm on" data-setask="${x.s.id}|1">예</button><button type="button" class="chip sm" data-setask="${x.s.id}|0">아니요</button></div>` : ""}</div>`;
+    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${detail(x)}${S.setAsk === x.s.id ? `<div class="setask"><span>옷도 각각 즐겨찾기할까요?</span><button type="button" class="chip sm on" data-setask="${x.s.id}|1">예</button><button type="button" class="chip sm" data-setask="${x.s.id}|0">아니요</button></div>` : ""}</div>`;
   /* 전투 세트 카드: 장르 태그 + 전투 N + 붉은 별(지우기는 확인 한 번 더) */
   const bcard = x => `<div class="fccard setcard btset ${x.left?"":"cdone"}" id="set-${x.s.id}">
     <div class="fc-h"><span class="setg">${x.s.genre ? typeTag(x.s.genre) : ""}${catTag(x.s.sub)}</span><b class="fc-n">전투 ${x.bn}</b><span class="btstar" aria-hidden="true">★</span>${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span>
       ${S.btsDel === x.bn ? `<button type="button" class="chip sm danger" data-btsdel="${x.bn}|1">지우기</button><button type="button" class="chip sm" data-btsdel="${x.bn}|0">취소</button>` : `<button type="button" class="iconbtn btsx" data-btsdel="${x.bn}" aria-label="전투 ${x.bn} 지우기">${ICON.x}</button>`}</div>
-    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div></div>`;
+    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${detail(x)}</div>`;
   /* 전투 세트 만들기: 1) 장르(의류 세부 장르) → 2) 그 장르 즐겨찾기 옷(코디 세트 별로 들어온 옷 포함) 고르기 → 3) 만들기 */
   const newBox = () => { if (!S.btsNew) return ""; needCloImg(); const g = S.btsG, pick = S.btsPick || [];
     const favs = g ? DATA.clo.filter(c => c.c === g && isFavKind(c)) : [];
@@ -1931,7 +1930,7 @@ function viewSets(){
     <div class="hint" style="margin-top:8px">구성 옷을 모두 완료하면 세트 완성 · 옷을 누르면 정보와 완료 체크 · 출처: KairoHistory 코디 세트</div>
   </section>
   ${keys.length ? keys.map(k => `<section class="card"><div class="fhead rowhead"><span class="sublbl" style="margin:0">${esc(k)}</span><span class="hint">${groups[k].filter(x=>!x.left).length}/${groups[k].length}</span></div><div class="cardgrid">${groups[k].map(x => x.bn ? bcard(x) : card(x)).join("")}</div></section>`).join("")
-    : `<section class="card"><div class="empty">${q?"검색 결과가 없어요":view === "bt" && !BT.length ? "전투 세트가 없어요 · 위 [＋ 전투 세트]로 즐겨찾기 옷을 묶어 만들어요" : favOnly && !(S.setStar || []).length ? "즐겨찾기한 세트가 없어요 · [전체 세트]에서 ☆를 눌러 추가해요" : "조건에 맞는 세트가 없어요"}</div></section>`}${detail()}`;
+    : `<section class="card"><div class="empty">${q?"검색 결과가 없어요":view === "bt" && !BT.length ? "전투 세트가 없어요 · 위 [＋ 전투 세트]로 즐겨찾기 옷을 묶어 만들어요" : favOnly && !(S.setStar || []).length ? "즐겨찾기한 세트가 없어요 · [전체 세트]에서 ☆를 눌러 추가해요" : "조건에 맞는 세트가 없어요"}</div></section>`}`;
 }
 
 /* ---------- 마네킹 플래너 (코디 탭 [마네킹]) ----------
@@ -3716,8 +3715,10 @@ document.addEventListener("click", e => {
     const b0 = DATA.battles[i], wear = btSlots(i).map(([k,,j]) => { const v = r.slots?.[k] || {}; const n = v.n ?? (b0.ex[j]||""); return n || v.q || v.charm ? {k, n, q:v.q ?? null, charm:v.charm ?? null} : null; }).filter(Boolean);
     r.tries = [...(r.tries||[]), {...t, res:r.res, wear, t:Date.now()}]; r.res = {}; delete r.result; btSave(i, r); toast(`${(r.tries.length)}차 기록을 남겼어요`); return; }
   if (d.act==="btnote"){ S.btNote = !S.btNote; render(); return; }
-  if (d.act==="spall"){ const sp = S.spAvail || []; const all = sp.every(k => S.cloOpt.includes(k));
-    S.cloOpt = all ? S.cloOpt.filter(k => !sp.includes(k)) : [...S.cloOpt, ...sp.filter(k => !S.cloOpt.includes(k))];
+  /* 특수옵션 [해제] = 고른 특수옵션만 모두 빼기, [전체] = 특수옵션 모두 고르기(제제 2026-12-02) */
+  if (d.act==="spnone"){ S.cloOpt = S.cloOpt.filter(k => !SP_OPTS.includes(k)); remember(); render(); return; }
+  if (d.act==="spall"){ const sp = S.spAvail || [];
+    S.cloOpt = [...S.cloOpt, ...sp.filter(k => !S.cloOpt.includes(k))];
     if (S.cloOpt.length > 1 && !S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, opt:true}; remember(); render(); return; }
   if (d.planmode){ S.planMode = d.planmode; render(); return; }
   if (d.act==="ocplan"){ S.ocPlan = !S.ocPlan; render(); return; }
