@@ -1530,7 +1530,7 @@ function viewClo(){
   /* 칩 숫자 = 완성/전체(제제 2026-11-09). 옵션기준: 체크가 필요한 옷만. 전체기준: 모든 옷, 일반 옷은 만든 걸로 보되 필요한 옵션에 넣은 옷은 안 만든 걸로.
      장르 → 옷본 → 재료 → 옵션 순서로 앞 줄 선택을 걸어서 셈(상태·보기 버튼과는 상관없이) */
   const cntMode = S.cntMode === "all" ? "all" : "opt";
-  const cntDone = c => tracked(c) ? cloDone(c) : !(S.optPicks||[]).includes(c.id);
+  const cntDone = c => cloDone(c);
   const frac = l => l.length ? `${l.filter(cntDone).length}/${l.length}` : 0;
   const cnt0 = DATA.clo.filter(c => cntMode==="all" || tracked(c));
   const cnt1 = cnt0.filter(c => !S.cloCat.length || S.cloCat.includes(c.c));
@@ -1607,7 +1607,7 @@ function viewClo(){
       else {
         /* 다음 장르는 아직 안 열렸으니 전체기준이면 그 장르 옷 전부(완료 체크한 옷만 뺌) */
         const pm = S.planMode || cntMode;
-        const pend = c => pm==="all" ? !(tracked(c) && cloDone(c)) : (tracked(c) && !cloDone(c));
+        const pend = c => pm==="all" ? !cloDone(c) : (tracked(c) && !cloDone(c));
         const need = {}; DATA.clo.forEach(c => { if (c.c !== nextG || !pend(c)) return; const k = c.o || "없음"; if (k==="없음" || SP_OPTS.includes(k)) return; need[k] = (need[k]||0) + 1; });
         const list = Object.entries(need).sort((a,b) => (sel.includes(b[0]) - sel.includes(a[0])) || b[1]-a[1] || optRank(a[0]) - optRank(b[0]));
         planBox = `<div class="ocplan"><div class="ochead"><b>다음 장르 ${esc(nextG)}</b><span class="seg mini cntseg" role="group" aria-label="필요예정 기준">${[["opt","옵션<span class=\"ph-x\">기준</span>"],["all","전체<span class=\"ph-x\">기준</span>"]].map(([v,l]) => `<button type="button" class="${pm===v?"on":""}" data-planmode="${v}" aria-pressed="${pm===v}">${l}</button>`).join("")}</span><span class="hint">옵션 ${list.length}종 ${list.reduce((t,[,v]) => t+v, 0)}벌 · 누르면 옵션 줄에서 선택</span></div>
@@ -1645,7 +1645,8 @@ function viewClo(){
 
     ${LEGEND}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
-      const tr = tracked(c), d = tr && cloDone(c), opened = S.cloOpen===c.id;
+      /* 모든 옷 체크(제제 2026-12-02): 일반 옷도 완료 체크 칸. 보기 구분(옵션기준/전체기준, 추천 종류)은 그대로 */
+      const tr = true, d = cloDone(c), opened = S.cloOpen===c.id;
       const X = withNames(c.x);
       const want = X.match(/\[원함\]([^→\s]+(?: [^→\s\[]+)?)/);
       const shop = X.match(/^([^\[]+)\[([^\]]+)\]/);
@@ -1851,7 +1852,10 @@ let _optAll = null;
 /* 특수옵션 옷은 빼고 셈(제제 2026-11-26): 특수옵션을 의류 필터에서 골라 두면 안 만든 특수옵션 옷 때문에 일반 옷이 전부 회색이 되던 것 */
 const optLeft = () => DATA.clo.filter(c => tracked(c) && !isSp(c) && !isAcc(c) && recipeOwned(c) && !cloDone(c));
 const optAllDone = () => _optAll ?? (_optAll = !optLeft().length);
-const cloHave = c => !!c && (cloDone(c) || (!tracked(c) && recipeOwned(c) && optAllDone() && !(S.optPicks || []).includes(c.id)));
+/* 예전 판정(일반 옷은 조건이 다 열리면 만든 걸로) → 12-02부터 모든 옷을 직접 체크하므로 완료 체크만 봄. 예전 판정은 옮기기용으로 남김 */
+const cloHaveInfer = c => !!c && (cloDone(c) || (!tracked(c) && recipeOwned(c) && optAllDone() && !(S.optPicks || []).includes(c.id)));
+const cloHave = c => !!c && cloDone(c);
+if (window.__mockDb) window.__fmsDbg = { inferIds: () => DATA.clo.filter(c => !cloDone(c) && cloHaveInfer(c)).map(c => c.id), sel: () => curSel() };
 function setInfo(s){
   const items = (s.clothes || []).map((id, i) => ({ id, c: CLO_BY_ID.get(id) || null, name: s.names?.[i] }));
   const done = items.filter(x => x.c && cloHave(x.c)).length;
@@ -1860,15 +1864,17 @@ function setInfo(s){
 function viewSets(){
   const q = S.setQ.trim();
   const all = (DATA.sets || []).filter(s => s.valid).map(setInfo);
+  const stOn = x => (S.setStar || []).includes(x.s.id) ? 1 : 0;
   const fs = { "전체": () => true, "1벌 남음": x => x.left===1, "완성": x => x.left===0, "미완성": x => x.left>0 };
   const inG = x => S.setG==="전체" || x.s.genre===S.setG;
   const hit = x => !q || [x.s.sub, x.s.genre, ...x.items.map(it => it.c ? cloName(it.c) : it.name)].some(v => String(v||"").includes(q));
   const rows = all.filter(x => inG(x) && (fs[S.setF] || fs["전체"])(x) && hit(x))
-    .sort((a,b) => (a.left===0) - (b.left===0) || a.left - b.left || b.done - a.done || a.s.id - b.s.id);
+    /* 별 붙인 세트가 맨 위(제제 2026-12-02) */
+    .sort((a,b) => (stOn(b) - stOn(a)) || (a.left===0) - (b.left===0) || a.left - b.left || b.done - a.done || a.s.id - b.s.id);
   const nDone = all.filter(x => !x.left).length, nOne = all.filter(x => x.left===1).length;
   const gChips = [["전체","전체", `${nDone}/${all.length}`], ...SET_GENRES.map(g => { const l = all.filter(x => x.s.genre===g); return [g, g, `${l.filter(x=>!x.left).length}/${l.length}`]; })];
   const groups = {};
-  rows.forEach(x => { const k = `${x.s.genre} · ${x.s.sub}`; (groups[k] = groups[k] || []).push(x); });
+  rows.forEach(x => { const k = stOn(x) ? "★ 별 붙인 세트" : `${x.s.genre} · ${x.s.sub}`; (groups[k] = groups[k] || []).push(x); });
   const pill = (x, it) => {
     const key = `${x.s.id}:${it.id}`, d = it.c && cloHave(it.c);
     if (!it.c) return `<span class="pill off" title="노트에 없는 옷">${esc(it.name || "#"+it.id)}</span>`;
@@ -2151,7 +2157,7 @@ const NM_KEYS = [["pat","옷본","p"],["mat","재료","m"],["opt","옵션","o"]]
 const nmVals = k => { const f = NM_KEYS.find(x => x[0]===k)[2]; const cnt = {}; DATA.clo.forEach(c => { const v = c[f]; if (v && v!=="???") cnt[v] = (cnt[v]||0) + 1; }); return chipOrdered(k, Object.keys(cnt).sort((a,b) => cnt[b]-cnt[a])); };
 const nmNeed = c => NM_KEYS.map(([k,l,f]) => [k, l, c[f]]).filter(([,,v]) => v && v!=="???");
 /* 가진 옷본·재료·옵션은 자동(제제 2026-11-09): 만든 옷(체크가 필요한 옷은 완료 체크, 일반 옷은 만든 걸로 보되 필요한 옵션에 넣은 옷은 제외)에 쓰인 값 */
-const cloMade = c => tracked(c) ? cloDone(c) : !(S.optPicks||[]).includes(c.id);
+const cloMade = c => cloDone(c);  /* 12-02부터 모든 옷 완료 체크 기준 */
 function autoOwn(){
   const own = {pat:new Set(), mat:new Set(), opt:new Set()};
   DATA.clo.forEach(c => { if (!cloMade(c)) return; NM_KEYS.forEach(([k,,f]) => { const v = c[f]; if (v && v!=="???") own[k].add(v); }); });
@@ -2652,7 +2658,7 @@ function homeResults(q){
   const total = r.clo.length + pNames.length + r.fac.length + r.chk.length;
   if (!total) return `<div class="hempty">'${esc(q)}'(으)로 찾은 게 없어요. 옷 이름, 손님 이름, 시설, 옵션으로 찾아보세요.</div>`;
   const grp = (title, n, body) => n ? `<div class="hgrp"><div class="hgrp-h"><span>${title}</span><b>${n}</b></div>${body}</div>` : "";
-  const cloRow = c => { const tr = tracked(c), d = tr && cloDone(c), o = S.homeOpen==="c"+c.id; const gg = GS_BY[c.id], g = gg ? [gg[1], gg[2]] : null;
+  const cloRow = c => { const tr = true, d = cloDone(c), o = S.homeOpen==="c"+c.id; const gg = GS_BY[c.id], g = gg ? [gg[1], gg[2]] : null;
     const inCoord = DATA.coord.filter(x => coordPieces(x).some(p => p[1]===cloName(c) || p[1]===c.n));
     return `<div class="hrow ${o?"open":""}">
       <div class="row ${d?"done":""}">
@@ -3698,7 +3704,10 @@ document.addEventListener("click", e => {
     return; }
   if (d.exsave !== undefined){ commitExamReq(d.exsave); return; }
   if (d.exopen !== undefined){ S.examOpen = S.examOpen === d.exopen ? null : d.exopen; render(); return; }
-  if (d.exam){ setExam(d.exam, !(S.exams || []).includes(d.exam)); return; }
+  if (d.exam){ const on = !(S.exams || []).includes(d.exam), g = d.exam.split("|")[0];
+    /* 펼쳐 둔 장르를 중급·상급 완료 체크하면 입력창도 닫음(제제 2026-12-02). 적던 값은 남아 있음 */
+    if (on && S.examOpen === g) S.examOpen = null;
+    setExam(d.exam, on); render(); return; }
   if (d.gutab){ S.guTab = d.gutab; S.guLast = d.gutab; remember(); render(); return; }
   if (d.act==="memoedit"){ S.memoEdit = !S.memoEdit; render(); return; }
   if (d.mpk){ const n = +d.mpk, cur = memoNow().pumpkin; memoSave({pumpkin: pumpkinMonths(cur).includes(n) ? null : n}); return; }
