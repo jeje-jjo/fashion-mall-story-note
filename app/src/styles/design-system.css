@@ -932,3 +932,6 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root .item-detail > .clostar.on { color: #D9A23A; }
 :root:root .item-detail > .clostar:focus-visible { outline: 2px solid var(--line); }
 :root:root .item-detail > .clostar + * { padding-right: 34px; }
+/* 즐겨찾기 묶음(장르 섞임)에서 장르 태그(제제 2026-12-02) */
+:root:root .setcard .fc-h .setg { display: inline-flex; gap: 3px; flex: none; }
+:root:root .setcard .fc-h .setg .tag { font-size: 10.5px; padding: 1px 6px; }

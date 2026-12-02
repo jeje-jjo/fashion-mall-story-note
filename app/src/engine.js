@@ -1889,7 +1889,7 @@ function viewSets(){
       <div class="comodal-b"><dl class="setpop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? nf0(v) : v)}</dd>`).join("")}</dl></div>
     </div></div>`; };
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
-    <div class="fc-h"><b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
+    <div class="fc-h">${S.setG === "전체" && stOn(x) ? `<span class="setg">${typeTag(x.s.genre)}${catTag(x.s.sub)}</span>` : ""}<b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
     <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div></div>`;
   const keys = Object.keys(groups);
   return `<section class="card">
