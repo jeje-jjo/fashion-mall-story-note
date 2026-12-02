@@ -888,5 +888,6 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root .setcard .setstar.on { color: #D9A23A; }
 :root:root .setcard .setstar:focus-visible { outline: 2px solid var(--line); }
 :root:root .setcard .fc-h .fc-n { flex: 0 0 auto; }
-:root:root .setcard .fc-h .setstar { margin-right: auto; }
+/* 태그는 별 바로 뒤, 개수만 오른쪽 끝(.fc-c margin-left:auto). 별은 제목에 붙게 */
+:root:root .setcard .fc-h .setstar { margin: 0 0 0 -6px; padding: 4px 3px; }
 :root:root .starclr { display: inline-flex; gap: 6px; }
