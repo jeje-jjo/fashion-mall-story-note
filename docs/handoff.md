@@ -15,7 +15,8 @@
 ## 코드 위치
 - 화면·동작 거의 전부: `app/src/engine.js`(문자열 템플릿 + `render()` + `data-*` 클릭 위임, 상태 `S`, `remember()`는 localStorage `fms-ui`).
 - 기준 데이터 조립: `app/src/buildData.ts` / 표 읽기: `app/src/data.ts` / 시작·그림 로딩: `app/src/startup.ts`.
-- 스타일: `app/src/styles/design-system.css`(최신 규칙이 맨 아래, 선택자는 `:root:root`). 디자인 3종(classic/atelier/paper) × 강조색 6종(rose/red/taupe/green/dracula/blue) × 라이트/다크를 같이 확인한다.
+- 스타일: `app/src/styles/design-system.css`(최신 규칙이 맨 아래, 선택자는 `:root:root`). 디자인 3종(classic/atelier/paper) × 강조색 10종(rose/red/taupe/green/dracula/mauve/clay/olive/charcoal/blue) × 라이트/다크를 같이 확인한다.
+  - mauve(모브 라벤더)·clay(테라코타)·olive(올리브)·charcoal(차콜)(12-02): 채도 낮은 색. 강조색과 바탕 중립색을 디자인 3종 모두에 적용(atelier·paper 메뉴색도 맞춤).
   - dracula(12-02): 다크에서는 배경·글자까지 Dracula 색(디자인 3종 공통, `:root:root:root[data-pal="dracula"]`), 라이트는 보라 강조색만.
 
 ## 최근에 바뀐 것(2026-11-26~27)
