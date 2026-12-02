@@ -15,7 +15,8 @@
 ## 코드 위치
 - 화면·동작 거의 전부: `app/src/engine.js`(문자열 템플릿 + `render()` + `data-*` 클릭 위임, 상태 `S`, `remember()`는 localStorage `fms-ui`).
 - 기준 데이터 조립: `app/src/buildData.ts` / 표 읽기: `app/src/data.ts` / 시작·그림 로딩: `app/src/startup.ts`.
-- 스타일: `app/src/styles/design-system.css`(최신 규칙이 맨 아래, 선택자는 `:root:root`). 디자인 3종(classic/atelier/paper) × 강조색 5종(rose/red/taupe/green/blue) × 라이트/다크를 같이 확인한다.
+- 스타일: `app/src/styles/design-system.css`(최신 규칙이 맨 아래, 선택자는 `:root:root`). 디자인 3종(classic/atelier/paper) × 강조색 6종(rose/red/taupe/green/dracula/blue) × 라이트/다크를 같이 확인한다.
+  - dracula(12-02): 다크에서는 배경·글자까지 Dracula 색(디자인 3종 공통, `:root:root:root[data-pal="dracula"]`), 라이트는 보라 강조색만.
 
 ## 최근에 바뀐 것(2026-11-26~27)
 - 의류 탭: 순서 = 필터 카드(장르·옷본·재료·옵션) → **특수옵션 별도 카드(한 줄 전체)** → 보기·검색 → 목록 → **필요한 옵션(접힌 작은 줄)** → **랭크 안내 카드**. '다음에 만들 옷' 카드는 없앰(함수 `nextMakeCard`는 남아 있지만 안 씀).

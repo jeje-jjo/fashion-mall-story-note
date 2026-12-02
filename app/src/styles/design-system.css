@@ -904,3 +904,9 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root .setpop-facts dt { color: var(--fg3); font-size: var(--t-meta); align-self: center; }
 :root:root .setpop-facts dd { margin: 0; color: var(--fg); font-weight: 600; min-width: 0; }
 :root:root .setpop .comodal-h .chip .ui-icon { width: 14px; height: 14px; margin-right: 2px; }
+
+/* 드라큘라(제제 2026-12-02, IntelliJ Dracula 테마): 다크에서는 배경·글자까지 Dracula 색(#282a36·#f8f8f2·보라 #bd93f9·분홍 #ff79c6),
+   라이트에서는 보라 강조색만. 디자인 3종 모두 같은 색을 씀 */
+:root:root:root[data-pal="dracula"] { --blue: #7b57c9; --blue-soft: #eee7fa; --blue-ink: #5b3ba6; --press: #7b57c90a; --on-accent: #fff; --toastbtn: #c9b2f2; }
+:root:root:root[data-pal="dracula"][data-theme="dark"] { --bg: #21222c; --card: #282a36; --soft: #2f3242; --soft2: #44475a; --fg: #f8f8f2; --fg2: #d6d6e4; --fg3: #9aa3cf; --line: #3a3d4f; --blue: #bd93f9; --blue-soft: #3b3456; --blue-ink: #dcc6ff; --on-accent: #21222c; --toastbtn: #bd93f9; --press: rgba(255,255,255,.05); --tabbar: rgba(33,34,44,.92); --shadow: none; --skin-inset: #252733; --skin-shadow: none; --skin-nav: #191a21; --skin-nav-ink: #f8f8f2; --skin-nav-muted: #a3a9cc; --skin-nav-on: #44475a; --skin-nav-on-ink: #ff79c6; --skin-rule: #3a3d4f; --skin-glow: transparent; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-pal="dracula"]:not([data-theme="light"]) { --bg: #21222c; --card: #282a36; --soft: #2f3242; --soft2: #44475a; --fg: #f8f8f2; --fg2: #d6d6e4; --fg3: #9aa3cf; --line: #3a3d4f; --blue: #bd93f9; --blue-soft: #3b3456; --blue-ink: #dcc6ff; --on-accent: #21222c; --toastbtn: #bd93f9; --press: rgba(255,255,255,.05); --tabbar: rgba(33,34,44,.92); --shadow: none; --skin-inset: #252733; --skin-shadow: none; --skin-nav: #191a21; --skin-nav-ink: #f8f8f2; --skin-nav-muted: #a3a9cc; --skin-nav-on: #44475a; --skin-nav-on-ink: #ff79c6; --skin-rule: #3a3d4f; --skin-glow: transparent; } }
