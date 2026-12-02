@@ -19,6 +19,7 @@
   - mauve(모브 라벤더)·clay(테라코타)·olive(올리브)·charcoal(차콜)(12-02): 채도 낮은 색. 강조색과 바탕 중립색을 디자인 3종 모두에 적용(atelier·paper 메뉴색도 맞춤).
   - night(나이트 부티크, 다크 전용)·scandi(스칸디, 라이트 전용)(12-02): 배치는 classic 그대로, 바탕·선·강조색(메인 색상보다 우선)·제목 글꼴(SUIT Variable, jsdelivr)·질감(night 결, scandi 줄 노트)만. 모드는 `SKIN_MODE`로 고정.
   - arcade(아케이드, 12-02): 라이트·다크 둘 다. 굵은 테두리(검정 아님: 메인 색상 강조색을 명도·채도 내린 `--ink`, 강조색도 메인 색상 따름) + 반투명 밀린 그림자, 점 격자 바탕, 제목 픽셀 글꼴(Neo둥근모 Pro, `app/src/assets/fonts/neodgm_pro.woff2`, OFL `public/licenses/NeoDunggeunmoPro-OFL.txt`), 체크 칸 30px 네모, 아래 탭 지금 탭은 잉크 블록·다음 달은 머스터드, 빠른 보기 버튼 두툼하게. 의류 필터 칩은 줄 색 유지.
+  - 둥글기 맞춤(12-02): 겹친 묶음은 안쪽 모서리 = 바깥 − 여백(아케이드·페이퍼 버튼 묶음 9/6, 번호판 15, 디자인 고르기 카드 12·넓으면 16/미리보기 5, 페이퍼 안내창 버튼 3). 점검 스크립트 방식: 배경 있는 부모의 radius·padding과 배경 있는 자식 radius 비교.
   - 글꼴 고르기(12-02): 도구 > 화면 > 글꼴 [기본|Neo둥근모|프리텐다드|SUIT](기기별 `fms-theme.font`, html `data-font`). 기본=디자인마다 정한 글꼴, Neo둥근모=제목·아래 탭만 픽셀, 프리텐다드·SUIT=화면 전체.
   - 화면 글씨 영문 전환(12-02): 도구 > 화면 > 화면 글씨 [한글|English](기기별 `fms-theme.lang`, html `data-lang`). `applyLang()`이 render 끝에 `UI_LANG_SEL` 안의 글씨만 사전 `UI_EN`으로 정확히 같은 것만 바꿈(데이터 이름은 그대로). 새 화면 글씨를 영문으로 보이게 하려면 사전에 추가.
   - 앱 아이콘(12-02): 색상마다 `app/public/icons/{green,red,taupe,dracula,mauve,clay,olive,charcoal}/`(같은 옷걸이 모양, 색만 다름). 머리 로고(`.app-mark.app-{색}`)·파비콘·홈 화면 아이콘(apple-touch)이 고른 색상을 따라감(`ICON_PALS`). 로즈·기존 블루는 기본 light/dark.

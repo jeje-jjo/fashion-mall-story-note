@@ -1155,3 +1155,25 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root:root:is([data-font="pretendard"],[data-font="suit"]) :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n) { font-family: var(--font) !important; font-weight: 700; letter-spacing: -0.03em; }
 /* Neo둥근모: 제목과 아래 탭 글씨만 픽셀, 본문은 읽기 쉬운 기본 글꼴 */
 :root:root:root:root[data-font="pixel"] :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n, nav.tabs button) { font-family: "NeoDunggeunmo Pro", var(--font) !important; font-weight: 400; letter-spacing: -0.01em; }
+
+/* 둥글기 맞춤(제제 2026-12-02): 안쪽 모서리 = 바깥 모서리 − 안쪽 여백. 겹친 버튼 묶음·카드가 같은 곡선으로 보이게 */
+:root:root:root:root[data-skin="arcade"] :is(.seg, .pillseg) { border-radius: 9px; }
+:root:root:root:root[data-skin="arcade"] :is(.seg, .pillseg) button { border-radius: 6px !important; }
+:root:root:root:root[data-skin="paper"] .pillseg { border-radius: 9px; }
+:root:root:root:root[data-skin="paper"] .pillseg button { border-radius: 6px !important; }
+/* 디자인 고르기 카드: 바깥 12 · 여백 7 → 미리보기 5, 미리보기 안 레일은 모서리 밖으로 안 나오게 */
+:root:root .appearance-option { border-radius: 12px; }
+:root:root .appearance-preview { border-radius: 5px; overflow: hidden; }
+/* 랭크 번호판: 버튼 7 + 여백 8 → 바깥 15 */
+:root:root .numpad.rankpad { border-radius: 15px; }
+/* 패션 체크 번호판: 바깥 = 버튼 모서리 + 여백 */
+:root:root:root .numpad { border-radius: 15px; }
+:root:root:root[data-skin="atelier"] .numpad { border-radius: 14px; }
+:root:root:root[data-skin="paper"] .numpad button { border-radius: 2px; }
+:root:root:root[data-skin="paper"] .numpad { border-radius: 5px; }
+/* 넓은 화면 디자인 고르기 카드는 안쪽 여백 11 → 바깥 16 */
+@media (min-width: 740px) { :root:root .appearance-option { border-radius: 16px; } }
+/* 검색 동그라미 버튼은 옆 버튼 묶음과 같은 모서리(아케이드·페이퍼는 네모 묶음) */
+:root:root:root:is([data-skin="arcade"],[data-skin="paper"]) .cloview .cloq-btn { border-radius: 9px; }
+/* 페이퍼 안내창(모서리 6) 안 버튼이 더 둥글던 것 → 3 */
+:root:root:root[data-skin="paper"] .toast button { border-radius: 3px; }
