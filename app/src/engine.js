@@ -1364,7 +1364,7 @@ function optSources(o){
   const has = v => optToks(v).includes(o), out = [];
   (DATA.checks||[]).forEach((k, i) => { if (has(k.site?.option)) out.push(`패션 체크 ${i+1}`); });
   (DATA.checksExtra||[]).forEach(k => { if (has(k.site?.option)) out.push(`모델 체크 ${k.site.id}`); });
-  (DATA.contests||[]).forEach(k => { if (has(k.option)) out.push(String(k.name||"콘테스트").replace(/\s+/g," ")); });
+  [...(DATA.contests||[])].sort((a, b) => ctRank(a.name) - ctRank(b.name) || 0).forEach(k => { if (has(k.option)) out.push(String(k.name||"콘테스트").replace(/\s+/g," ")); });
   /* 전투 보상(제제 2026-11-12): 보상 문구에 옵션 이름이 있으면 그 전투 승리로 얻음 */
   const winHas = w => String(w||"").split(/[\/,:·]/).map(x => spNorm(x.replace(/^(새\s*)?옵션\s*/,"").trim())).includes(spNorm(o));
   (DATA.battles||[]).forEach((b, i) => { if (winHas(b.site?.win)) out.push(`${bShort(i)} 챌린지 승리`); });
@@ -1462,13 +1462,16 @@ const spSrcDone = (o, src) => { const a = spSrcAuto(src); return a === null ? (S
 /* 경로 이름 보이는 글(제제 2026-11-19): 저장 키는 그대로 두고 화면 글만 바꿈 */
 const SP_LABEL = {"자격시험 12":"오리지널리티 상급 자격시험", "자격시험 13":"사이버 상급 자격시험", "모든 옷을 다 만들면 이벤트로 1개":"옷 전부 만들면"};
 const spLabel = x => SP_LABEL[x] || x;
+/* 콘테스트 순서(제제 2026-12-02): 품질 > 직원 > 숍 > 모델 > 매력 */
+const CT_ORDER = ["품질", "직원", "숍", "모델", "매력"];
+const ctRank = name => { const n = String(name || "").replace(/\s+/g, ""), i = CT_ORDER.findIndex(k => n.startsWith(k)); return i < 0 ? 99 : i; };
 function spManualTable(){
   const cells = {}, other = [];
   SP_OPTS.forEach(o => optSources(o).forEach(x => { if (spSrcAuto(x) !== null) return; const m = x.match(/^(.+?)\s*Lv\.?\s*(\d)$/);
     if (m) ((cells[m[1].trim()] ||= {})[+m[2]] ||= []).push([o, x]); else other.push([o, x]); }));
   /* 콘테스트 칸에는 통과 점수도(사이트 값, 제제 2026-11-19) */
   const nk = v => String(v || "").replace(/\s+/g, ""), scoreOf = x => (DATA.contests || []).find(k => nk(k.name) === nk(x))?.score;
-  const types = Object.keys(cells), chip = ([o, x], lab, withScore) => { const d = spSrcDone(o, x), sc = withScore ? scoreOf(x) : null;
+  const types = Object.keys(cells).sort((a, b) => ctRank(a) - ctRank(b)), chip = ([o, x], lab, withScore) => { const d = spSrcDone(o, x), sc = withScore ? scoreOf(x) : null;
     return `<button type="button" class="chip sm spsrc ${d?"on":""} ${sc != null ? "has-sc" : ""}" data-spsrc="${esc(spKey(o, x))}" aria-pressed="${d}" title="${esc(x)}"><span class="sp-o">${d?ICON.ok:""}${esc(lab)}</span>${sc != null ? `<small class="sp-sc">${nf0(sc)}점</small>` : ""}</button>`; };
   return `<div class="spman"><div class="sublbl" style="margin:0 0 6px">직접 체크하는 곳</div>
     <div class="spman-t" role="table"><div class="spman-r spman-h" role="row"><span role="columnheader"></span>${[1,2,3,4].map(l => `<span role="columnheader">Lv.${l}</span>`).join("")}</div>
