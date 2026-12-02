@@ -1144,3 +1144,7 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 @media (prefers-color-scheme: dark) { :root:root:root:root:root[data-skin="arcade"]:not([data-theme="light"]) {
   --ink: color-mix(in srgb, var(--blue) 45%, #8f877b); --drop: color-mix(in srgb, #000 70%, transparent);
 } }
+
+/* 아케이드 제목 글꼴 → Neo둥근모 Pro(제제 2026-12-02, OFL, public/licenses/NeoDunggeunmoPro-OFL.txt). 영문도 귀여움 */
+@font-face { font-family: "NeoDunggeunmo Pro"; src: url("../assets/fonts/neodgm_pro.woff2") format("woff2"); font-display: swap; }
+:root:root:root[data-skin="arcade"] :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n) { font-family: "NeoDunggeunmo Pro", var(--font) !important; font-weight: 400; letter-spacing: -0.01em; }

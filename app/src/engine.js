@@ -3286,6 +3286,7 @@ function viewSet(){
     ${appearancePicker()}
     ${row("기기", segB("device", [["auto","자동"],["phone","핸드폰"],["desk","PC·패드"]]))}
     ${row("테마", segB("mode", [["system","시스템"],["light","라이트"],["dark","다크"]]))}
+    ${row("화면 글씨", segB("lang", [["ko","한글"],["en","English"]]))}
     ${row("메인 색상", `<div class="pals">${[["rose","#955F64","빈티지 로즈"],["red","#994F53","뮤트 레드"],["taupe","#8E706E","로즈 토프"],["green","#3D6E53","세이지 그린"],["dracula","#BD93F9","드라큘라"],["mauve","#86708F","모브 라벤더"],["clay","#A06B58","테라코타"],["olive","#6F7048","올리브"],["charcoal","#5F5B5E","차콜"],["blue","#3182F6","기존 블루"]].map(([k,c,l]) => `<button type="button" class="pal" data-pal="${k}" style="--p:${c}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>`)}
   </section><section class="card prefs-card"><div class="sec-h"><h2>현재 랭크</h2><span>오른쪽 아래 빠른 보기의 랭크 탭과 같아요</span></div>${rankPanel()}</section>${homeLegend()}`;
 }
@@ -3465,6 +3466,7 @@ function render(){
         const nx = Rk == null ? 0 : Rk + 1;
         return `<button type="button" class="tab-month tab-rank" data-rankset="${nx}" aria-label="지금 랭크 ${Rk ?? "안 정함"}, 누르면 랭크 ${nx}로"><span class="tic tm-ic"><b class="tr-k">R</b></span><span class="tm-l">${Rk == null ? "랭크" : `랭크 ${Rk}`} <b>▸</b></span></button>`; })()
       + `<button type="button" class="tab-month" data-act="gdnext" aria-label="${esc(mLab)}, 누르면 다음 달로"><span class="tic tm-ic">${ICON.cal}</span><span class="tm-l">${esc(gd ? `${gd.m || 4}월` : "날짜")} <b>▸</b></span></button>`; }
+  applyLang();
 }
 
 /* 내려 볼 때 위에 붙는 요약줄(2026-11-06 제제: 고른 칩 요약만). 의류 = 고른 칩, 시설 = 장르·패션 체크(이전·다음)·아이템 */
@@ -3938,6 +3940,20 @@ async function markSynced(){
   toast("반영 완료로 표시했어요");
 }
 
+/* 화면 글씨 영문 전환(제제 2026-12-02): 탭·제목·버튼처럼 화면 틀의 글씨만 바꿈. 옷·시설·옵션 이름 같은 데이터는 그대로.
+   정확히 같은 글씨만 사전에서 바꾸고, 원래 글씨는 노드에 남겨 한글로 되돌릴 때 씀. 설정은 기기별(fms-theme.lang) */
+const UI_EN = {"패션몰스토리 노트": "Fashion Mall Note", "의류": "Clothes", "시설": "Shops", "코디": "Coords", "도구": "Tools", "랭크": "Rank", "날짜": "Date", "전체 접기": "Fold all", "전체 펼치기": "Open all", "전체 다중선택": "Multi all", "옵션": "Opt", "기준": "", "특수옵션": "Special", "★ 특수옵션": "★ Special", "특수옵션 경로": "Special route", "경로": "Route", "장르": "Genre", "접기": "Fold", "펼치기": "Open", "다중": "Multi", "단일": "Single", "해제": "Clear", "전체 해제": "Clear all", "옷본": "Pattern", "재료": "Material", "특수 전체": "All special", "전체 옷": "All clothes", "추가옵션": "Extra opt", "손님 요청": "Requests", "즐겨찾기": "Favorites", "★ 즐겨찾기": "★ Favorites", "추천": "Picks", "액세서리": "Accessory", "미완료": "To do", "완료": "Done", "전체": "All", "필요한 옵션": "Needed options", "다음": "Next", "보기": " view", "패션": "Fashion ", "체크": "Check", "아이템": "Items", "우선": "Priority", "개량": "Upgrade", "일부완료": "Partial", "기본순": "Default", "좋음 적은순": "Fewest good", "패션 체크순": "By check", "장르순": "By genre", "이름순": "By name", "패션 체크": "Fashion check", "코디 세트": "Outfit sets", "전체 세트": "All sets", "마네킹": "Mannequins", "손님": "Guests", "완료 숨기기": "Hide done", "좋음": "Good", "보통": "OK", "나쁨": "Bad", "진행": "Progress", "콘테스트": "Contest", "계산기": "Calculator", "자료": "Data", "저장": "Save", "관리": "Manage", "화면": "Display", "더 보기": "More", "콘테스트 통과 기준": "Pass lines", "지금 진행": "Now", "해마다": "By year", "최근 달": "Recent months", "지난달보다 바뀐 것": "Since last month", "클리어 포인트": "Clear points", "회차 연계": "Carry over", "진행 데이터 백업": "Backup", "클릭 기록": "Click log", "켜기": "On", "끄기": "Off", "의류 선택 저장": "Saved filters", "서버에 지금 저장": "Save to server", "기존 노트에서 가져오기": "Import old note", "파일 고르기": "Choose file", "번역 이름 수정": "Rename", "새 회차 시작": "New round", "시트에 반영할 변경": "Pending sheet edits", "최근 기록": "Recent log", "이 기기에만 저장돼요": "This device only", "디자인": "Design", "기기": "Device", "테마": "Theme", "메인 색상": "Main color", "화면 글씨": "UI text", "자동": "Auto", "핸드폰": "Phone", "PC·패드": "PC·Pad", "시스템": "System", "라이트": "Light", "다크": "Dark", "현재 랭크": "Current rank", "태그 색 안내": "Tag colors", "할 일·검색": "To-do·Search", "목표": "Goals", "배치": "Layout", "개량 옵션 표": "Upgrade table", "개량 옵션": "Upgrade", "오늘 할 일": "Today", "남은 할 일": "Left to do", "목표치": "Targets", "자격": "Exam", "시험": "", "자격시험": "Exams", "지금 게임 날짜": "Game date", "다음 달 ▸": "Next month ▸", "직원": "Staff", "중급": "Mid", "상급": "High", "선택 취소": "Unselect", "예정": "Upcoming", "완료한 요청": "Done requests", "아직 안 열린 장르": "Locked genres", "리셋 주기": "Reset cycle", "현재 디자인": "Classic", "아틀리에": "Atelier", "페이퍼": "Paper", "나이트 부티크": "Night Boutique", "스칸디": "Scandi", "아케이드": "Arcade", "필요한 곳": "Needed for", "만드는 법": "Recipe", "의류 정보": "Info", "스타일 점수": "Style score", "이 옷이 필요한 곳": "Needed for"};
+const UI_EN_MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const UI_LANG_SEL = ".setk, .appearance-label b, nav.tabs, .brandname, #ttl, .sublbl, .sec-h h2, .sec-h > span, .seg button, .pillseg button, .toolnav, .fold-t b, .appearance-heading, .gutabs, .fhead .chip, .rowhead .chip, .prefs-card .row > span:first-child, .tools .chip, .needopt .fh-act, .exshut-h, .req-got-h, .setpop .chip, .item-detail .sec-t, .item-detail h4, .comodal-h .chip";
+function applyLang(){
+  const en = document.documentElement.dataset.lang === "en";
+  document.querySelectorAll(UI_LANG_SEL).forEach(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())){ const ko = n.__ko ?? n.nodeValue, t = ko.trim(); if (!t) continue;
+      let tr = UI_EN[t]; if (tr === undefined){ const m = t.match(/^(\d+)월$/); if (m && el.matches("nav.tabs")) tr = UI_EN_MON[+m[1]-1]; }
+      if (tr === undefined) continue;
+      if (en){ if (n.__ko === undefined) n.__ko = n.nodeValue; n.nodeValue = ko.replace(t, tr); }
+      else if (n.__ko !== undefined){ n.nodeValue = n.__ko; delete n.__ko; } } });
+}
 const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive", "charcoal"];
 /* ---------- 테마 선택: 모드는 html[data-theme], 팔레트는 html[data-pal]. 선택은 이 기기 브라우저에만 저장 ---------- */
 (function(){
@@ -3956,6 +3972,8 @@ const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive",
       l.setAttribute("href", ip ? h.replace(/icons\/(favicon|apple-touch-icon)[^?]*/, m => m.includes("apple") ? `icons/${ip}/app-180.png` : m.includes(".svg") ? `icons/${ip}/favicon.svg` : `icons/${ip}/favicon-32.png`) : h); });
     root.setAttribute("data-design", "hybrid");
     pref.skin = validSkin(pref.skin);
+    root.setAttribute("data-lang", pref.lang === "en" ? "en" : "ko");
+    document.querySelectorAll("button[data-lang]").forEach(b => { const on = b.dataset.lang === (pref.lang === "en" ? "en" : "ko"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     root.setAttribute("data-skin", pref.skin);
     document.querySelectorAll("button[data-skin]").forEach(b => { const on = b.dataset.skin === pref.skin; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     root.setAttribute("data-device", pref.device||"auto");
@@ -3965,9 +3983,10 @@ const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive",
     try{ localStorage.setItem("fms-theme", JSON.stringify(pref)); }catch(e){}
   }
   document.addEventListener("click", e => {
-    const b = e.target.closest("button[data-mode],button[data-pal],button[data-device],button[data-skin]"); if (!b) return;
+    const b = e.target.closest("button[data-mode],button[data-pal],button[data-device],button[data-skin],button[data-lang]"); if (!b) return;
     if (b.dataset.act==="palopen") palOpen = !palOpen;
     else if (b.dataset.skin) pref.skin = validSkin(b.dataset.skin);
+    else if (b.dataset.lang){ pref.lang = b.dataset.lang === "en" ? "en" : "ko"; apply(); render(); return; }
     else if (b.dataset.mode) pref.mode = b.dataset.mode; else if (b.dataset.design){ pref.design = b.dataset.design; S.sheet = null; } else if (b.dataset.device) pref.device = b.dataset.device; else pref.pal = b.dataset.pal;
     apply(); if (b.dataset.design || b.dataset.device) render();
   });
