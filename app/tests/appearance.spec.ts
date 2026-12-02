@@ -55,10 +55,6 @@ for (const skin of ["atelier", "paper", "night", "scandi", "arcade"]) {  // nigh
       await page.locator("#cloQ").fill("체크 A라인");
       await page.locator('[data-oclo="143"]').first().click();
       await fits();
-      await page.getByRole("button", { name: "정보 수정", exact: true }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await fits();
-      await page.getByRole("button", { name: "취소", exact: true }).click();
       await page.locator('[data-tab="fac"]').click();
       await page.locator('[data-ofac="1"]').first().click();
       await fits();

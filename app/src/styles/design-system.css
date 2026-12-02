@@ -1293,3 +1293,12 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
   :root:root #clothesList .row-acts .dv-ic.clostar.on { color: #D9567A; border-color: color-mix(in srgb, #D9567A 40%, var(--line)); }
   :root:root #clothesList .row-chev, :root:root #clothesList .item-detail { display: none !important; }
 }
+:root:root .dv-sec.dv-sep { margin-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+/* 넓은 화면 옷 줄 수치(품질·인기·가격) 간격 줄임(제제 2026-12-02) */
+@media (min-width: 740px) { :root:root:root:root #clothesList .rowvals { gap: 10px; } :root:root:root:root #clothesList .rowvals span { min-width: 0; } }
+/* 패션 체크 카드: 다섯 항목만 남아서 줄 간격을 옷 상세(dv-kv)와 같게 촘촘히, 아래 빈 구분선 없앰(제제 2026-12-02) */
+:root:root:root .fccard .check-overview { border-bottom: 0 !important; padding-bottom: 0 !important; }
+:root:root:root .fccard .check-overview .fact-rows { display: grid; gap: 0; margin: 0; }
+:root:root:root .fccard .check-overview .fact-rows > div { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 2px 0; min-height: 0; border: 0; }
+:root:root:root .fccard .check-overview .fact-rows dt { color: var(--fg3); font-size: 12px; }
+:root:root:root .fccard .check-overview .fact-rows dd { margin: 0; font-size: 13px; font-weight: 600; }

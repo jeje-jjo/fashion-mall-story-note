@@ -1094,9 +1094,7 @@ function fcInfoCard(oi){
     <div class="fc-h"><span class="fcnum">${oi+1}</span><b class="fc-n">${esc(checkName(oi))}</b>
       ${hybrid()?`<button class="iconbtn act" data-sheet="fc|${oi}" aria-label="이름·기록 수정">${ICON.pen}</button>`:""}<button class="iconbtn act ${fcDone(oi)?"on":""}" data-fcdone="${oi}" aria-label="패션 체크 ${oi+1} ${fcDone(oi)?"완료 취소":"완료"}" aria-pressed="${fcDone(oi)}">${ICON.ok}</button>${hasNote?`<button class="iconbtn act ${noteOpen?"on":""}" data-act="fcnote" aria-label="주석 보기" aria-expanded="${noteOpen}">${ICON.note}</button>`:""}
       <span class="fc-c">${main.length?`${n} / ${main.length}`:"대상 없음"}</span></div>
-    <div class="fc-cols"><div class="check-overview">${factRows([["시설 조건",c.req],["코디 조건",(c.site?.req?.conds||[]).map(x => x.replace(/^[^:]+:\s*/, "")).join(" + ") || (c.site?.req ? "없음" : null)],["코디 점수",c.site?.req?.cv!=null ? nf0(c.site.req.cv) : null],["시설 점수",c.site?.req?.facN!=null ? nf0(c.site.req.facN) : null],["보상",c.reward]])}</div>
-    ${fcSiteLine(c.site)}</div>
-    ${reqMatchBlock(c.site?.req, "f"+oi)}
+    <div class="fc-cols"><div class="check-overview">${factRows([["시설 조건",c.req],["코디 조건",(c.site?.req?.conds||[]).map(x => x.replace(/^[^:]+:\s*/, "")).join(" + ") || (c.site?.req ? "없음" : null)],["코디 점수",c.site?.req?.cv!=null ? nf0(c.site.req.cv) : null],["시설 점수",c.site?.req?.facN!=null ? nf0(c.site.req.facN) : null],["보상",String(c.reward||"").replace(/\s*[&+,·]\s*[\d,]+\s*(G|엔|원)\b/gi,"").replace(/^[\d,]+\s*(G|엔|원)$/i,"").trim() || null]])}</div></div>
     ${scoreLine(oi) ? `<button type="button" class="linkbtn" data-fcrec="${oi}" aria-expanded="${S.fcRecOpen===oi}">${S.fcRecOpen===oi?"기록 접기":"기록 보기"}</button>${S.fcRecOpen===oi ? scoreLine(oi) : ""}` : ""}
     ${noteOpen ? `${alt.length?`<div class="altline">대신 가능: ${alt.map(f => `<span class="${facDone(f)?"altdone":""}">${esc(facName(f))}${facDone(f)?" ✓":""}</span>`).join(" · ")}</div>`:""}${c.note?`<div class="note-bar" style="margin-top:8px">${esc(c.note)}</div>`:""}` : ""}
     ${!hybrid() ? fcEditForm(oi) : ""}
@@ -1187,18 +1185,20 @@ function viewFac(){
           <button class="iconbtn" data-ofac="${f.id}" aria-label="자세히">${ICON.chev}</button>
         </div>
         <div class="rowpills pills">${needOf(f).map(i=>`<button class="pill ${put.includes(i)?"need":"must"}" data-put="${f.id}|${esc(i)}" aria-pressed="${put.includes(i)}">${put.includes(i)?"✓ ":""}${i}</button>`).join("")||'<span class="hint">상성 좋음 항목 없음</span>'}</div>
-        ${opened ? `<div class="detail item-detail">${facDetail(f)}${hybrid() ? "" : facRenameForm(f)}</div>` : ""}
+        ${opened ? `<div class="detail item-detail dv-host">${facDetail(f)}${hybrid() ? "" : facRenameForm(f)}</div>` : ""}
       </div>`; }).join("") : `<div class="empty">조건에 맞는 시설이 없어요</div>`}</div>
   </section>`;
 }
 
 /* 시설 상세(2026-11-07): 옷 상세와 같은 틀. 사이트 값 → 상성 보통·나쁨 · 패션 체크 · 효과 · 40P. 상성 좋음은 행 아래 칩에 이미 있어서 뺌 */
 function facDetail(f){
-  const st = f.site || {};
-  const money = v => v == null ? null : Number(v).toLocaleString("ko-KR") + " G";
-  const metrics = metricStrip([["크기", st.w != null && st.h != null ? `${st.w} × ${st.h}` : null], ["건설비", money(st.cost)], ["유지비", money(st.upkeep)], ["매력", st.charm], ["인기", st.pop], ["평판", st.fame]], "시설 기준 수치");
-  const checks = (FC_OF[f.id] || []).map(n => `<li><button class="text-action" data-fcn="${n}">${n}. ${esc(checkName(n-1))}</button>${(FC_ALT[f.id] || []).includes(n)?'<span class="inline-progress">대신 가능</span>':""}</li>`).join("");
-  return `${metrics}<div class="detail-layout"><div class="detail-column">${infoSection("시설 정보",factRows([["구분",[st.group,st.category].filter(Boolean).join(" · ")],["효과",st.effect]]))}${checks ? infoSection("이 시설이 필요한 패션 체크", `<ul class="info-list">${checks}</ul>`) : ""}${f.p40?infoSection("우선개량",`<div class="upgrade-line">${p40Tag(f)}<p>40P로 이용 포인트 2</p></div>`):""}</div><div class="detail-column">${infoSection("아이템 상성",`<div class="pair-grid"><div class="pair-group"><h4>상성 보통 ◯</h4>${textList(goodOf(f))}</div><div class="pair-group negative"><h4>상성 나쁨 ×</h4>${textList(badOf(f))}</div></div>`)}</div></div><div class="detail-footer"><span class="source-caption">${f.site?.preview?"화면 검토용 예시 수치":f.site?"기준값: KairoHistory 시설":"기준값: 기존 노트"}</span><button class="text-action" data-sheet="fac|${f.id}">시설 이름 수정</button></div>`;
+  /* 시설 상세(제제 2026-12-02): 아이템 상성(보통·나쁨)만. 상성 좋음은 줄 아래 칩에 있음. 옷 상세와 같은 새 틀 */
+  const line = L => L.length ? `<p class="dv-line">${L.map(esc).join(" · ")}</p>` : `<p class="dv-empty" style="margin:0">없음</p>`;
+  return `<div class="dv">
+    <section class="dv-sec" style="padding-top:0"><h4>상성 보통 ◯</h4>${line(goodOf(f))}</section>
+    <section class="dv-sec dv-sep"><h4>상성 나쁨 ×</h4>${line(badOf(f))}</section>
+    <div class="dv-foot"><span>${f.site?.preview ? "화면 검토용 예시 수치" : f.site ? "기준값: KairoHistory" : "기준값: 기존 노트"}</span></div>
+  </div>`;
 }
 /* 게임에서 확인할 것: 경고 아이콘 → 펼침. 확인한 항목은 meta/verify {done:{k:true}}에 저장 */
 const verifyLeft = () => (DATA.verify||[]).filter(v => !S.verifyDone?.[v.k]);
@@ -1360,7 +1360,7 @@ function cloDetailV2(c){
   const rc = (k, v, ok) => `<span class="dv-rc r-${k} ${ok ? "" : "off"}" title="${ok ? "열림" : "아직 안 고른 값"}">${esc(v || "없음")}</span>`;
   const has = (v, L) => !v || v === "없음" || v === "???" || (L || []).includes(v);
   const recipe = `<div class="dv-recipe">${rc("pat", c.p, has(c.p, S.cloPat))}${rc("mat", c.m, has(c.m, S.cloMat))}${rc("opt", c.o, has(c.o, S.cloOpt))}</div>`;
-  const acts = `<div class="dv-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button><button type="button" class="dv-ic" data-sheet="clo|${c.id}" aria-label="정보 수정" title="정보 수정">${ICON.pen}</button><button type="button" class="dv-ic" data-sheet="battle|${c.id}" aria-label="전투 추천 ${bi >= 0 ? "관리" : "추가"}" title="전투 추천">${ICON.sword}</button></div>`;
+  const acts = `<div class="dv-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button></div>`;  /* 정보 수정·전투 추천 버튼은 뺌(제제 2026-12-02) */
   const records = g ? `<button class="text-action" data-clorec="${c.id}" aria-expanded="${recordOpen}">${recordOpen ? "내 기록 접기" : "내 기록 보기"}</button>` : "";
   return `<div class="dv">
     <div class="dv-top"><div class="dv-stats">${stats.map(([k, v]) => `<span>${k === "Tier" ? "T" : `${k} `}<b>${v}</b></span>`).join("")}</div>${acts}</div>
@@ -1708,7 +1708,7 @@ function viewClo(){
           </button>
 
           ${c.site ? `<span class="rowvals" aria-hidden="true"><span>품질 ${c.site.q ?? "-"}</span><span>인기 ${c.site.pop ?? "-"}</span><span>${c.site.price!=null ? Number(c.site.price).toLocaleString("ko-KR")+"G" : "-"}</span></span>` : ""}
-          ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); return `<span class="row-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button><button type="button" class="dv-ic" data-sheet="clo|${c.id}" aria-label="정보 수정" title="정보 수정">${ICON.pen}</button><button type="button" class="dv-ic" data-sheet="battle|${c.id}" aria-label="전투 추천" title="전투 추천">${ICON.sword}</button></span>`; })()}
+          ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); return `<span class="row-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button></span>`; })()}
           <button class="iconbtn row-chev" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>
         </div>
         ${opened ? `<div class="detail item-detail dv-host">${cloDetailV2(c)}${hybrid()?"":cloEditor(c)}</div>` : ""}
