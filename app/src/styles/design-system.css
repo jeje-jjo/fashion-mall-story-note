@@ -991,3 +991,20 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root[data-pal="charcoal"][data-skin="paper"] { --bg: #F5F5F4; --card: #FFFFFF; --soft: #EFEFEE; --soft2: #E2E1E0; --fg: #2A292A; --fg2: #575557; --fg3: #7E7B7D; --line: #E1E0DF; --skin-inset: #EFEFEE; --skin-rule: #E1E0DF; --skin-glow: transparent; --skin-nav: #EFEFEE; --skin-nav-ink: #2A292A; --skin-nav-muted: #575557; --skin-nav-on: #ECEBEC; --skin-nav-on-ink: #454245; }
 :root:root:root[data-pal="charcoal"][data-skin="paper"][data-theme="dark"] { --bg: #171717; --card: #212021; --soft: #2A292A; --soft2: #393739; --fg: #EEEDED; --fg2: #C5C2C4; --fg3: #9D999B; --line: #363436; --skin-inset: #2A292A; --skin-rule: #363436; --skin-glow: transparent; --skin-nav: #212021; --skin-nav-ink: #EEEDED; --skin-nav-muted: #C5C2C4; --skin-nav-on: #333133; --skin-nav-on-ink: #E3DFE1; }
 @media (prefers-color-scheme: dark) { :root:root:root[data-pal="charcoal"][data-skin="paper"]:not([data-theme="light"]) { --bg: #171717; --card: #212021; --soft: #2A292A; --soft2: #393739; --fg: #EEEDED; --fg2: #C5C2C4; --fg3: #9D999B; --line: #363436; --skin-inset: #2A292A; --skin-rule: #363436; --skin-glow: transparent; --skin-nav: #212021; --skin-nav-ink: #EEEDED; --skin-nav-muted: #C5C2C4; --skin-nav-on: #333133; --skin-nav-on-ink: #E3DFE1; } }
+
+/* 색상마다 앱 아이콘(제제 2026-12-02): 그 색상 아이콘만 보이게 */
+.app-mark.app-red, .app-mark.app-taupe, .app-mark.app-dracula, .app-mark.app-mauve, .app-mark.app-clay, .app-mark.app-olive, .app-mark.app-charcoal { display: none !important; }
+:root[data-pal="red"] .app-mark.app-light, :root[data-pal="red"] .app-mark.app-dark { display: none !important; }
+:root[data-pal="red"] .app-mark.app-red { display: block !important; }
+:root[data-pal="taupe"] .app-mark.app-light, :root[data-pal="taupe"] .app-mark.app-dark { display: none !important; }
+:root[data-pal="taupe"] .app-mark.app-taupe { display: block !important; }
+:root[data-pal="dracula"] .app-mark.app-light, :root[data-pal="dracula"] .app-mark.app-dark { display: none !important; }
+:root[data-pal="dracula"] .app-mark.app-dracula { display: block !important; }
+:root[data-pal="mauve"] .app-mark.app-light, :root[data-pal="mauve"] .app-mark.app-dark { display: none !important; }
+:root[data-pal="mauve"] .app-mark.app-mauve { display: block !important; }
+:root[data-pal="clay"] .app-mark.app-light, :root[data-pal="clay"] .app-mark.app-dark { display: none !important; }
+:root[data-pal="clay"] .app-mark.app-clay { display: block !important; }
+:root[data-pal="olive"] .app-mark.app-light, :root[data-pal="olive"] .app-mark.app-dark { display: none !important; }
+:root[data-pal="olive"] .app-mark.app-olive { display: block !important; }
+:root[data-pal="charcoal"] .app-mark.app-light, :root[data-pal="charcoal"] .app-mark.app-dark { display: none !important; }
+:root[data-pal="charcoal"] .app-mark.app-charcoal { display: block !important; }

@@ -3938,6 +3938,7 @@ async function markSynced(){
   toast("반영 완료로 표시했어요");
 }
 
+const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive", "charcoal"];
 /* ---------- 테마 선택: 모드는 html[data-theme], 팔레트는 html[data-pal]. 선택은 이 기기 브라우저에만 저장 ---------- */
 (function(){
   const root = document.documentElement;
@@ -3948,7 +3949,9 @@ async function markSynced(){
     if (pref.pal==="blue") root.removeAttribute("data-pal"); else root.setAttribute("data-pal", pref.pal);
     /* 세이지 그린이면 파비콘도 초록(제제 2026-11-25) */
     document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(l => { const h = l.dataset.h0 || (l.dataset.h0 = l.getAttribute("href"));
-      l.setAttribute("href", pref.pal === "green" ? h.replace(/icons\/(favicon|apple-touch-icon)[^?]*/, m => m.includes("apple") ? "icons/green/app-180.png" : m.includes(".svg") ? "icons/green/favicon.svg" : "icons/green/favicon-32.png") : h); });
+      /* 색상마다 아이콘(제제 2026-12-02): icons/{색상}/ 에 있는 색상이면 그걸로 */
+      const ip = ICON_PALS.includes(pref.pal) ? pref.pal : null;
+      l.setAttribute("href", ip ? h.replace(/icons\/(favicon|apple-touch-icon)[^?]*/, m => m.includes("apple") ? `icons/${ip}/app-180.png` : m.includes(".svg") ? `icons/${ip}/favicon.svg` : `icons/${ip}/favicon-32.png`) : h); });
     root.setAttribute("data-design", "hybrid");
     pref.skin = validSkin(pref.skin);
     root.setAttribute("data-skin", pref.skin);
