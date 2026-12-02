@@ -1180,3 +1180,18 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 /* 세트 별 → 옷도 즐겨찾기할지 묻는 줄 */
 :root:root .setcard .setask { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--t-meta); color: var(--fg2); }
 :root:root .setcard .setask span { flex: 1; }
+
+/* 전투 세트(제제 2026-12-02): 붉은 별, 만들기 상자 */
+:root:root .setcard.btset .btstar { color: #B5534F; font-size: 15px; line-height: 1; margin: 0 2px 0 -4px; }
+:root:root[data-theme="dark"] .setcard.btset .btstar { color: #E08A84; }
+@media (prefers-color-scheme: dark) { :root:root:not([data-theme="light"]) .setcard.btset .btstar { color: #E08A84; } }
+:root:root .setcard.btset .fc-h .fc-n { flex: 0 0 auto; }
+:root:root .setcard.btset .fc-h .btsx { width: 26px; height: 26px; min-width: 0; margin-left: 2px; color: var(--fg3); }
+:root:root .setcard.btset .fc-h .btsx .ui-icon { width: 14px; height: 14px; }
+:root:root .btsnew { margin-top: 12px; padding: 12px; border: 1px dashed color-mix(in srgb, #B5534F 45%, var(--line)); border-radius: 12px; background: color-mix(in srgb, #B5534F 5%, var(--card)); }
+:root:root .btsnew-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: var(--t-body); }
+:root:root .btsnew .btspick { margin-top: 10px; }
+:root:root .btsnew .btspick .pill { display: inline-flex; align-items: center; gap: 4px; }
+:root:root .btsnew .btspick .mq-img { width: 22px; height: 22px; }
+:root:root .btsnew-a { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+:root:root .btsnew-a .chip[disabled] { opacity: .45; pointer-events: none; }

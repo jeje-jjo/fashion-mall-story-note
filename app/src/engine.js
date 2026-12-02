@@ -104,7 +104,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,itemCnt:S.itemCnt,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,itemCnt:S.itemCnt,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -308,6 +308,7 @@ function showNotice(msg){ const n=$("#notice");
   if (S.prevRun) db.doc(`${S.prevRun}/ui/months`).onSnapshot(s => { S.monthsPrev = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
   db.doc("ui/examreq").onSnapshot(s => { S.examReq = ((s.exists && s.data()) || {}).req || {}; render(); }, () => {});
   db.doc(`${RUN}/ui/exams`).onSnapshot(s => { S.exams = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
+  db.doc("ui/btsets").onSnapshot(s => { S.btSets = ((s.exists && s.data()) || {}).list || []; render(); }, () => {});
   db.doc("ui/clostar").onSnapshot(s => { S.cloStar = ((s.exists && s.data()) || {}).ids || []; render(); }, () => {});
   /* 별 세트는 회차가 바뀌어도 이어감(제제 2026-12-02) → 공용 ui/setstar. 처음엔 이번 회차 칸(runs/rN/ui/setstar)에 붙인 별을 옮겨 옴 */
   { let runIds = null, common = undefined; const merge = () => { if (common !== null || !runIds?.length) return; common = runIds; S.setStar = runIds; render(); writeSerial("ui/setstar", {ids:runIds, t:Date.now()}).catch(() => {}); };
@@ -1877,27 +1878,30 @@ function viewSets(){
   const inG = x => S.setG==="전체" || x.s.genre===S.setG;
   const hit = x => !q || [x.s.sub, x.s.genre, ...x.items.map(it => it.c ? cloName(it.c) : it.name)].some(v => String(v||"").includes(q));
   /* 기본은 즐겨찾기(★)한 세트만, [전체]에서 별을 붙임(제제 2026-12-02) */
-  const favOnly = !S.setAll;
-  const rows = all.filter(x => (!favOnly || stOn(x)) && inG(x) && (fs[S.setF] || fs["전체"])(x) && hit(x))
+  /* 보기 [★ 즐겨찾기 | 전체 세트 | ⚔ 전투 세트](제제 2026-12-02). 전투 세트 = 즐겨찾기 옷으로 직접 만든 세트(ui/btsets) */
+  const view = ["fav","all","bt"].includes(S.setView) ? S.setView : (S.setAll ? "all" : "fav");
+  const favOnly = view === "fav";
+  const BT = (S.btSets || []).map(b => ({...setInfo({id:`b${b.n}`, clothes:b.clothes, genre:SUB_GENRE[String(b.g).replace(/\s/g,"")] || "", sub:b.g}), bn:b.n}));
+  const rows = (view === "bt" ? BT : all).filter(x => (!favOnly || stOn(x)) && inG(x) && (fs[S.setF] || fs["전체"])(x) && hit(x))
     /* 별 붙인 세트가 맨 위(제제 2026-12-02) */
     /* 묶음·즐겨찾기 순서는 의류 장르 순서(세부 장르)와 같게(제제 2026-12-02) */
     .sort((a,b) => (stOn(b) - stOn(a)) || (subRank(a) - subRank(b)) || (a.left===0) - (b.left===0) || a.left - b.left || b.done - a.done || a.s.id - b.s.id);
   const nDone = all.filter(x => !x.left).length, nOne = all.filter(x => x.left===1).length;
   const gChips = [["전체","전체", `${nDone}/${all.length}`], ...SET_GENRES.map(g => { const l = all.filter(x => x.s.genre===g); return [g, g, `${l.filter(x=>!x.left).length}/${l.length}`]; })];
   const groups = {};
-  rows.forEach(x => { const k = stOn(x) ? "★ 즐겨찾기" : `${x.s.genre} · ${x.s.sub}`; (groups[k] = groups[k] || []).push(x); });
+  rows.forEach(x => { const k = view === "bt" ? "⚔ 전투 세트" : stOn(x) ? "★ 즐겨찾기" : `${x.s.genre} · ${x.s.sub}`; (groups[k] = groups[k] || []).push(x); });
   const pill = (x, it) => {
     const key = `${x.s.id}:${it.id}`, d = it.c && cloHave(it.c);
     if (!it.c) return `<span class="pill off" title="노트에 없는 옷">${esc(it.name || "#"+it.id)}</span>`;
     return `<button type="button" class="pill ${d?"must":""}" data-setpill="${key}" aria-expanded="${S.setOpen===key}">${d?"✓ ":""}${esc(cloName(it.c))}</button>`;
   };
   /* 옷 상세는 카드 안에 펼치지 않고 팝업으로(제제 2026-12-02). 바깥·× 누르면 닫힘, 완료 체크하면 닫힘 */
-  const detail = () => { if (!S.setOpen) return ""; needCloImg(); const [sid, cid] = S.setOpen.split(":").map(Number);
-    const x = all.find(v => v.s.id === sid), it = x?.items.find(v => v.id === cid); if (!it || !it.c) return "";
+  const detail = () => { if (!S.setOpen) return ""; needCloImg(); const [sidS, cidS] = S.setOpen.split(":"), cid = +cidS;
+    const x = [...all, ...BT].find(v => String(v.s.id) === sidS), it = x?.items.find(v => v.id === cid); if (!it || !it.c) return "";
     const c = it.c, st = c.site || {}, d = cloDone(c);
     const facts = [["옷본", c.p], ["재료", c.m], ["옵션", c.o], ["계절", c.s], ["품질", st.q], ["인기", st.pop], ["가격", st.price], ["Tier", st.tier]].filter(([,v]) => v!=null && v!=="");
     return `<div class="comodal-back setpop-back" data-setpop-back="1"><div class="comodal setpop" role="dialog" aria-modal="true" aria-label="${esc(cloName(c))} 정보">
-      <div class="comodal-h">${cloImgTag(c)}<span class="setpop-t"><b>${esc(cloName(c))}</b><small>${esc(c.c || "")} · 세트 ${x.s.id}</small></span><span class="fc-gap" aria-hidden="true"></span>
+      <div class="comodal-h">${cloImgTag(c)}<span class="setpop-t"><b>${esc(cloName(c))}</b><small>${esc(c.c || "")} · ${x.bn ? `전투 ${x.bn}` : `세트 ${x.s.id}`}</small></span><span class="fc-gap" aria-hidden="true"></span>
         <button type="button" class="chip sm ${d ? "" : "on"}" data-setdone="${c.id}">${d ? "완료 취소" : `${ICON.ok}완료 체크`}</button>
         <button type="button" class="iconbtn" data-act="setpop-x" aria-label="창 닫기">${ICON.x}</button></div>
       <div class="comodal-b"><dl class="setpop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? nf0(v) : v)}</dd>`).join("")}</dl></div>
@@ -1905,17 +1909,29 @@ function viewSets(){
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
     <div class="fc-h">${S.setG === "전체" && stOn(x) ? `<span class="setg">${typeTag(x.s.genre)}${catTag(x.s.sub)}</span>` : ""}<b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
     <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${S.setAsk === x.s.id ? `<div class="setask"><span>옷도 각각 즐겨찾기할까요?</span><button type="button" class="chip sm on" data-setask="${x.s.id}|1">예</button><button type="button" class="chip sm" data-setask="${x.s.id}|0">아니요</button></div>` : ""}</div>`;
+  /* 전투 세트 카드: 장르 태그 + 전투 N + 붉은 별(지우기는 확인 한 번 더) */
+  const bcard = x => `<div class="fccard setcard btset ${x.left?"":"cdone"}" id="set-${x.s.id}">
+    <div class="fc-h"><span class="setg">${x.s.genre ? typeTag(x.s.genre) : ""}${catTag(x.s.sub)}</span><b class="fc-n">전투 ${x.bn}</b><span class="btstar" aria-hidden="true">★</span>${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span>
+      ${S.btsDel === x.bn ? `<button type="button" class="chip sm danger" data-btsdel="${x.bn}|1">지우기</button><button type="button" class="chip sm" data-btsdel="${x.bn}|0">취소</button>` : `<button type="button" class="iconbtn btsx" data-btsdel="${x.bn}" aria-label="전투 ${x.bn} 지우기">${ICON.x}</button>`}</div>
+    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div></div>`;
+  /* 전투 세트 만들기: 1) 장르(의류 세부 장르) → 2) 그 장르 즐겨찾기 옷(코디 세트 별로 들어온 옷 포함) 고르기 → 3) 만들기 */
+  const newBox = () => { if (!S.btsNew) return ""; needCloImg(); const g = S.btsG, pick = S.btsPick || [];
+    const favs = g ? DATA.clo.filter(c => c.c === g && isFavKind(c)) : [];
+    return `<div class="btsnew"><div class="btsnew-h"><b>전투 세트 만들기</b><span class="hint">1. 장르 → 2. 즐겨찾기 옷 고르기</span></div>
+      <div class="chips">${SUBS.map(k => `<button type="button" class="chip sm ${g===k?"on":""}" data-btsg="${esc(k)}" aria-pressed="${g===k}">${esc(k)}</button>`).join("")}</div>
+      ${g ? (favs.length ? `<div class="pills btspick">${favs.map(c => { const on = pick.includes(c.id); return `<button type="button" class="pill ${on?"need":""}" data-btspick="${c.id}" aria-pressed="${on}">${on?"✓ ":""}${cloImgTag(c)}${esc(cloName(c))}</button>`; }).join("")}</div>` : `<div class="hint" style="margin-top:8px">${esc(g)} 즐겨찾기 옷이 없어요 · 의류에서 옷 상세의 ☆를 눌러 추가해요</div>`) : ""}
+      <div class="btsnew-a"><button type="button" class="chip sm on" data-act="btsmake" ${pick.length ? "" : "disabled"}>만들기${pick.length ? ` (${pick.length}벌)` : ""}</button><button type="button" class="chip sm" data-act="btsno">취소</button></div></div>`; };
   const keys = Object.keys(groups);
   return `<section class="card">
-    <div class="fhead rowhead"><span class="fh-l"><span class="sublbl" style="margin:0">코디 세트</span><span class="hint">${all.length}개 · 완성 ${nDone} · 1벌 남음 ${nOne}</span></span>${(S.setStar || []).length ? (S.starAsk
+    <div class="fhead rowhead"><span class="fh-l"><span class="sublbl" style="margin:0">코디 세트</span><span class="hint">${all.length}개 · 완성 ${nDone} · 1벌 남음 ${nOne}</span></span><span class="fh-act" style="gap:6px"><button type="button" class="chip sm ${S.btsNew?"on":""}" data-act="btsnew" aria-expanded="${!!S.btsNew}">＋ 전투 세트</button>${(S.setStar || []).length ? (S.starAsk
       ? `<span class="starclr"><button type="button" class="chip sm danger" data-act="starok">별 ${S.setStar.length}개 지우기</button><button type="button" class="chip sm" data-act="starno">취소</button></span>`
-      : `<button type="button" class="chip sm" data-act="starclr">★ ${S.setStar.length} 초기화</button>`) : ""}</div>
+      : `<button type="button" class="chip sm" data-act="starclr">★ ${S.setStar.length} 초기화</button>`) : ""}</span></div>${newBox()}
     ${chips(gChips, S.setG, "setg")}
-    <div class="tools toolsgap">${seg(["★ 즐겨찾기","전체 세트"], favOnly ? "★ 즐겨찾기" : "전체 세트", "setall")}${seg(["전체","1벌 남음","미완성","완성"], S.setF, "setf")}<input class="search" id="setQ" placeholder="옷 이름, 세부 장르 검색" value="${esc(q)}" aria-label="코디 세트 검색"></div>
+    <div class="tools toolsgap">${seg(["★ 즐겨찾기","전체 세트","⚔ 전투 세트"], view === "bt" ? "⚔ 전투 세트" : favOnly ? "★ 즐겨찾기" : "전체 세트", "setall")}${seg(["전체","1벌 남음","미완성","완성"], S.setF, "setf")}<input class="search" id="setQ" placeholder="옷 이름, 세부 장르 검색" value="${esc(q)}" aria-label="코디 세트 검색"></div>
     <div class="hint" style="margin-top:8px">구성 옷을 모두 완료하면 세트 완성 · 옷을 누르면 정보와 완료 체크 · 출처: KairoHistory 코디 세트</div>
   </section>
-  ${keys.length ? keys.map(k => `<section class="card"><div class="fhead rowhead"><span class="sublbl" style="margin:0">${esc(k)}</span><span class="hint">${groups[k].filter(x=>!x.left).length}/${groups[k].length}</span></div><div class="cardgrid">${groups[k].map(card).join("")}</div></section>`).join("")
-    : `<section class="card"><div class="empty">${q?"검색 결과가 없어요":favOnly && !(S.setStar || []).length ? "즐겨찾기한 세트가 없어요 · [전체 세트]에서 ☆를 눌러 추가해요" : "조건에 맞는 세트가 없어요"}</div></section>`}${detail()}`;
+  ${keys.length ? keys.map(k => `<section class="card"><div class="fhead rowhead"><span class="sublbl" style="margin:0">${esc(k)}</span><span class="hint">${groups[k].filter(x=>!x.left).length}/${groups[k].length}</span></div><div class="cardgrid">${groups[k].map(x => x.bn ? bcard(x) : card(x)).join("")}</div></section>`).join("")
+    : `<section class="card"><div class="empty">${q?"검색 결과가 없어요":view === "bt" && !BT.length ? "전투 세트가 없어요 · 위 [＋ 전투 세트]로 즐겨찾기 옷을 묶어 만들어요" : favOnly && !(S.setStar || []).length ? "즐겨찾기한 세트가 없어요 · [전체 세트]에서 ☆를 눌러 추가해요" : "조건에 맞는 세트가 없어요"}</div></section>`}${detail()}`;
 }
 
 /* ---------- 마네킹 플래너 (코디 탭 [마네킹]) ----------
@@ -3544,7 +3560,22 @@ document.addEventListener("click", e => {
   if (d.act==="starok"){ S.starAsk = false; const prev = S.setStar || []; S.setStar = []; render();
     const save = ids => db && writeSerial("ui/setstar", {ids, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
     save([]); toast(`별 ${prev.length}개를 지웠어요`, () => { S.setStar = prev; render(); save(prev); toast("되돌렸어요"); }); return; }
-  if (d.setall){ S.setAll = d.setall === "전체 세트"; remember(); render(); return; }
+  if (d.setall){ S.setView = d.setall === "전체 세트" ? "all" : d.setall === "⚔ 전투 세트" ? "bt" : "fav"; S.setAll = S.setView === "all"; remember(); render(); return; }
+  /* 전투 세트 만들기·지우기(ui/btsets {list:[{n,g,clothes,t}]}, 회차 공용) */
+  if (d.act==="btsnew"){ S.btsNew = !S.btsNew; S.btsPick = []; render(); return; }
+  if (d.act==="btsno"){ S.btsNew = false; S.btsPick = []; render(); return; }
+  if (d.btsg !== undefined){ S.btsG = d.btsg; S.btsPick = []; render(); return; }
+  if (d.btspick !== undefined){ const id = +d.btspick, cur = S.btsPick || []; S.btsPick = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]; render(); return; }
+  if (d.act==="btsmake"){ const pick = S.btsPick || []; if (!pick.length || !S.btsG) return;
+    const list = S.btSets || [], n = Math.max(0, ...list.map(b => b.n)) + 1;
+    S.btSets = [...list, {n, g:S.btsG, clothes:pick, t:Date.now()}]; S.btsNew = false; S.btsPick = []; S.setView = "bt"; S.setAll = false; remember();
+    toast(`전투 ${n}을 만들었어요`); render();
+    if (db) writeSerial("ui/btsets", {list:S.btSets, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
+  if (d.btsdel !== undefined){ const [n, ok] = String(d.btsdel).split("|");
+    if (ok === undefined){ S.btsDel = +n; render(); return; }
+    S.btsDel = null; if (ok === "1"){ S.btSets = (S.btSets || []).filter(b => b.n !== +n); toast(`전투 ${n}을 지웠어요`);
+      if (db) writeSerial("ui/btsets", {list:S.btSets, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
+    render(); return; }
   if (d.setf){ S.setF = d.setf; remember(); render(); return; }
   if (d.setg){ S.setG = d.setg; remember(); render(); return; }
   if (d.gset){ const id = +d.gset; S.tab="coord"; S.coordSub="set"; S.setF="전체"; S.setG="전체"; S.setQ=""; S.setAll=true; S.setFocus=id; remember(); render(); setTimeout(() => document.getElementById("set-"+id)?.scrollIntoView({block:"center", behavior:"smooth"}), 60); return; }
@@ -3951,7 +3982,7 @@ async function markSynced(){
 
 /* 화면 글씨 영문 전환(제제 2026-12-02): 탭·제목·버튼처럼 화면 틀의 글씨만 바꿈. 옷·시설·옵션 이름 같은 데이터는 그대로.
    정확히 같은 글씨만 사전에서 바꾸고, 원래 글씨는 노드에 남겨 한글로 되돌릴 때 씀. 설정은 기기별(fms-theme.lang) */
-const UI_EN = {"패션몰스토리 노트": "Fashion Mall Note", "의류": "Clothes", "시설": "Shops", "코디": "Coords", "도구": "Tools", "랭크": "Rank", "날짜": "Date", "전체 접기": "Fold all", "전체 펼치기": "Open all", "전체 다중선택": "Multi all", "옵션": "Opt", "기준": "", "특수옵션": "Special", "★ 특수옵션": "★ Special", "특수옵션 경로": "Special route", "경로": "Route", "장르": "Genre", "접기": "Fold", "펼치기": "Open", "다중": "Multi", "단일": "Single", "해제": "Clear", "전체 해제": "Clear all", "옷본": "Pattern", "재료": "Material", "특수 전체": "All special", "전체 옷": "All clothes", "추가옵션": "Extra opt", "손님 요청": "Requests", "즐겨찾기": "Favorites", "★ 즐겨찾기": "★ Favorites", "추천": "Picks", "액세서리": "Accessory", "미완료": "To do", "완료": "Done", "전체": "All", "필요한 옵션": "Needed options", "다음": "Next", "보기": " view", "패션": "Fashion ", "체크": "Check", "아이템": "Items", "우선": "Priority", "개량": "Upgrade", "일부완료": "Partial", "기본순": "Default", "좋음 적은순": "Fewest good", "패션 체크순": "By check", "장르순": "By genre", "이름순": "By name", "패션 체크": "Fashion check", "코디 세트": "Outfit sets", "전체 세트": "All sets", "마네킹": "Mannequins", "손님": "Guests", "완료 숨기기": "Hide done", "좋음": "Good", "보통": "OK", "나쁨": "Bad", "진행": "Progress", "콘테스트": "Contest", "계산기": "Calculator", "자료": "Data", "저장": "Save", "관리": "Manage", "화면": "Display", "더 보기": "More", "콘테스트 통과 기준": "Pass lines", "지금 진행": "Now", "해마다": "By year", "최근 달": "Recent months", "지난달보다 바뀐 것": "Since last month", "클리어 포인트": "Clear points", "회차 연계": "Carry over", "진행 데이터 백업": "Backup", "클릭 기록": "Click log", "켜기": "On", "끄기": "Off", "의류 선택 저장": "Saved filters", "서버에 지금 저장": "Save to server", "기존 노트에서 가져오기": "Import old note", "파일 고르기": "Choose file", "번역 이름 수정": "Rename", "새 회차 시작": "New round", "시트에 반영할 변경": "Pending sheet edits", "최근 기록": "Recent log", "이 기기에만 저장돼요": "This device only", "디자인": "Design", "기기": "Device", "테마": "Theme", "메인 색상": "Main color", "화면 글씨": "UI text", "글꼴": "Font", "기본": "Default", "자동": "Auto", "핸드폰": "Phone", "PC·패드": "PC·Pad", "시스템": "System", "라이트": "Light", "다크": "Dark", "현재 랭크": "Current rank", "태그 색 안내": "Tag colors", "할 일·검색": "To-do·Search", "목표": "Goals", "배치": "Layout", "개량 옵션 표": "Upgrade table", "개량 옵션": "Upgrade", "오늘 할 일": "Today", "남은 할 일": "Left to do", "목표치": "Targets", "자격": "Exam", "시험": "", "자격시험": "Exams", "지금 게임 날짜": "Game date", "다음 달 ▸": "Next month ▸", "직원": "Staff", "중급": "Mid", "상급": "High", "선택 취소": "Unselect", "예정": "Upcoming", "완료한 요청": "Done requests", "아직 안 열린 장르": "Locked genres", "리셋 주기": "Reset cycle", "현재 디자인": "Classic", "아틀리에": "Atelier", "페이퍼": "Paper", "나이트 부티크": "Night Boutique", "스칸디": "Scandi", "아케이드": "Arcade", "필요한 곳": "Needed for", "만드는 법": "Recipe", "의류 정보": "Info", "스타일 점수": "Style score", "이 옷이 필요한 곳": "Needed for"};
+const UI_EN = {"패션몰스토리 노트": "Fashion Mall Note", "의류": "Clothes", "시설": "Shops", "코디": "Coords", "도구": "Tools", "랭크": "Rank", "날짜": "Date", "전체 접기": "Fold all", "전체 펼치기": "Open all", "전체 다중선택": "Multi all", "옵션": "Opt", "기준": "", "특수옵션": "Special", "★ 특수옵션": "★ Special", "특수옵션 경로": "Special route", "경로": "Route", "장르": "Genre", "접기": "Fold", "펼치기": "Open", "다중": "Multi", "단일": "Single", "해제": "Clear", "전체 해제": "Clear all", "옷본": "Pattern", "재료": "Material", "특수 전체": "All special", "전체 옷": "All clothes", "추가옵션": "Extra opt", "손님 요청": "Requests", "즐겨찾기": "Favorites", "★ 즐겨찾기": "★ Favorites", "추천": "Picks", "액세서리": "Accessory", "미완료": "To do", "완료": "Done", "전체": "All", "필요한 옵션": "Needed options", "다음": "Next", "보기": " view", "패션": "Fashion ", "체크": "Check", "아이템": "Items", "우선": "Priority", "개량": "Upgrade", "일부완료": "Partial", "기본순": "Default", "좋음 적은순": "Fewest good", "패션 체크순": "By check", "장르순": "By genre", "이름순": "By name", "패션 체크": "Fashion check", "코디 세트": "Outfit sets", "전체 세트": "All sets", "마네킹": "Mannequins", "손님": "Guests", "완료 숨기기": "Hide done", "좋음": "Good", "보통": "OK", "나쁨": "Bad", "진행": "Progress", "콘테스트": "Contest", "계산기": "Calculator", "자료": "Data", "저장": "Save", "관리": "Manage", "화면": "Display", "더 보기": "More", "콘테스트 통과 기준": "Pass lines", "지금 진행": "Now", "해마다": "By year", "최근 달": "Recent months", "지난달보다 바뀐 것": "Since last month", "클리어 포인트": "Clear points", "회차 연계": "Carry over", "진행 데이터 백업": "Backup", "클릭 기록": "Click log", "켜기": "On", "끄기": "Off", "의류 선택 저장": "Saved filters", "서버에 지금 저장": "Save to server", "기존 노트에서 가져오기": "Import old note", "파일 고르기": "Choose file", "번역 이름 수정": "Rename", "새 회차 시작": "New round", "시트에 반영할 변경": "Pending sheet edits", "최근 기록": "Recent log", "이 기기에만 저장돼요": "This device only", "디자인": "Design", "기기": "Device", "테마": "Theme", "메인 색상": "Main color", "화면 글씨": "UI text", "＋ 전투 세트": "＋ Battle set", "⚔ 전투 세트": "⚔ Battle sets", "전투 세트 만들기": "New battle set", "만들기": "Make", "취소": "Cancel", "예": "Yes", "아니요": "No", "글꼴": "Font", "기본": "Default", "자동": "Auto", "핸드폰": "Phone", "PC·패드": "PC·Pad", "시스템": "System", "라이트": "Light", "다크": "Dark", "현재 랭크": "Current rank", "태그 색 안내": "Tag colors", "할 일·검색": "To-do·Search", "목표": "Goals", "배치": "Layout", "개량 옵션 표": "Upgrade table", "개량 옵션": "Upgrade", "오늘 할 일": "Today", "남은 할 일": "Left to do", "목표치": "Targets", "자격": "Exam", "시험": "", "자격시험": "Exams", "지금 게임 날짜": "Game date", "다음 달 ▸": "Next month ▸", "직원": "Staff", "중급": "Mid", "상급": "High", "선택 취소": "Unselect", "예정": "Upcoming", "완료한 요청": "Done requests", "아직 안 열린 장르": "Locked genres", "리셋 주기": "Reset cycle", "현재 디자인": "Classic", "아틀리에": "Atelier", "페이퍼": "Paper", "나이트 부티크": "Night Boutique", "스칸디": "Scandi", "아케이드": "Arcade", "필요한 곳": "Needed for", "만드는 법": "Recipe", "의류 정보": "Info", "스타일 점수": "Style score", "이 옷이 필요한 곳": "Needed for"};
 const UI_EN_MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const UI_LANG_SEL = ".setk, .appearance-label b, nav.tabs, .brandname, #ttl, .sublbl, .sec-h h2, .sec-h > span, .seg button, .pillseg button, .toolnav, .fold-t b, .appearance-heading, .gutabs, .fhead .chip, .rowhead .chip, .prefs-card .row > span:first-child, .tools .chip, .needopt .fh-act, .exshut-h, .req-got-h, .setpop .chip, .item-detail .sec-t, .item-detail h4, .comodal-h .chip";
 function applyLang(){
