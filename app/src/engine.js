@@ -28,7 +28,7 @@ const alArr = (k, a) => Array.isArray(a) ? [...new Set(a.map(v => al(k, v)))] : 
 const alSlash = (k, v) => v ? String(v).split("/").map(x => { const t = x.trim(), m = t.match(/^(.*?)(\s*외)$/); return m ? al(k, m[1]) + m[2] : al(k, t); }).join("/") : v;
 /* 색 체계: 장르(옷 14·시설 7)는 연한 채움, 상태·추가옵션 태그는 테두리형 */
 const CAT_COLOR = {"캐주얼":"#0369A1","스트리트":"#1E3A8A","파스텔":"#F472B6","엘리건트":"#A21CAF","US레트로":"#F97316","록":"#B91C1C","코스프레":"#D946EF","포크로어":"#92400E","모드":"#4338CA","팝":"#CA8A04","고저스":"#BE185D","80년대레트로":"#65A30D","오리지널리티":"#15803D","사이버":"#14B8A6"};
-const SEM_COLOR = {guest:"#2563EB", shop:"#059669", item:"#D97706", battle:"#DC2626", sp:"#7C3AED", fc:"#EA580C", done:"#0D9488", part:"#4F46E5", fix:"#0891B2", wrong:"#E11D48", req:"#DB2777", set:"#0F766E", mq:"#A16207"};
+const SEM_COLOR = {guest:"#2563EB", shop:"#059669", item:"#D97706", battle:"#DC2626", sp:"#7C3AED", fc:"#EA580C", done:"#0D9488", part:"#4F46E5", fix:"#0891B2", wrong:"#E11D48", req:"#DB2777", set:"#0F766E", mq:"#A16207", fav:"#D9567A"};
 const semTag = (k, label) => `<span class="tag sem" style="--c:${SEM_COLOR[k]}">${label}</span>`;
 const typeTag = t => `<span class="tag cat" style="--c:${TYPE_COLOR[t]||"#6B7280"}">${esc(t)}</span>`;
 const catTag = k => `<span class="tag cat" style="--c:${CAT_COLOR[k]||"#6B7280"}">${esc(k)}</span>`;
@@ -1526,7 +1526,7 @@ function cloUseTags(c){
   if (DATA.coord.some(r => coordHasClo(r, c))) out.push(um("req", "손님 요청"));
   if (mqBuiltIds().has(c.id)) out.push(um("mq", "마네킹"));
   if ((c.site?.sets || []).length || starCloIds().has(c.id)) out.push(um("set", starCloIds().has(c.id) ? "★ 코디 세트" : "코디 세트"));
-  if ((S.cloStar || []).includes(c.id)) out.push(um("set", "★ 즐겨찾기"));
+  if ((S.cloStar || []).includes(c.id)) out.push(um("fav", "★ 즐겨찾기"));
   return out.join("");
 }
 function viewClo(){
@@ -1871,7 +1871,7 @@ function viewSets(){
   const nDone = all.filter(x => !x.left).length, nOne = all.filter(x => x.left===1).length;
   const gChips = [["전체","전체", `${nDone}/${all.length}`], ...SET_GENRES.map(g => { const l = all.filter(x => x.s.genre===g); return [g, g, `${l.filter(x=>!x.left).length}/${l.length}`]; })];
   const groups = {};
-  rows.forEach(x => { const k = stOn(x) ? "★ 별 붙인 세트" : `${x.s.genre} · ${x.s.sub}`; (groups[k] = groups[k] || []).push(x); });
+  rows.forEach(x => { const k = stOn(x) ? "★ 즐겨찾기" : `${x.s.genre} · ${x.s.sub}`; (groups[k] = groups[k] || []).push(x); });
   const pill = (x, it) => {
     const key = `${x.s.id}:${it.id}`, d = it.c && cloHave(it.c);
     if (!it.c) return `<span class="pill off" title="노트에 없는 옷">${esc(it.name || "#"+it.id)}</span>`;
