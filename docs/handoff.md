@@ -18,7 +18,7 @@
 - 스타일: `app/src/styles/design-system.css`(최신 규칙이 맨 아래, 선택자는 `:root:root`). 디자인 6종(classic/atelier/paper/night/scandi/arcade) × 강조색 10종(rose/red/taupe/green/dracula/mauve/clay/olive/charcoal/blue) × 라이트/다크를 같이 확인한다.
   - mauve(모브 라벤더)·clay(테라코타)·olive(올리브)·charcoal(차콜)(12-02): 채도 낮은 색. 강조색과 바탕 중립색을 디자인 3종 모두에 적용(atelier·paper 메뉴색도 맞춤).
   - night(나이트 부티크, 다크 전용)·scandi(스칸디, 라이트 전용)(12-02): 배치는 classic 그대로, 바탕·선·강조색(메인 색상보다 우선)·제목 글꼴(SUIT Variable, jsdelivr)·질감(night 결, scandi 줄 노트)만. 모드는 `SKIN_MODE`로 고정.
-  - arcade(아케이드, 12-02): 라이트·다크 둘 다. 굵은 잉크 테두리 + 밀린 그림자, 점 격자 바탕, 제목 픽셀 글꼴(Galmuri Diary), 체크 칸 30px 네모, 아래 탭 지금 탭은 잉크 블록·다음 달은 머스터드, 빠른 보기 버튼 두툼하게. 의류 필터 칩은 줄 색 유지.
+  - arcade(아케이드, 12-02): 라이트·다크 둘 다. 굵은 테두리(검정 아님: 메인 색상 강조색을 명도·채도 내린 `--ink`, 강조색도 메인 색상 따름) + 반투명 밀린 그림자, 점 격자 바탕, 제목 픽셀 글꼴(Galmuri Diary), 체크 칸 30px 네모, 아래 탭 지금 탭은 잉크 블록·다음 달은 머스터드, 빠른 보기 버튼 두툼하게. 의류 필터 칩은 줄 색 유지.
   - 앱 아이콘(12-02): 색상마다 `app/public/icons/{green,red,taupe,dracula,mauve,clay,olive,charcoal}/`(같은 옷걸이 모양, 색만 다름). 머리 로고(`.app-mark.app-{색}`)·파비콘·홈 화면 아이콘(apple-touch)이 고른 색상을 따라감(`ICON_PALS`). 로즈·기존 블루는 기본 light/dark.
   - dracula(12-02): 다크에서는 배경·글자까지 Dracula 색(디자인 3종 공통, `:root:root:root[data-pal="dracula"]`), 라이트는 보라 강조색만.
 

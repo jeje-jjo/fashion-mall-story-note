@@ -1069,7 +1069,6 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root:root[data-skin="arcade"] {
   --ink: #2A2622; --hit: #D2B062; --bg: #EFEADF; --card: #FFFDF7; --soft: #F4EFE4; --soft2: #E7DFCF;
   --fg: #2A2622; --fg2: #5A524A; --fg3: #857B70; --line: #D8CFBE;
-  --blue: #C7826A; --blue-soft: #F6E3D9; --blue-ink: #8E4E39; --on-accent: #FFFDF7; --toastbtn: #C7826A; --press: rgba(42,38,34,.06);
   --tabbar: #FFFDF7; --shadow: none; --drop: #2A2622;
   --skin-radius: 12px; --skin-small: 8px; --skin-inset: #F7F3EA; --skin-shadow: none; --skin-rule: #D8CFBE; --skin-glow: transparent;
   --skin-nav: #FFFDF7; --skin-nav-ink: #2A2622; --skin-nav-muted: #857B70; --skin-nav-on: #2A2622; --skin-nav-on-ink: #FFFDF7;
@@ -1077,14 +1076,12 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root:root[data-skin="arcade"][data-theme="dark"] {
   --ink: #E9E1CF; --hit: #C9A85C; --bg: #1D1B18; --card: #29261F; --soft: #322E26; --soft2: #423C31;
   --fg: #F2ECDD; --fg2: #CFC6B3; --fg3: #A1978A; --line: #4A4337;
-  --blue: #E0A68C; --blue-soft: #45322A; --blue-ink: #F2C9B6; --on-accent: #1D1B18; --toastbtn: #E0A68C; --press: rgba(255,255,255,.06);
   --tabbar: #29261F; --drop: #000000;
   --skin-inset: #24211B; --skin-rule: #4A4337; --skin-nav: #29261F; --skin-nav-ink: #F2ECDD; --skin-nav-muted: #A1978A; --skin-nav-on: #E9E1CF; --skin-nav-on-ink: #1D1B18;
 }
 @media (prefers-color-scheme: dark) { :root:root:root:root[data-skin="arcade"]:not([data-theme="light"]) {
   --ink: #E9E1CF; --hit: #C9A85C; --bg: #1D1B18; --card: #29261F; --soft: #322E26; --soft2: #423C31;
   --fg: #F2ECDD; --fg2: #CFC6B3; --fg3: #A1978A; --line: #4A4337;
-  --blue: #E0A68C; --blue-soft: #45322A; --blue-ink: #F2C9B6; --on-accent: #1D1B18; --toastbtn: #E0A68C; --press: rgba(255,255,255,.06);
   --tabbar: #29261F; --drop: #000000;
   --skin-inset: #24211B; --skin-rule: #4A4337; --skin-nav: #29261F; --skin-nav-ink: #F2ECDD; --skin-nav-muted: #A1978A; --skin-nav-on: #E9E1CF; --skin-nav-on-ink: #1D1B18;
 } }
@@ -1134,3 +1131,16 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 /* 아케이드: 의류 필터 칩은 줄 색(장르 주황·옷본 보라·재료 청록·옵션 황토)을 살림. 잉크 테두리 + 줄 색 옅은 채움 */
 :root:root:root[data-skin="arcade"] .chip.on:is([data-ccat],[data-cpat],[data-cmat],[data-copt]) { background: color-mix(in srgb, var(--rc) 22%, var(--card)); color: var(--fg); border-color: var(--ink); box-shadow: 2px 2px 0 var(--rc); }
 :root:root:root[data-skin="arcade"] .chip.on:is([data-ccat],[data-cpat],[data-cmat],[data-copt]) b { color: var(--fg); opacity: .75; }
+
+/* 아케이드 테두리(제제 2026-12-02: 검은 테두리 싫음) → 메인 색상의 강조색을 명도·채도 내린 색으로.
+   강조색도 아케이드 고정 코랄 대신 메인 색상을 따름. 그림자는 테두리색을 반쯤 투명하게 */
+:root:root:root:root:root[data-skin="arcade"],
+:root:root:root:root:root[data-skin="arcade"][data-theme="light"] {
+  --ink: color-mix(in srgb, var(--blue) 42%, #5b544d); --drop: color-mix(in srgb, color-mix(in srgb, var(--blue) 35%, #8a8178) 55%, transparent);
+}
+:root:root:root:root:root[data-skin="arcade"][data-theme="dark"] {
+  --ink: color-mix(in srgb, var(--blue) 45%, #8f877b); --drop: color-mix(in srgb, #000 70%, transparent);
+}
+@media (prefers-color-scheme: dark) { :root:root:root:root:root[data-skin="arcade"]:not([data-theme="light"]) {
+  --ink: color-mix(in srgb, var(--blue) 45%, #8f877b); --drop: color-mix(in srgb, #000 70%, transparent);
+} }
