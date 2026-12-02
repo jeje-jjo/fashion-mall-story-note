@@ -417,8 +417,11 @@ function scrollCloList(){ const el = document.getElementById("clothesList"); if 
 let goFn = null;
 function goCloSoon(still){ clearTimeout(goCloT);
   goFn = () => { if (!still()) return; if (S.tab !== "clo"){ S.tab = "clo"; S.quick = null; remember(); render(); } requestAnimationFrame(scrollCloList); };
-  const t = $("#toast"); $("#toastGo").hidden = false; t.classList.remove("solo"); t.classList.add("show");
+  const t = $("#toast"); $("#toastGo").textContent = "이동"; $("#toastGo").hidden = false; t.classList.remove("solo"); t.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 10000); }
+/* 안내창 오른쪽 버튼 하나(이동·옵션 해제 등). 방금 뜬 안내에 붙이고 10초 보임 */
+function toastAct(label, fn){ goFn = fn; const g = $("#toastGo"); g.textContent = label; g.hidden = false;
+  const t = $("#toast"); t.classList.remove("solo"); t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 10000); }
 $("#toastGo").onclick = () => { $("#toast").classList.remove("show"); const f = goFn; goFn = null; f && f(); };
 $("#toastUndo").onclick = () => { $("#toast").classList.remove("show"); undoFn && undoFn(); };
 
@@ -720,6 +723,10 @@ function toggleClo(id, silent){
   /* 추가옵션이 없는 특수 옵션 옷은 노트 전용: 시트 반영 목록에 안 올림 */
   persist("clo", id, {done:to}, {kind:"clo", id, name:cloName(c), from, to, synced: c.done===null});
   if (!silent) toast(`${cloName(c)} ${to?"완료":"미완료"}`, () => toggleClo(id, true));
+  /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
+  const o = c.o;
+  if (!silent && to && o && o !== "없음" && (S.cloOpt || []).includes(o))
+    toastAct("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`${SP_OPTS.includes(o) ? "★ " : ""}${o} 옵션 선택 해제`); });
 }
 function renameFac(id, nn){
   const f = DATA.fac.find(x => x.id === id); const from = facName(f);
