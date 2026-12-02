@@ -1872,6 +1872,7 @@ function viewSets(){
   const q = S.setQ.trim();
   const all = (DATA.sets || []).filter(s => s.valid).map(setInfo);
   const stOn = x => (S.setStar || []).includes(x.s.id) ? 1 : 0;
+  const SUBS = [...new Set(DATA.clo.map(c => c.c))], subRank = x => { const i = SUBS.indexOf(x.s.sub); return i < 0 ? 99 : i; };
   const fs = { "전체": () => true, "1벌 남음": x => x.left===1, "완성": x => x.left===0, "미완성": x => x.left>0 };
   const inG = x => S.setG==="전체" || x.s.genre===S.setG;
   const hit = x => !q || [x.s.sub, x.s.genre, ...x.items.map(it => it.c ? cloName(it.c) : it.name)].some(v => String(v||"").includes(q));
@@ -1879,7 +1880,8 @@ function viewSets(){
   const favOnly = !S.setAll;
   const rows = all.filter(x => (!favOnly || stOn(x)) && inG(x) && (fs[S.setF] || fs["전체"])(x) && hit(x))
     /* 별 붙인 세트가 맨 위(제제 2026-12-02) */
-    .sort((a,b) => (stOn(b) - stOn(a)) || (a.left===0) - (b.left===0) || a.left - b.left || b.done - a.done || a.s.id - b.s.id);
+    /* 묶음·즐겨찾기 순서는 의류 장르 순서(세부 장르)와 같게(제제 2026-12-02) */
+    .sort((a,b) => (stOn(b) - stOn(a)) || (subRank(a) - subRank(b)) || (a.left===0) - (b.left===0) || a.left - b.left || b.done - a.done || a.s.id - b.s.id);
   const nDone = all.filter(x => !x.left).length, nOne = all.filter(x => x.left===1).length;
   const gChips = [["전체","전체", `${nDone}/${all.length}`], ...SET_GENRES.map(g => { const l = all.filter(x => x.s.genre===g); return [g, g, `${l.filter(x=>!x.left).length}/${l.length}`]; })];
   const groups = {};
