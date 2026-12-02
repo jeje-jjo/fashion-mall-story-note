@@ -1870,17 +1870,20 @@ function viewSets(){
     if (!it.c) return `<span class="pill off" title="노트에 없는 옷">${esc(it.name || "#"+it.id)}</span>`;
     return `<button type="button" class="pill ${d?"must":""}" data-setpill="${key}" aria-expanded="${S.setOpen===key}">${d?"✓ ":""}${esc(cloName(it.c))}</button>`;
   };
-  const detail = x => {
-    const it = x.items.find(it => S.setOpen===`${x.s.id}:${it.id}`); if (!it || !it.c) return "";
+  /* 옷 상세는 카드 안에 펼치지 않고 팝업으로(제제 2026-12-02). 바깥·× 누르면 닫힘, 완료 체크하면 닫힘 */
+  const detail = () => { if (!S.setOpen) return ""; needCloImg(); const [sid, cid] = S.setOpen.split(":").map(Number);
+    const x = all.find(v => v.s.id === sid), it = x?.items.find(v => v.id === cid); if (!it || !it.c) return "";
     const c = it.c, st = c.site || {}, d = cloDone(c);
     const facts = [["옷본", c.p], ["재료", c.m], ["옵션", c.o], ["계절", c.s], ["품질", st.q], ["인기", st.pop], ["가격", st.price], ["Tier", st.tier]].filter(([,v]) => v!=null && v!=="");
-    return `<div class="edl setdet"><div class="edl-h"><span class="fl">${esc(cloName(c))} <small class="desc">${esc(c.c||"")}</small></span>
-      <button type="button" class="btn ${d?"ghost":""}" data-setdone="${c.id}">${d?"완료 취소":"완료 체크"}</button></div>
-      ${factRows(facts)}</div>`;
-  };
+    return `<div class="comodal-back setpop-back" data-setpop-back="1"><div class="comodal setpop" role="dialog" aria-modal="true" aria-label="${esc(cloName(c))} 정보">
+      <div class="comodal-h">${cloImgTag(c)}<span class="setpop-t"><b>${esc(cloName(c))}</b><small>${esc(c.c || "")} · 세트 ${x.s.id}</small></span><span class="fc-gap" aria-hidden="true"></span>
+        <button type="button" class="chip sm ${d ? "" : "on"}" data-setdone="${c.id}">${d ? "완료 취소" : `${ICON.ok}완료 체크`}</button>
+        <button type="button" class="iconbtn" data-act="setpop-x" aria-label="창 닫기">${ICON.x}</button></div>
+      <div class="comodal-b"><dl class="setpop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? nf0(v) : v)}</dd>`).join("")}</dl></div>
+    </div></div>`; };
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
     <div class="fc-h"><b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
-    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${detail(x)}</div>`;
+    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div></div>`;
   const keys = Object.keys(groups);
   return `<section class="card">
     <div class="fhead rowhead"><span class="fh-l"><span class="sublbl" style="margin:0">코디 세트</span><span class="hint">${all.length}개 · 완성 ${nDone} · 1벌 남음 ${nOne}</span></span>${(S.setStar || []).length ? (S.starAsk
@@ -1891,7 +1894,7 @@ function viewSets(){
     <div class="hint" style="margin-top:8px">구성 옷을 모두 완료하면 세트 완성 · 옷을 누르면 정보와 완료 체크 · 출처: KairoHistory 코디 세트</div>
   </section>
   ${keys.length ? keys.map(k => `<section class="card"><div class="fhead rowhead"><span class="sublbl" style="margin:0">${esc(k)}</span><span class="hint">${groups[k].filter(x=>!x.left).length}/${groups[k].length}</span></div><div class="cardgrid">${groups[k].map(card).join("")}</div></section>`).join("")
-    : `<section class="card"><div class="empty">${q?"검색 결과가 없어요":"조건에 맞는 세트가 없어요"}</div></section>`}`;
+    : `<section class="card"><div class="empty">${q?"검색 결과가 없어요":"조건에 맞는 세트가 없어요"}</div></section>`}${detail()}`;
 }
 
 /* ---------- 마네킹 플래너 (코디 탭 [마네킹]) ----------
@@ -3482,6 +3485,7 @@ document.addEventListener("click", e => {
   }
   /* 아래 탭 줄 빈 곳(버튼 사이·아래 여백)을 눌러도 가장 가까운 탭으로(제제 2026-11-19) */
   if (e.target.matches?.("nav.tabs, nav.tabs .in")){ const bs = [...document.querySelectorAll("nav.tabs [data-tab]")]; const nb = bs.sort((a,b) => Math.abs(a.getBoundingClientRect().left + a.offsetWidth/2 - e.clientX) - Math.abs(b.getBoundingClientRect().left + b.offsetWidth/2 - e.clientX))[0]; if (nb){ nb.click(); return; } }
+  if (e.target.dataset?.setpopBack){ S.setOpen = null; render(); return; }
   if (e.target.dataset?.comodalBack){ S.coModal = null; remember(); render(); return; }
   const pk = e.target.closest("[data-p40ck]"); if (pk){ e.preventDefault(); toggleP40(+pk.dataset.p40ck); return; }
   const b = e.target.closest("button"); if (!b) return;
@@ -3506,7 +3510,8 @@ document.addEventListener("click", e => {
   if (d.setg){ S.setG = d.setg; remember(); render(); return; }
   if (d.gset){ const id = +d.gset; S.tab="coord"; S.coordSub="set"; S.setF="전체"; S.setG="전체"; S.setQ=""; S.setFocus=id; remember(); render(); setTimeout(() => document.getElementById("set-"+id)?.scrollIntoView({block:"center", behavior:"smooth"}), 60); return; }
   if (d.setpill){ S.setOpen = S.setOpen===d.setpill ? null : d.setpill; render(); return; }
-  if (d.setdone){ toggleClo(+d.setdone); return; }
+  if (d.setdone){ const id = +d.setdone, was = cloDone(DATA.clo.find(c => c.id === id)); if (!was) S.setOpen = null; toggleClo(id); return; }
+  if (d.act==="setpop-x"){ S.setOpen = null; render(); return; }
   if (d.act==="fcextra"){ S.fcExtra = !S.fcExtra; render(); return; }
   if (d.fcdone !== undefined){ toggleFcDone(+d.fcdone); return; }
   if (d.mqg2){ S.mqG = d.mqg2; remember(); render(); return; }
