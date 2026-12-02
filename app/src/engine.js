@@ -163,7 +163,11 @@ const coordCloSet = () => {
   DATA.coord.forEach(c => ["t","b","o","a"].forEach(k => { const pi = coordPartIds(c, k); if (pi) pi.forEach(x => ids.add(x)); else coordPartNames(c, k).forEach(v => set.add(v)); }));
   set.ids = ids; _coSet = set; _coKey = key; return set;
 };
-const isCoKind = c => { const st = coordCloSet(); return st.ids.has(c.id) || st.has(c.n) || st.has(cloName(c)); };
+/* 별 붙인 코디 세트(제제 2026-12-02, ${RUN}/ui/setstar {ids}): 그 세트 옷도 '코디 추천'에 넣음 */
+let _stSet = new Set(), _stKey = "";
+const starCloIds = () => { const L = S.setStar || [], k = L.join(","); if (k === _stKey) return _stSet;
+  _stKey = k; _stSet = new Set((DATA.sets || []).filter(x => L.includes(x.id)).flatMap(x => x.clothes || [])); return _stSet; };
+const isCoKind = c => { const st = coordCloSet(); return st.ids.has(c.id) || st.has(c.n) || st.has(cloName(c)) || starCloIds().has(c.id); };
 /* 실제 전투 슬롯에 등록된 옷인지 */
 const btWorn = c => { const nm = [c.n, cloName(c)]; return Object.values(S.battleRec || {}).some(r => Object.values(r.slots || {}).some(v => v && nm.includes(v.n))); };
 /* 체크 대상: 추가옵션·특수 옵션 옷 + 전투 추천 옷 */
@@ -295,6 +299,7 @@ function showNotice(msg){ const n=$("#notice");
   if (S.prevRun) db.doc(`${S.prevRun}/ui/months`).onSnapshot(s => { S.monthsPrev = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
   db.doc("ui/examreq").onSnapshot(s => { S.examReq = ((s.exists && s.data()) || {}).req || {}; render(); }, () => {});
   db.doc(`${RUN}/ui/exams`).onSnapshot(s => { S.exams = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
+  db.doc(`${RUN}/ui/setstar`).onSnapshot(s => { S.setStar = ((s.exists && s.data()) || {}).ids || []; render(); }, () => {});
   db.doc(`${RUN}/ui/mqacc`).onSnapshot(s => { S.mqAcc = ((s.exists && s.data()) || {}).ids || []; render(); }, () => {});
   db.doc(`${RUN}/ui/sppath`).onSnapshot(s => { S.spDone = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
   db.doc(`${RUN}/misc/coord`).onSnapshot(s => { S.coordDone = (s.exists && s.data().list) || []; S.coordStep = (s.exists && s.data().step) || {}; render(); }, fail);
@@ -1507,7 +1512,7 @@ function cloUseTags(c){
   const um = (k, l) => `<span class="usemark" style="--c:${SEM_COLOR[k]}"><i aria-hidden="true"></i>${l}</span>`;
   if (DATA.coord.some(r => coordHasClo(r, c))) out.push(um("req", "손님 요청"));
   if (mqBuiltIds().has(c.id)) out.push(um("mq", "마네킹"));
-  if ((c.site?.sets || []).length) out.push(um("set", "코디 세트"));
+  if ((c.site?.sets || []).length || starCloIds().has(c.id)) out.push(um("set", starCloIds().has(c.id) ? "★ 코디 세트" : "코디 세트"));
   return out.join("");
 }
 function viewClo(){
@@ -1871,7 +1876,7 @@ function viewSets(){
       ${factRows(facts)}</div>`;
   };
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
-    <div class="fc-h"><b class="fc-n">세트 ${x.s.id}</b>${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
+    <div class="fc-h"><b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
     <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${detail(x)}</div>`;
   const keys = Object.keys(groups);
   return `<section class="card">
@@ -3484,6 +3489,9 @@ document.addEventListener("click", e => {
     if (db) writeSerial(`${RUN}/ui/recipes`, {...S.own, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.nmdone){ toggleClo(+d.nmdone); return; }
   if (d.csub){ S.coordSub = d.csub; S.setOpen = null; remember(); render(); return; }
+  if (d.setstar !== undefined){ const id = +d.setstar, cur = S.setStar || [], on = !cur.includes(id); S.setStar = on ? [...cur, id] : cur.filter(x => x !== id);
+    toast(on ? `세트 ${id}에 별 · 옷을 코디 추천에 넣었어요` : `세트 ${id} 별 뺌`); render();
+    if (db) writeSerial(`${RUN}/ui/setstar`, {ids:S.setStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.setf){ S.setF = d.setf; remember(); render(); return; }
   if (d.setg){ S.setG = d.setg; remember(); render(); return; }
   if (d.gset){ const id = +d.gset; S.tab="coord"; S.coordSub="set"; S.setF="전체"; S.setG="전체"; S.setQ=""; S.setFocus=id; remember(); render(); setTimeout(() => document.getElementById("set-"+id)?.scrollIntoView({block:"center", behavior:"smooth"}), 60); return; }
