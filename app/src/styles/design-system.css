@@ -889,3 +889,4 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root .setcard .setstar:focus-visible { outline: 2px solid var(--line); }
 :root:root .setcard .fc-h .fc-n { flex: 0 0 auto; }
 :root:root .setcard .fc-h .setstar { margin-right: auto; }
+:root:root .starclr { display: inline-flex; gap: 6px; }

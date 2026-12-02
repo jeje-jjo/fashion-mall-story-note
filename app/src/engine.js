@@ -299,7 +299,10 @@ function showNotice(msg){ const n=$("#notice");
   if (S.prevRun) db.doc(`${S.prevRun}/ui/months`).onSnapshot(s => { S.monthsPrev = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
   db.doc("ui/examreq").onSnapshot(s => { S.examReq = ((s.exists && s.data()) || {}).req || {}; render(); }, () => {});
   db.doc(`${RUN}/ui/exams`).onSnapshot(s => { S.exams = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
-  db.doc(`${RUN}/ui/setstar`).onSnapshot(s => { S.setStar = ((s.exists && s.data()) || {}).ids || []; render(); }, () => {});
+  /* 별 세트는 회차가 바뀌어도 이어감(제제 2026-12-02) → 공용 ui/setstar. 처음엔 이번 회차 칸(runs/rN/ui/setstar)에 붙인 별을 옮겨 옴 */
+  { let runIds = null, common = undefined; const merge = () => { if (common !== null || !runIds?.length) return; common = runIds; S.setStar = runIds; render(); writeSerial("ui/setstar", {ids:runIds, t:Date.now()}).catch(() => {}); };
+    db.doc("ui/setstar").onSnapshot(s => { common = s.exists ? (s.data().ids || []) : null; if (common) { S.setStar = common; render(); } else merge(); }, () => {});
+    db.doc(`${RUN}/ui/setstar`).onSnapshot(s => { runIds = ((s.exists && s.data()) || {}).ids || []; merge(); }, () => {}); }
   db.doc(`${RUN}/ui/mqacc`).onSnapshot(s => { S.mqAcc = ((s.exists && s.data()) || {}).ids || []; render(); }, () => {});
   db.doc(`${RUN}/ui/sppath`).onSnapshot(s => { S.spDone = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
   db.doc(`${RUN}/misc/coord`).onSnapshot(s => { S.coordDone = (s.exists && s.data().list) || []; S.coordStep = (s.exists && s.data().step) || {}; render(); }, fail);
@@ -1880,7 +1883,9 @@ function viewSets(){
     <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${detail(x)}</div>`;
   const keys = Object.keys(groups);
   return `<section class="card">
-    <div class="fhead rowhead"><span class="fh-l"><span class="sublbl" style="margin:0">코디 세트</span><span class="hint">${all.length}개 · 완성 ${nDone} · 1벌 남음 ${nOne}</span></span></div>
+    <div class="fhead rowhead"><span class="fh-l"><span class="sublbl" style="margin:0">코디 세트</span><span class="hint">${all.length}개 · 완성 ${nDone} · 1벌 남음 ${nOne}</span></span>${(S.setStar || []).length ? (S.starAsk
+      ? `<span class="starclr"><button type="button" class="chip sm danger" data-act="starok">별 ${S.setStar.length}개 지우기</button><button type="button" class="chip sm" data-act="starno">취소</button></span>`
+      : `<button type="button" class="chip sm" data-act="starclr">★ ${S.setStar.length} 초기화</button>`) : ""}</div>
     ${chips(gChips, S.setG, "setg")}
     <div class="tools toolsgap">${seg(["전체","1벌 남음","미완성","완성"], S.setF, "setf")}<input class="search" id="setQ" placeholder="옷 이름, 세부 장르 검색" value="${esc(q)}" aria-label="코디 세트 검색"></div>
     <div class="hint" style="margin-top:8px">구성 옷을 모두 완료하면 세트 완성 · 옷을 누르면 정보와 완료 체크 · 출처: KairoHistory 코디 세트</div>
@@ -3491,7 +3496,12 @@ document.addEventListener("click", e => {
   if (d.csub){ S.coordSub = d.csub; S.setOpen = null; remember(); render(); return; }
   if (d.setstar !== undefined){ const id = +d.setstar, cur = S.setStar || [], on = !cur.includes(id); S.setStar = on ? [...cur, id] : cur.filter(x => x !== id);
     toast(on ? `세트 ${id}에 별 · 옷을 코디 추천에 넣었어요` : `세트 ${id} 별 뺌`); render();
-    if (db) writeSerial(`${RUN}/ui/setstar`, {ids:S.setStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
+    if (db) writeSerial("ui/setstar", {ids:S.setStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
+  if (d.act==="starclr"){ S.starAsk = true; render(); return; }
+  if (d.act==="starno"){ S.starAsk = false; render(); return; }
+  if (d.act==="starok"){ S.starAsk = false; const prev = S.setStar || []; S.setStar = []; render();
+    const save = ids => db && writeSerial("ui/setstar", {ids, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
+    save([]); toast(`별 ${prev.length}개를 지웠어요`, () => { S.setStar = prev; render(); save(prev); toast("되돌렸어요"); }); return; }
   if (d.setf){ S.setF = d.setf; remember(); render(); return; }
   if (d.setg){ S.setG = d.setg; remember(); render(); return; }
   if (d.gset){ const id = +d.gset; S.tab="coord"; S.coordSub="set"; S.setF="전체"; S.setG="전체"; S.setQ=""; S.setFocus=id; remember(); render(); setTimeout(() => document.getElementById("set-"+id)?.scrollIntoView({block:"center", behavior:"smooth"}), 60); return; }
