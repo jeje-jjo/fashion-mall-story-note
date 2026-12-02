@@ -317,7 +317,9 @@ function showNotice(msg){ const n=$("#notice");
   db.doc(`${RUN}/ui/sppath`).onSnapshot(s => { S.spDone = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
   db.doc(`${RUN}/misc/coord`).onSnapshot(s => { S.coordDone = (s.exists && s.data().list) || []; S.coordStep = (s.exists && s.data().step) || {}; render(); }, fail);
   db.collection("coordfix").onSnapshot(s => { S.cfix = Object.fromEntries(s.docs.map(d => { const v = {...d.data()}; ["pt","pb","po","pa"].forEach(k => { if (v[k]) v[k] = alSlash("clo", v[k]); }); return [+d.id.slice(1), v]; })); render(); }, fail);
-  db.collection("chkscore").onSnapshot(s => { S.chkscore = Object.fromEntries(s.docs.map(d => [+d.id.slice(1), d.data()])); render(); }, fail);
+  let fcFirst = true;
+  db.collection("chkscore").onSnapshot(s => { S.chkscore = Object.fromEntries(s.docs.map(d => [+d.id.slice(1), d.data()]));
+    if (fcFirst){ fcFirst = false; if (S.tab === "fac" && S.facMode === "fc") fcAutoSel(); } render(); }, fail);
   db.collection("checks").onSnapshot(s => { S.chkname = Object.fromEntries(s.docs.map(d => [+d.id.slice(1), d.data()])); render(); }, fail);
   db.collection("clofix").onSnapshot(s => { S.clofix = Object.fromEntries(s.docs.map(d => { const v = {...d.data()}; ["p","m","o"].forEach(k => { if (v[k]) v[k] = al("recipe", v[k]); }); return [+d.id.slice(1), v]; })); applyCloFix(); render(); }, fail);
   subLog(LOG_SMALL);
@@ -1053,6 +1055,8 @@ async function toggleFcDone(oi){
   if (db) try{ await writeSerial(`chkscore/k${oi}`, {...rec, t:Date.now(), by:"app"}); }catch(e){ showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
 }
 /* 지금 할 패션 체크 = 완료한 것 중 가장 큰 번호 + 1(제제 2026-11-19). 그 체크에 걸린 시설 태그에 경고 표시 */
+/* 패션 체크 보기로 돌아오면 지금 할 차례(점 찍힌 번호)를 선택(제제 2026-12-02) */
+const fcAutoSel = () => { const nx = fcNextNo(); if (nx){ S.facFcSel = [nx]; S.fcNoteOpen = false; } };
 const fcNextNo = () => { let m = 0; for (let n = 1; n <= FC_MAX; n++) if (fcDone(n-1)) m = n; return m < FC_MAX ? m + 1 : null; };
 const fcTag = f => FC_OF[f.id] ? (() => { const nx = fcNextNo(), hot = !facFcAllDone(f) && nx != null && FC_OF[f.id].includes(nx);
   return semTag(facFcAllDone(f) ? "done" : "fc", `패션 체크 ${FC_OF[f.id].join("·")}${facFcAllDone(f) ? " 완료" : ""}${hot ? `<i class="fc-pin" title="지금 할 패션 체크 ${nx}" aria-label="지금 할 패션 체크">${ICON.warn}</i>` : ""}`); })() + (S.facFcSel.length && S.facFcSel.every(n => (FC_ALT[f.id]||[]).includes(n)) ? `<span class="tag">대신 가능</span>` : "") : "";
@@ -3506,7 +3510,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id==="saveAll" || b.dataset.act==="saveall"){ saveAll(); return; }
   const d = b.dataset;
-  if (d.tab || d.go){ const t = TAB_MAP[d.tab || d.go] || d.tab || d.go; if (OLD_TAB[t]){ S.tab="tool"; S.recSub=OLD_TAB[t]; } else S.tab = t; S.confirmSync=false; remember(); render(); scrollTo({top:0}); return; }
+  if (d.tab || d.go){ const t = TAB_MAP[d.tab || d.go] || d.tab || d.go; if (OLD_TAB[t]){ S.tab="tool"; S.recSub=OLD_TAB[t]; } else { if (t === "fac" && S.tab !== "fac" && S.facMode === "fc") fcAutoSel(); S.tab = t; } S.confirmSync=false; remember(); render(); scrollTo({top:0}); return; }
   if (d.ihb){ S.ih = {...(S.ih||{}), ["b_"+d.ihb]: +d.v}; ihSave(); render(); return; }
   if (d.nm){ if (d.nm==="open") S.nmOpen = !S.nmOpen; if (d.nm==="edit") S.nmEdit = !S.nmEdit; if (d.nm==="all") S.nmAll = !S.nmAll; render(); return; }
   if (d.own){ const [k, v] = d.own.split("|"); const cur = S.own[k] || []; S.nmEdit = true; S.own = {...S.own, [k]: cur.includes(v) ? cur.filter(x => x!==v) : [...cur, v]}; render();
@@ -3734,7 +3738,7 @@ document.addEventListener("click", e => {
   if (d.pick !== undefined){ S.itemAlt=""; S.itemPick = S.itemPick===d.pick ? "" : d.pick; if (S.itemPick){ S.tab="fac"; S.facMode="item"; } remember(); render(); return; }
   if (d.fcgo !== undefined){ S.tab="fac"; S.facFcSel=[+d.fcgo+1]; S.facMode="fc"; S.facSt="전체"; S.facQ=""; remember(); render(); scrollTo({top:0}); return; }
   if (d.ftype){ S.facType=d.ftype; S.fcNoteOpen=false; if (d.ftype!=="전체") S.facMode="genre"; remember(); render(); return; }
-  if (d.facmode){ S.facMode = d.facmode; remember(); render(); return; }
+  if (d.facmode){ S.facMode = d.facmode; if (d.facmode === "fc") fcAutoSel(); remember(); render(); return; }
   if (d.act==="ffoldall"){ S.facExp = {genre:false, fc:false, item:false}; S.facFcOpen = false; remember(); render(); return; }
   if (d.act==="fopenall"){ S.facExp = {genre:true, fc:true, item:true}; S.facFcOpen = true; remember(); render(); return; }
   if (d.act==="fpin"){ S.facExpPin = !S.facExpPin; remember(); render(); return; }
