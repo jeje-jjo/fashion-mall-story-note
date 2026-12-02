@@ -1211,3 +1211,15 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root .setcard .setinl .setpop-facts { gap: 6px 12px; font-size: var(--t-meta); }
 :root:root .setcard .setinl .setpop-facts dd { font-size: var(--t-body); }
 :root:root .optsp-h .chip[disabled] { opacity: .45; pointer-events: none; }
+
+/* 의류 필터 줄 머리의 [전체]·[다중](켜짐)은 그 줄 색을 채도 낮춰 씀(제제 2026-12-02: 메인 색상 대신) */
+:root:root .fhead.rowhead:has(.rdot.r-cat) { --rh: var(--r-cat); }
+:root:root .fhead.rowhead:has(.rdot.r-pat) { --rh: var(--r-pat); }
+:root:root .fhead.rowhead:has(.rdot.r-mat) { --rh: var(--r-mat); }
+:root:root .fhead.rowhead:has(.rdot.r-opt) { --rh: var(--r-opt); }
+:root:root:root:root:root .fhead.rowhead:has(.rdot) .chip.on:is([data-ccat="전체"],[data-cpat="전체"],[data-cmat="전체"],[data-copt="전체"],[data-rmulti]) {
+  --rhm: color-mix(in srgb, var(--rh) 62%, #8c8782);
+  background: color-mix(in srgb, var(--rhm) 15%, var(--card)); color: color-mix(in srgb, var(--rhm) 75%, var(--fg));
+  border: 1px solid color-mix(in srgb, var(--rhm) 35%, var(--line)); box-shadow: none;
+}
+:root:root:root:root:root .fhead.rowhead:has(.rdot) .chip.on:is([data-ccat="전체"],[data-cpat="전체"],[data-cmat="전체"],[data-copt="전체"]) b { color: inherit; opacity: .75; }
