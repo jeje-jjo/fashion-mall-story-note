@@ -1148,3 +1148,10 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 /* 아케이드 제목 글꼴 → Neo둥근모 Pro(제제 2026-12-02, OFL, public/licenses/NeoDunggeunmoPro-OFL.txt). 영문도 귀여움 */
 @font-face { font-family: "NeoDunggeunmo Pro"; src: url("../assets/fonts/neodgm_pro.woff2") format("woff2"); font-display: swap; }
 :root:root:root[data-skin="arcade"] :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n) { font-family: "NeoDunggeunmo Pro", var(--font) !important; font-weight: 400; letter-spacing: -0.01em; }
+
+/* 글꼴 고르기(제제 2026-12-02, 도구 > 화면 > 글꼴). 기본 = 디자인마다 정한 글꼴 */
+:root[data-font="pretendard"] { --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
+:root[data-font="suit"] { --font: "SUIT Variable", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
+:root:root:root:root:is([data-font="pretendard"],[data-font="suit"]) :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n) { font-family: var(--font) !important; font-weight: 700; letter-spacing: -0.03em; }
+/* Neo둥근모: 제목과 아래 탭 글씨만 픽셀, 본문은 읽기 쉬운 기본 글꼴 */
+:root:root:root:root[data-font="pixel"] :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n, nav.tabs button) { font-family: "NeoDunggeunmo Pro", var(--font) !important; font-weight: 400; letter-spacing: -0.01em; }

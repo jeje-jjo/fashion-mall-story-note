@@ -26,6 +26,7 @@ export function restoreAppearance() {
   try {
     const pref = JSON.parse(localStorage.getItem("fms-theme") || "{}");
     document.documentElement.dataset.skin = validSkin(pref.skin);
+    document.documentElement.dataset.font = ["pixel", "pretendard", "suit"].includes(pref.font) ? pref.font : "auto";
     const forced = SKIN_MODE[validSkin(pref.skin)];
     if (forced) document.documentElement.dataset.theme = forced;
     else if (pref.mode === "light" || pref.mode === "dark") document.documentElement.dataset.theme = pref.mode;
