@@ -922,3 +922,6 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 /* 안 고른 칸도 테두리로 칸 구분(제제 2026-12-02: classic 라이트에서 칸이 안 보였음) */
 :root:root .needopt .npill { border-color: var(--line); background: color-mix(in srgb, var(--soft) 70%, var(--card)); }
 :root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 10%, var(--soft)); border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
+/* 모서리는 위 선택 칩과 같게(제제 2026-12-02): classic 6px, atelier·paper는 디자인 작은 모서리 */
+:root:root .needopt .npill { border-radius: 6px; }
+:root:root:is([data-skin="atelier"],[data-skin="paper"]) .needopt .npill { border-radius: var(--skin-small, 6px); }
