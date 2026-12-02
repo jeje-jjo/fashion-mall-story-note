@@ -1598,19 +1598,20 @@ function viewClo(){
   {
     const o = S.optCntOpen === true, sel = S.cloOpt || [], accOn = kinds.includes("액세서리");
     /* [전체 | 다음](제제 2026-12-02): 다음 = 장르 줄에서 고른 장르 중 가장 뒤 장르의 다음 장르에 필요한 옵션 */
-    const nm = S.needMode === "next" ? "next" : "all", gOrder = cats.slice(1);
-    const lastIdx = Math.max(-1, ...(S.cloCat || []).map(g => gOrder.indexOf(g)));
+    /* 다음 = 지금 고른 장르의 미완료 옷 + 다음 장르 옷(제제 2026-12-02). 고른 장르가 마지막이면 [다음] 버튼을 숨김 */
+    const gOrder = cats.slice(1), lastIdx = Math.max(-1, ...(S.cloCat || []).map(g => gOrder.indexOf(g)));
     const nextG = gOrder[lastIdx + 1] || null;
-    const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)) && (nm === "all" || c.c === nextG));
+    const nm = S.needMode === "next" && nextG ? "next" : "all";
+    const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)) && (nm === "all" || c.c === nextG || (S.cloCat || []).includes(c.c)));
     const cnt = {}; todo.forEach(c => { const k = c.o; if (!k || k === "없음" || k === "???") return; cnt[k] = (cnt[k] || 0) + 1; });
     /* 순서는 옵션 줄 칩과 같게(opts), 특수옵션은 안 보여 줌(제제 2026-12-02) */
     const ks = opts.map(([k]) => k).filter(k => cnt[k] && !SP_OPTS.includes(k));
     const nor = ks, sp = [];
     const total = ks.reduce((a, k) => a + cnt[k], 0);
     const pill = k => `<span class="npill ${sel.includes(k) ? "on" : ""}">${esc(k)}<b>${cnt[k]}</b></span>`;
-    cntBox = `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nm === "next" ? (nextG ? `${esc(nextG)} · ` : "") : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px">${seg(["전체","다음"], nm === "next" ? "다음" : "전체", "needmode")}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
+    cntBox = `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nm === "next" ? `+${esc(nextG)} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px">${nextG ? seg(["전체","다음"], nm === "next" ? "다음" : "전체", "needmode") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
       ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>
-        <div class="hint" style="margin-top:8px">${nm === "next" ? `다음 장르 ${esc(nextG)} · ` : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">${nm === "next" && !nextG ? "고른 장르가 마지막 장르예요" : "남은 옷에 필요한 옵션이 없어요"}</div>`)
+        <div class="hint" style="margin-top:8px">${nm === "next" ? `고른 장르 + 다음 장르 ${esc(nextG)} · ` : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
         : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
     </div>`;
   }
