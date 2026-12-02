@@ -1346,3 +1346,19 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
   :root:root:root #clothesList .row-acts .dv-ic { width: 26px; height: 26px; border-color: transparent; background: none; font-size: 16px; }
   :root:root:root #clothesList .row-acts .dv-ic.clostar.on { border-color: transparent; }
 }
+
+/* 버튼 묶음 통일(제제 2026-12-02): 의류 보기 줄(.pillseg)·검색 버튼을 시설의 .seg 모양(바깥 9 · 안 7 · 높이 30)으로 */
+:root:root:root:root:not([data-skin="arcade"]) .pillseg { border-radius: 9px; padding: 2px; gap: 2px; min-height: 0; height: 30px; align-items: stretch; }
+:root:root:root:root:not([data-skin="arcade"]) .pillseg > button { border-radius: 7px !important; height: auto; min-height: 0; padding: 0 9px; font-size: 11px; line-height: 1; }
+:root:root:root:root[data-skin="arcade"] .pillseg { height: 30px; padding: 2px; }
+:root:root:root:root[data-skin="arcade"] .pillseg > button { height: auto; min-height: 0; padding: 0 9px; font-size: 11px; }
+:root:root:root:root .cloview .cloq-btn { width: 30px; height: 30px; min-width: 30px; border-radius: 9px; }
+:root:root:root:root .pillseg { align-items: stretch; }
+:root:root:root:root .pillseg > button { display: inline-flex; align-items: center; justify-content: center; }
+@media (min-width: 740px) {
+  :root:root:root:root:not([data-skin="arcade"]) .pillseg { height: 32px; border-radius: 10px; }
+  :root:root:root:root:not([data-skin="arcade"]) .pillseg > button { border-radius: 8px !important; padding: 0 11px; font-size: 12px; }
+  :root:root:root:root[data-skin="arcade"] .pillseg { height: 32px; }
+  :root:root:root:root[data-skin="arcade"] .pillseg > button { padding: 0 11px; font-size: 12px; }
+  :root:root:root:root .cloview .cloq-btn { width: 32px; height: 32px; min-width: 32px; border-radius: 10px; }
+}
