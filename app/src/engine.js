@@ -3945,7 +3945,9 @@ const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive",
   let pref = {mode:"system", pal:"rose", design:"hybrid", device:"auto", skin:"classic"}; let palOpen = false;
   try{ Object.assign(pref, JSON.parse(localStorage.getItem("fms-theme")||"{}")); }catch(e){}
   function apply(){
-    if (pref.mode==="system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", pref.mode);
+    /* 나이트 부티크(다크 전용)·스칸디(라이트 전용)는 모드 설정보다 우선 */
+    const forced = ({night:"dark", scandi:"light"})[validSkin(pref.skin)];
+    if (forced) root.setAttribute("data-theme", forced); else if (pref.mode==="system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", pref.mode);
     if (pref.pal==="blue") root.removeAttribute("data-pal"); else root.setAttribute("data-pal", pref.pal);
     /* 세이지 그린이면 파비콘도 초록(제제 2026-11-25) */
     document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(l => { const h = l.dataset.h0 || (l.dataset.h0 = l.getAttribute("href"));

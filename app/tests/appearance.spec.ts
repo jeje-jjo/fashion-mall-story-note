@@ -39,7 +39,7 @@ test("디자인 전환은 진행·필터·펼친 상세를 유지하고 기기�
   expect(errors).toEqual([]);
 });
 
-for (const skin of ["atelier", "paper"]) {
+for (const skin of ["atelier", "paper", "night", "scandi"]) {  // night·scandi 추가(2026-12-02)
   for (const width of [320, 390, 768, 1440]) {
     test(`${skin} ${width}px에서 모든 주요 화면·상세·편집창이 동작한다`, async ({ page }) => {
       const errors: string[] = [];
@@ -73,7 +73,8 @@ for (const skin of ["atelier", "paper"]) {
         await fits();
       }
       await page.locator('button[data-mode="dark"]').click();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      // 스칸디는 라이트 전용이라 다크를 눌러도 라이트(2026-12-02)
+      await expect(page.locator("html")).toHaveAttribute("data-theme", skin === "scandi" ? "light" : "dark");
       await fits();
       expect(errors).toEqual([]);
     });

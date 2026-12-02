@@ -3,7 +3,11 @@ export const SKINS = [
   { id: "classic", name: "현재 디자인", note: "익숙한 구성, 차분한 로즈", number: "01" },
   { id: "atelier", name: "아틀리에", note: "따뜻한 여백과 섬세한 깊이", number: "02" },
   { id: "paper", name: "페이퍼", note: "선명하고 담백한 기록의 표정", number: "03" },
+  { id: "night", name: "나이트 부티크", note: "밤 영업 매장, 와인빛 검정과 샴페인 골드 · 다크 전용", number: "04" },
+  { id: "scandi", name: "스칸디", note: "시원한 아침 작업실, 세이지 민트와 줄 노트 · 라이트 전용", number: "05" },
 ] as const;
+/** 한쪽 모드 전용 디자인(제제 2026-12-02): 고르면 라이트·다크 설정과 상관없이 이 모드로 */
+export const SKIN_MODE: Record<string, "light" | "dark"> = { night: "dark", scandi: "light" };
 
 export function validSkin(value: unknown): string {
   return SKINS.some(skin => skin.id === value) ? String(value) : "classic";
@@ -21,7 +25,9 @@ export function restoreAppearance() {
   try {
     const pref = JSON.parse(localStorage.getItem("fms-theme") || "{}");
     document.documentElement.dataset.skin = validSkin(pref.skin);
-    if (pref.mode === "light" || pref.mode === "dark") document.documentElement.dataset.theme = pref.mode;
+    const forced = SKIN_MODE[validSkin(pref.skin)];
+    if (forced) document.documentElement.dataset.theme = forced;
+    else if (pref.mode === "light" || pref.mode === "dark") document.documentElement.dataset.theme = pref.mode;
     if (["rose", "red", "taupe", "green", "dracula", "mauve", "clay", "olive", "charcoal"].includes(pref.pal)) document.documentElement.dataset.pal = pref.pal;
     else if (pref.pal === "blue") document.documentElement.removeAttribute("data-pal");
   } catch {

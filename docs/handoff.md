@@ -6,7 +6,7 @@
 - 브랜치 `claude/intelligent-newton-3bbaqc`에서 작업하고, 같은 커밋을 `main`에도 push → GitHub Actions가 Pages 배포.
 - 확인 순서
   1. `cd app && npm run build:preview`
-  2. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off` → **21 passed**여야 한다(경로는 세션마다 `ls /opt/pw-browsers`로 확인).
+  2. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off` → **29 passed**여야 한다(12-02에 night·scandi 화면 테스트 8개 추가)(경로는 세션마다 `ls /opt/pw-browsers`로 확인).
 - 시험 화면: `cd app && VITE_MOCK=1 npx vite --port 5199` → `http://localhost:5199/fashion-mall-story-note/`. 기준 데이터는 `data/tables/*.json`(없으면 `python3 tools/sheets/pull_firestore.py`, firebase 로그인 필요).
   - 시험 화면 DB에 값 넣기: `window.__mockDb.doc('runs/r3/...').set({...})`. 회차별 경로는 `runs/r3/`, 공용은 `ui/optcnt`, `chkscore/k0`처럼 루트.
 - Firestore 쓰기(REST): `FIRESTORE_API=https://firestore.mtls.googleapis.com/v1/ python3 tools/sheets/push_firestore.py <표이름>`.
@@ -15,8 +15,9 @@
 ## 코드 위치
 - 화면·동작 거의 전부: `app/src/engine.js`(문자열 템플릿 + `render()` + `data-*` 클릭 위임, 상태 `S`, `remember()`는 localStorage `fms-ui`).
 - 기준 데이터 조립: `app/src/buildData.ts` / 표 읽기: `app/src/data.ts` / 시작·그림 로딩: `app/src/startup.ts`.
-- 스타일: `app/src/styles/design-system.css`(최신 규칙이 맨 아래, 선택자는 `:root:root`). 디자인 3종(classic/atelier/paper) × 강조색 10종(rose/red/taupe/green/dracula/mauve/clay/olive/charcoal/blue) × 라이트/다크를 같이 확인한다.
+- 스타일: `app/src/styles/design-system.css`(최신 규칙이 맨 아래, 선택자는 `:root:root`). 디자인 5종(classic/atelier/paper/night/scandi) × 강조색 10종(rose/red/taupe/green/dracula/mauve/clay/olive/charcoal/blue) × 라이트/다크를 같이 확인한다.
   - mauve(모브 라벤더)·clay(테라코타)·olive(올리브)·charcoal(차콜)(12-02): 채도 낮은 색. 강조색과 바탕 중립색을 디자인 3종 모두에 적용(atelier·paper 메뉴색도 맞춤).
+  - night(나이트 부티크, 다크 전용)·scandi(스칸디, 라이트 전용)(12-02): 배치는 classic 그대로, 바탕·선·강조색(메인 색상보다 우선)·제목 글꼴(SUIT Variable, jsdelivr)·질감(night 결, scandi 줄 노트)만. 모드는 `SKIN_MODE`로 고정.
   - 앱 아이콘(12-02): 색상마다 `app/public/icons/{green,red,taupe,dracula,mauve,clay,olive,charcoal}/`(같은 옷걸이 모양, 색만 다름). 머리 로고(`.app-mark.app-{색}`)·파비콘·홈 화면 아이콘(apple-touch)이 고른 색상을 따라감(`ICON_PALS`). 로즈·기존 블루는 기본 light/dark.
   - dracula(12-02): 다크에서는 배경·글자까지 Dracula 색(디자인 3종 공통, `:root:root:root[data-pal="dracula"]`), 라이트는 보라 강조색만.
 

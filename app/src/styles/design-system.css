@@ -1008,3 +1008,57 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root[data-pal="olive"] .app-mark.app-olive { display: block !important; }
 :root[data-pal="charcoal"] .app-mark.app-light, :root[data-pal="charcoal"] .app-mark.app-dark { display: none !important; }
 :root[data-pal="charcoal"] .app-mark.app-charcoal { display: block !important; }
+
+/* ===== 기분 전환 디자인 2종(제제 2026-12-02). 배치·크기는 classic 그대로, 바탕·선·강조색·제목 글꼴·질감만 바꿈 ===== */
+/* 04 나이트 부티크: 다크 전용. 와인빛 검정 + 샴페인 골드 + 가는 골드 테두리 + 아주 옅은 결 */
+:root:root:root:root[data-skin="night"] {
+  --bg: #1A1214; --card: #241A1D; --soft: #2D2226; --soft2: #3A2B30; --fg: #F3EBE4; --fg2: #D2C3B9; --fg3: #A6958C; --line: #3D2E33;
+  --blue: #C8B48A; --blue-soft: #3A3126; --blue-ink: #E8D9B5; --on-accent: #1A1214; --toastbtn: #C8B48A; --press: rgba(200,180,138,.08);
+  --tabbar: rgba(26,18,20,.93); --shadow: none;
+  --skin-radius: 14px; --skin-small: 8px; --skin-inset: #20171A; --skin-shadow: none; --skin-nav: #120C0E; --skin-nav-ink: #F3EBE4;
+  --skin-nav-muted: #A6958C; --skin-nav-on: #3A3126; --skin-nav-on-ink: #E8D9B5; --skin-rule: #3D2E33; --skin-glow: transparent;
+  --font-title: "SUIT Variable", var(--font);
+}
+:root[data-skin="night"] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(120% 60% at 50% -10%, #3a222a55 0%, transparent 60%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+:root[data-skin="night"] .card:not(.subnav) { background: var(--card); border: 1px solid color-mix(in srgb, #C8B48A 22%, var(--line)); border-radius: var(--skin-radius); }
+
+/* 05 스칸디: 라이트 전용. 거의 흰 바탕 + 세이지 민트 + 둥근 카드 + 아주 옅은 줄 노트 */
+:root:root:root:root[data-skin="scandi"] {
+  --bg: #F3F6F5; --card: #FFFFFF; --soft: #EDF2F0; --soft2: #E0E8E4; --fg: #24302C; --fg2: #52605B; --fg3: #75837E; --line: #DCE4E0;
+  --blue: #5E8579; --blue-soft: #E2EEEA; --blue-ink: #3F6156; --on-accent: #FFFFFF; --toastbtn: #A9C7BC; --press: rgba(94,133,121,.07);
+  --tabbar: rgba(255,255,255,.92); --shadow: 0 1px 2px #1d3a3008, 0 8px 24px #1d3a300a;
+  --skin-radius: 18px; --skin-small: 10px; --skin-inset: #F6F9F8; --skin-shadow: 0 1px 2px #1d3a3008, 0 8px 24px #1d3a300a; --skin-nav: #FFFFFF;
+  --skin-nav-ink: #24302C; --skin-nav-muted: #75837E; --skin-nav-on: #E2EEEA; --skin-nav-on-ink: #3F6156; --skin-rule: #DCE4E0; --skin-glow: transparent;
+  --font-title: "SUIT Variable", var(--font);
+}
+:root[data-skin="scandi"] body {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 27px, #5e857912 27px 28px);
+}
+:root[data-skin="scandi"] .card:not(.subnav) { background: var(--card); border: 1px solid var(--line); border-radius: var(--skin-radius); box-shadow: var(--skin-shadow); }
+
+/* 제목 글꼴(SUIT, 자간 좁게): 본문은 지금 글꼴 그대로 */
+:root:is([data-skin="night"],[data-skin="scandi"]) :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl) {
+  font-family: var(--font-title) !important; letter-spacing: -0.03em; font-weight: 750;
+}
+
+/* 디자인 고르기 미리보기 */
+.preview-night { background: #1a1214; border-color: #3d2e33; }
+.preview-night .mini-rail { background: #120c0e; border: 0; }
+.preview-night .mini-rail i { background: #4a3a3f; }
+.preview-night .mini-rail i:first-child { background: #c8b48a; }
+.preview-night .mini-heading { background: #c8b48a; }
+.preview-night .mini-panel { background: #241a1d; border-color: #5a4a3c; border-radius: 8px; }
+.preview-night .mini-panel i { background: #3a2b30; }
+.preview-night .mini-lines i { background: #3a2b30; }
+.preview-scandi { background: #f3f6f5; border-color: #dce4e0; background-image: repeating-linear-gradient(to bottom, transparent 0 7px, #5e857914 7px 8px); }
+.preview-scandi .mini-rail { background: #fff; border-color: #dce4e0; }
+.preview-scandi .mini-rail i { background: #c9d6d1; }
+.preview-scandi .mini-rail i:first-child { background: #5e8579; }
+.preview-scandi .mini-heading { background: #3f6156; }
+.preview-scandi .mini-panel { background: #fff; border-color: #dce4e0; border-radius: 12px; box-shadow: 0 3px 8px #1d3a3010; }
+.preview-scandi .mini-panel i { background: #e2eeea; }
