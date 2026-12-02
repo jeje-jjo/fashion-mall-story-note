@@ -71,7 +71,7 @@ const S = {
   tab:"clo", recSub:"contest", homeQ:"", homeOpen:"", homeCt:false, facType:"전체", facSt:"전체", facSort:"기본순", facQ:"", facOpen:null,
   people:{}, contests:[], itemPick:"", itemAlt:"", resetAsk:false, sheet:null, cp:{}, ih:{}, memo:null, memoEdit:false, battleRec:{}, btDraft:{}, btListAll:false, cloBt:null, cloBtView:false, btOpen:true, btNote:false, fcMode:"single", fcNoteOpen:false, fcDraft:{}, coordFixOpen:{}, upHl:null, facFcSel:[], facFcOpen:false, cEdit:null, cScore:"", cRes:"실패", cMsg:"", cMsgErr:false, cReset:false,
   rnKind:"시설", rnOld:"", rnNew:"", rnErr:"",
-  cloCat:[], cloPat:[], cloMat:[], cloOpt:[], cloSlot:{}, cloExp:{}, cloMulti:false, cloRowMulti:{}, cloKind:["추가옵션","전투 추천","코디 추천"], cloSt:"미완료", cloQ:"", cloOpen:null, cloSp:false, names:{fac:{}, clo:{}, people:{}}, optDraft:{}, chkname:{}, chkscore:{}, scErr:"", scErr2:"", cbattle:{}, cyears:[], cyPick:{}, cyErr:"", cyAsk:null, cyEdit:null, coordDone:[], slotOpen:null, upMulti:false, upStaffs:[], cfxPart:{}, clofix:{}, cloField:{}, fcEdit:{}, facExp:{genre:true}, cloEdit:{}, optKind:{}, cfix:{}, cfxPick:{}, cfxKind:{},
+  cloCat:[], cloPat:[], cloMat:[], cloOpt:[], cloSlot:{}, cloExp:{}, cloMulti:false, cloRowMulti:{}, cloKind:["추가옵션","손님 요청","즐겨찾기"], cloSt:"미완료", cloQ:"", cloOpen:null, cloSp:false, names:{fac:{}, clo:{}, people:{}}, optDraft:{}, chkname:{}, chkscore:{}, scErr:"", scErr2:"", cbattle:{}, cyears:[], cyPick:{}, cyErr:"", cyAsk:null, cyEdit:null, coordDone:[], slotOpen:null, upMulti:false, upStaffs:[], cfxPart:{}, clofix:{}, cloField:{}, fcEdit:{}, facExp:{genre:true}, cloEdit:{}, optKind:{}, cfix:{}, cfxPick:{}, cfxKind:{},
   coordQ:"", coordOpen:[], coordSub:"req", setF:"전체", setG:"전체", setQ:"", setOpen:null, own:{pat:[],mat:[],opt:[]}, nmOpen:false, nmEdit:false, nmAll:false, logAll:false, confirmSync:false,
   fac:{}, clo:{}, logs:[], live:false
 };
@@ -81,6 +81,9 @@ if (!Array.isArray(S.cloKind)) S.cloKind = [];
 if (S.cloSt==="추가옵션"){ S.cloKind = ["추가옵션"]; S.cloSt = "전체"; }
 else if (S.cloSt==="전투 추천"){ S.cloKind = ["전투 추천"]; S.cloSt = "전체"; }
 else if (S.cloSt==="전체 옷" || !["전체","미완료","완료"].includes(S.cloSt)) S.cloSt = "전체";
+/* 보기 종류 이름 바꿈(제제 2026-12-02): 전투 추천 → 즐겨찾기, 코디 추천 → 손님 요청 */
+const normKinds = L => [...new Set((L || []).map(k => ({"전투 추천":"즐겨찾기","코디 추천":"손님 요청"})[k] || k))];
+S.cloKind = normKinds(S.cloKind);
 /* ★ 특수 탭은 없앰(옵션 줄 "★ 특수 전체"로 대신) */
 S.cloSp = false;
 /* 특수 옵션 이름 변경: 호피 → 레오파드 */
@@ -170,11 +173,14 @@ const coordCloSet = () => {
 let _stSet = new Set(), _stKey = "";
 const starCloIds = () => { const L = S.setStar || [], k = L.join(","); if (k === _stKey) return _stSet;
   _stKey = k; _stSet = new Set((DATA.sets || []).filter(x => L.includes(x.id)).flatMap(x => x.clothes || [])); return _stSet; };
-const isCoKind = c => { const st = coordCloSet(); return st.ids.has(c.id) || st.has(c.n) || st.has(cloName(c)) || starCloIds().has(c.id); };
+const isReqKind = c => { const st = coordCloSet(); return st.ids.has(c.id) || st.has(c.n) || st.has(cloName(c)); };
+/* 즐겨찾기 = 코디 세트 즐겨찾기(★)의 옷 + 옷마다 직접 붙인 별(ui/clostar {ids}, 회차 공용) */
+const isFavKind = c => starCloIds().has(c.id) || (S.cloStar || []).includes(c.id);
+const isCoKind = c => isReqKind(c) || isFavKind(c);
 /* 실제 전투 슬롯에 등록된 옷인지 */
 const btWorn = c => { const nm = [c.n, cloName(c)]; return Object.values(S.battleRec || {}).some(r => Object.values(r.slots || {}).some(v => v && nm.includes(v.n))); };
 /* 체크 대상: 추가옵션·특수 옵션 옷 + 전투 추천 옷 */
-const tracked = c => isOptKind(c) || isBtKind(c) || isCoKind(c) || isAcc(c);
+const tracked = c => isOptKind(c) || isReqKind(c) || isFavKind(c) || isAcc(c);
 const cloDone = c => S.clo[c.id]?.done ?? c.done ?? false;
 const needOf = f => ITEMS.filter((_,i) => f.m[i] === "◎");
 const badOf = f => ITEMS.filter((_,i) => f.m[i] === "×");
@@ -227,7 +233,7 @@ async function persist(kind, id, patch, logEntry){
 }
 /* 의류 보기(전체 옷·추가옵션·전투 추천·코디 추천 / 미완료·완료)는 기기 사이에서 같게(ui/cloview, 2026-11-18 제제).
    새 회차를 시작하면 기본값(추가옵션·전투 추천·코디 추천 + 미완료)으로 */
-const CLOVIEW_DEFAULT = { kind:["추가옵션","전투 추천","코디 추천"], st:"미완료" };
+const CLOVIEW_DEFAULT = { kind:["추가옵션","손님 요청","즐겨찾기"], st:"미완료" };
 function saveCloView(){ if (db) writeSerial("ui/cloview", {kind:S.cloKind || [], st:S.cloSt, t:Date.now()}).catch(() => {}); }
 function saveCoordOpen(){ if (db) writeSerial("ui/coordopen", {list:S.coordOpen, hide:!!S.coordHideDone, t:Date.now()}).catch(()=>{}); }
 function showNotice(msg){ const n=$("#notice");
@@ -286,7 +292,7 @@ function showNotice(msg){ const n=$("#notice");
   db.collection("cbattle").onSnapshot(s => { S.cbattle = Object.fromEntries(s.docs.map(d => { const v = {...d.data()}; if (v.name) v.name = al("battle", v.name); return [+d.id.slice(1), v]; })); render(); }, fail);
   db.collection("cyear").onSnapshot(s => { S.cyears = s.docs.map(d => ({_id:d.id, ...d.data()})); render(); }, fail);
   [1,2,3,4,5].forEach(n => db.doc(`layslots/s${n}`).onSnapshot(s => { S.laySlots = {...(S.laySlots||{}), [n]: s.exists ? s.data() : null}; render(); }, () => {}));
-  db.doc("ui/cloview").onSnapshot(s => { if (!s.exists) return; const v = s.data(); if (Array.isArray(v.kind)) S.cloKind = v.kind; if (v.st) S.cloSt = v.st; remember(); render(); }, () => {});
+  db.doc("ui/cloview").onSnapshot(s => { if (!s.exists) return; const v = s.data(); if (Array.isArray(v.kind)) S.cloKind = normKinds(v.kind); if (v.st) S.cloSt = v.st; remember(); render(); }, () => {});
   db.doc("ui/coordopen").onSnapshot(s => { if (!s.exists) return; const v = s.data(); S.coordOpen = v.list || []; S.coordHideDone = !!v.hide; render(); }, () => {});
   db.doc("ui/layout").onSnapshot(s => { S.layout = {rects: (s.exists && s.data().rects) || []}; render(); }, () => {});
   /* 칩 순서는 해금 순서로 고정(순서 수정 기능을 뺐으므로 ui/chiporder는 읽지 않음, 문서는 그대로 둠) */
@@ -302,6 +308,7 @@ function showNotice(msg){ const n=$("#notice");
   if (S.prevRun) db.doc(`${S.prevRun}/ui/months`).onSnapshot(s => { S.monthsPrev = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
   db.doc("ui/examreq").onSnapshot(s => { S.examReq = ((s.exists && s.data()) || {}).req || {}; render(); }, () => {});
   db.doc(`${RUN}/ui/exams`).onSnapshot(s => { S.exams = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
+  db.doc("ui/clostar").onSnapshot(s => { S.cloStar = ((s.exists && s.data()) || {}).ids || []; render(); }, () => {});
   /* 별 세트는 회차가 바뀌어도 이어감(제제 2026-12-02) → 공용 ui/setstar. 처음엔 이번 회차 칸(runs/rN/ui/setstar)에 붙인 별을 옮겨 옴 */
   { let runIds = null, common = undefined; const merge = () => { if (common !== null || !runIds?.length) return; common = runIds; S.setStar = runIds; render(); writeSerial("ui/setstar", {ids:runIds, t:Date.now()}).catch(() => {}); };
     db.doc("ui/setstar").onSnapshot(s => { common = s.exists ? (s.data().ids || []) : null; if (common) { S.setStar = common; render(); } else merge(); }, () => {});
@@ -1519,6 +1526,7 @@ function cloUseTags(c){
   if (DATA.coord.some(r => coordHasClo(r, c))) out.push(um("req", "손님 요청"));
   if (mqBuiltIds().has(c.id)) out.push(um("mq", "마네킹"));
   if ((c.site?.sets || []).length || starCloIds().has(c.id)) out.push(um("set", starCloIds().has(c.id) ? "★ 코디 세트" : "코디 세트"));
+  if ((S.cloStar || []).includes(c.id)) out.push(um("set", "★ 즐겨찾기"));
   return out.join("");
 }
 function viewClo(){
@@ -1528,7 +1536,7 @@ function viewClo(){
   /* 액세서리는 [액세서리] 버튼을 켰을 때만(추가옵션·코디 추천에 걸려도 안 나옴, 제제 2026-12-02). 전체 옷 보기에서는 다른 옷처럼 나옴 */
   /* 액세서리는 따로 노는 분류(제제 2026-12-02): 어느 보기든 [액세서리]를 켰을 때만 나옴. 추천 종류가 하나도 없으면 '전체 옷' 보기 */
   const rec = kinds.filter(k => k !== "액세서리");
-  const base = c => isAcc(c) ? kinds.includes("액세서리") : rec.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("전투 추천") && isBtKind(c)) || (kinds.includes("코디 추천") && isCoKind(c))) : true;
+  const base = c => isAcc(c) ? kinds.includes("액세서리") : rec.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("손님 요청") && isReqKind(c)) || (kinds.includes("즐겨찾기") && isFavKind(c))) : true;
   /* 칩 숫자 = 완성/전체(제제 2026-11-09). 옵션기준: 체크가 필요한 옷만. 전체기준: 모든 옷, 일반 옷은 만든 걸로 보되 필요한 옵션에 넣은 옷은 안 만든 걸로.
      장르 → 옷본 → 재료 → 옵션 순서로 앞 줄 선택을 걸어서 셈(상태·보기 버튼과는 상관없이) */
   const cntMode = S.cntMode === "all" ? "all" : "opt";
@@ -1575,8 +1583,7 @@ function viewClo(){
   /* 특수옵션 옷은 언제나 일반 옷보다 위(제제 2026-11-19). 특수옵션 안에서는 매장·신규 손님·챌린지·손님 요청이 붙은 옷 먼저(많은 순), 그다음 특수옵션별 */
   const spPrio = new Map(rows.filter(isSp).map(c => { const o = optOf(c); return [c.id, (o.guest?1:0) + (o.likeType==="신규 매장"?1:0) + (battleOf(c) >= 0 ? 1 : 0) + (DATA.coord.some(r => coordHasClo(r, c)) ? 1 : 0)]; }));
   /* 묶음 순서(제제 2026-12-02): 추가옵션 → 손님 요청 → 코디 세트 즐겨찾기(★) → 전투 추천 → 일반. 보기 버튼은 보일지 말지만 정함 */
-  const cst = coordCloSet(), isReq = c => cst.ids.has(c.id) || cst.has(c.n) || cst.has(cloName(c));
-  const tier = c => isOptKind(c) ? 0 : isReq(c) ? 1 : starCloIds().has(c.id) ? 2 : isBtKind(c) ? 3 : 4;
+  const tier = c => isOptKind(c) ? 0 : isReqKind(c) ? 1 : isFavKind(c) ? 2 : 3;
   rows = [...rows].sort((a,b) => (tier(a) - tier(b)) || (isSp(b) - isSp(a))
     || (isSp(a) ? (spPrio.get(b.id) - spPrio.get(a.id)) || (SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o))
                : ((optOf(b).guest?1:0) - (optOf(a).guest?1:0)) || (catOrder[a.c]-catOrder[b.c]))
@@ -1629,7 +1636,7 @@ function viewClo(){
     <div class="filter-row">${rowHead("옵션","opt","copt",S.cloOpt)}${foldChips(optChips, S.cloOpt, "copt", "opt")}</div>
     ${spBlock(optChips, S.cloOpt) ? `<div class="filter-row sp-row">${spBlock(optChips, S.cloOpt)}</div>` : ""}
     </div>`; })()}
-    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체 옷</button>${["추가옵션","전투 추천","코디 추천"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체</button>${(() => { const on = kinds.some(k => k !== "액세서리"); return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
+    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체</button>${(() => { const on = kinds.some(k => k !== "액세서리"); return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
     ${LEGEND}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
@@ -1649,7 +1656,7 @@ function viewClo(){
           ${c.site ? `<span class="rowvals" aria-hidden="true"><span>품질 ${c.site.q ?? "-"}</span><span>인기 ${c.site.pop ?? "-"}</span><span>${c.site.price!=null ? Number(c.site.price).toLocaleString("ko-KR")+"G" : "-"}</span></span>` : ""}
           <button class="iconbtn" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>
         </div>
-        ${opened ? `<div class="detail item-detail">${cloSiteBlock(c)}<div class="detail-actions"><button class="btn ghost" data-sheet="clo|${c.id}">${ICON.pen}정보 수정</button><button class="btn ghost" data-sheet="battle|${c.id}">${ICON.sword}전투 추천 ${battleOf(c)>=0?"관리":"추가"}</button></div>${hybrid()?"":cloEditor(c)}</div>` : ""}
+        ${opened ? `<div class="detail item-detail">${(() => { const on = (S.cloStar || []).includes(c.id); return `<button type="button" class="clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${esc(cloName(c))} ${on ? "즐겨찾기 빼기" : "즐겨찾기"}">${on ? "★" : "☆"}</button>`; })()}${cloSiteBlock(c)}<div class="detail-actions"><button class="btn ghost" data-sheet="clo|${c.id}">${ICON.pen}정보 수정</button><button class="btn ghost" data-sheet="battle|${c.id}">${ICON.sword}전투 추천 ${battleOf(c)>=0?"관리":"추가"}</button></div>${hybrid()?"":cloEditor(c)}</div>` : ""}
       </div>`; }).join("") : `<div class="empty">조건에 맞는 옷이 없어요</div>`}</div>
     ${rows.length>200?`<div class="empty" style="padding:12px">200벌까지 보여요. 검색으로 좁혀 주세요.</div>`:""}
     <div class="optcnt-sub">${cntBox}</div>
@@ -2166,7 +2173,7 @@ function nextMakeCard(){
   const ownN = NM_KEYS.reduce((a,[k]) => a + _own[k].size, 0);
   const todo = DATA.clo.filter(c => !cloMade(c) && c.done !== undefined);
   const last = nmLastOfSet();
-  const tags = c => [last.has(c.id) && semTag("part", `세트 1벌 남음`), isOptKind(c) && c.done!==null && `<span class="tag">추가옵션</span>`, isBtKind(c) && `<span class="tag">전투 추천</span>`, isCoKind(c) && `<span class="tag">손님 요청</span>`].filter(Boolean);
+  const tags = c => [last.has(c.id) && semTag("part", `세트 1벌 남음`), isOptKind(c) && c.done!==null && `<span class="tag">추가옵션</span>`, isReqKind(c) && `<span class="tag">손님 요청</span>`, isFavKind(c) && `<span class="tag">즐겨찾기</span>`].filter(Boolean);
   const can = todo.filter(c => nmNeed(c).length && !nmMissing(c).length).map(c => ({c, t:tags(c)})).sort((a,b) => b.t.length - a.t.length || cloName(a.c).localeCompare(cloName(b.c),"ko"));
   /* 하나만 더 있으면 만들 수 있는 옷이 많은 옷본·재료·옵션 */
   const unlock = {};
@@ -3498,6 +3505,9 @@ document.addEventListener("click", e => {
     if (db) writeSerial(`${RUN}/ui/recipes`, {...S.own, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.nmdone){ toggleClo(+d.nmdone); return; }
   if (d.csub){ S.coordSub = d.csub; S.setOpen = null; remember(); render(); return; }
+  if (d.clostar !== undefined){ const id = +d.clostar, cur = S.cloStar || [], on = !cur.includes(id); S.cloStar = on ? [...cur, id] : cur.filter(x => x !== id);
+    const c = CLO_BY_ID.get(id); toast(on ? `${cloName(c)} 즐겨찾기` : `${cloName(c)} 즐겨찾기 뺌`); render();
+    if (db) writeSerial("ui/clostar", {ids:S.cloStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.setstar !== undefined){ const id = +d.setstar, cur = S.setStar || [], on = !cur.includes(id); S.setStar = on ? [...cur, id] : cur.filter(x => x !== id);
     toast(on ? `세트 ${id}에 별 · 옷을 코디 추천에 넣었어요` : `세트 ${id} 별 뺌`); render();
     if (db) writeSerial("ui/setstar", {ids:S.setStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
@@ -3755,7 +3765,7 @@ document.addEventListener("click", e => {
   /* 전체 옷 = 보기 종류(추천 종류를 다 끔, 상태는 그대로). 미완료·완료·전체 = 상태 셋 중 하나(제제 2026-12-02) */
   if (d.cst){ if (d.cst==="전체 옷"){ S.cloKind = (S.cloKind || []).includes("액세서리") ? ["액세서리"] : []; } else S.cloSt = d.cst; remember(); saveCloView(); render(); return; }
   /* 폰(제제 2026-11-19): 추가옵션·전투 추천·코디 추천을 '추천' 하나로. 누르면 셋 다 켬, 켜져 있으면 끔 */
-  if (d.ckall){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : []; S.cloKind = cur.some(k => k !== "액세서리") ? acc : ["추가옵션","전투 추천","코디 추천", ...acc]; remember(); saveCloView(); render(); return; }
+  if (d.ckall){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : []; S.cloKind = cur.some(k => k !== "액세서리") ? acc : [...["추가옵션","손님 요청","즐겨찾기"], ...acc]; remember(); saveCloView(); render(); return; }
   if (d.ckind){ const k = d.ckind, cur = S.cloKind || []; S.cloKind = cur.includes(k) ? cur.filter(x => x!==k) : [...cur, k]; remember(); saveCloView(); render(); return; }
   if (d.tclo){ toggleClo(+d.tclo); return; }
   if (d.ofill){ S.optDraft[d.ofill] = d.val; render(); const el = document.getElementById(d.ofill); if (el) el.focus(); return; }

@@ -925,3 +925,10 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 /* 모서리는 위 선택 칩과 같게(제제 2026-12-02): classic 6px, atelier·paper는 디자인 작은 모서리 */
 :root:root .needopt .npill { border-radius: 6px; }
 :root:root:is([data-skin="atelier"],[data-skin="paper"]) .needopt .npill { border-radius: var(--skin-small, 6px); }
+
+/* 옷 즐겨찾기 별(제제 2026-12-02): 펼친 옷 상세 오른쪽 위 */
+:root:root .item-detail { position: relative; }
+:root:root .item-detail > .clostar { all: unset; position: absolute; top: 6px; right: 6px; z-index: 2; cursor: pointer; font-size: 18px; line-height: 1; padding: 6px 8px; color: var(--fg3); border-radius: 8px; }
+:root:root .item-detail > .clostar.on { color: #D9A23A; }
+:root:root .item-detail > .clostar:focus-visible { outline: 2px solid var(--line); }
+:root:root .item-detail > .clostar + * { padding-right: 34px; }
