@@ -1525,7 +1525,8 @@ function viewClo(){
   needCloImg();  /* 의류 목록 옷 그림(제제 2026-11-26) */
   const cats = ["전체", ...new Set(DATA.clo.map(c => c.c))];
   const kinds = S.cloKind || [];
-  const base = c => kinds.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("전투 추천") && isBtKind(c)) || (kinds.includes("코디 추천") && isCoKind(c)) || (kinds.includes("액세서리") && isAcc(c))) : (S.cloSt==="전체" ? true : tracked(c));
+  /* 액세서리는 [액세서리] 버튼을 켰을 때만(추가옵션·코디 추천에 걸려도 안 나옴, 제제 2026-12-02). 전체 옷 보기에서는 다른 옷처럼 나옴 */
+  const base = c => kinds.length ? (isAcc(c) ? kinds.includes("액세서리") : ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("전투 추천") && isBtKind(c)) || (kinds.includes("코디 추천") && isCoKind(c)))) : (S.cloSt==="전체" ? true : tracked(c));
   /* 칩 숫자 = 완성/전체(제제 2026-11-09). 옵션기준: 체크가 필요한 옷만. 전체기준: 모든 옷, 일반 옷은 만든 걸로 보되 필요한 옵션에 넣은 옷은 안 만든 걸로.
      장르 → 옷본 → 재료 → 옵션 순서로 앞 줄 선택을 걸어서 셈(상태·보기 버튼과는 상관없이) */
   const cntMode = S.cntMode === "all" ? "all" : "opt";
