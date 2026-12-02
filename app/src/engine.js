@@ -105,6 +105,7 @@ const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
+S.cloPat = S.cloPat.filter(k => k !== "액세서리");  /* 옷본 줄에서 액세서리 뺌(2026-12-02) */
 S.cloCat = S.cloCat.map(k => k==="포클로어" ? "포크로어" : k).filter(k => DATA.clo.some(c => c.c===k));
 if (!Array.isArray(S.upStaffs)) S.upStaffs = [];
 /* 2026-11-06 제제 결정: 의류 칩 줄은 모두 다중 선택이 기본(한 번만 켬, 이후엔 고른 대로) */
@@ -148,6 +149,8 @@ const isSp = c => SP_OPTS.includes(c.o);
 /* 체크 대상: 추가옵션이 있는 옷(시트 반영) + 특수 옵션 옷(노트 전용). 예전 특수옵션 체크(sp)는 읽기만 하고 clo로 합쳐 씀 */
 const isOptKind = c => c.done !== null || isSp(c);
 const isBtKind = c => battleOf(c) >= 0;
+/* 액세서리(제제 2026-12-02): 전부 체크 대상. 옷본 줄에서 빼고 보기 줄의 [액세서리] 버튼으로 봄(옷본 선택과 상관없이 나옴) */
+const isAcc = c => c.p === "액세서리";
 /* 코디 추천: 코디 요청(수정 반영)에 들어 있는 옷. "A/B", "A 외" 같은 표기는 나눠서 비교 */
 let _coSet = null, _coKey = "";
 /* 이름이 같은 옷(예: 코튼 팬츠 #136 갈색·#144 파랑)이 있어서, 직접 고치지 않은 칸은 표의 옷 번호(c.ids)로 비교하고
@@ -171,7 +174,7 @@ const isCoKind = c => { const st = coordCloSet(); return st.ids.has(c.id) || st.
 /* 실제 전투 슬롯에 등록된 옷인지 */
 const btWorn = c => { const nm = [c.n, cloName(c)]; return Object.values(S.battleRec || {}).some(r => Object.values(r.slots || {}).some(v => v && nm.includes(v.n))); };
 /* 체크 대상: 추가옵션·특수 옵션 옷 + 전투 추천 옷 */
-const tracked = c => isOptKind(c) || isBtKind(c) || isCoKind(c);
+const tracked = c => isOptKind(c) || isBtKind(c) || isCoKind(c) || isAcc(c);
 const cloDone = c => S.clo[c.id]?.done ?? c.done ?? false;
 const needOf = f => ITEMS.filter((_,i) => f.m[i] === "◎");
 const badOf = f => ITEMS.filter((_,i) => f.m[i] === "×");
@@ -1522,7 +1525,7 @@ function viewClo(){
   needCloImg();  /* 의류 목록 옷 그림(제제 2026-11-26) */
   const cats = ["전체", ...new Set(DATA.clo.map(c => c.c))];
   const kinds = S.cloKind || [];
-  const base = c => kinds.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("전투 추천") && isBtKind(c)) || (kinds.includes("코디 추천") && isCoKind(c))) : (S.cloSt==="전체" ? true : tracked(c));
+  const base = c => kinds.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("전투 추천") && isBtKind(c)) || (kinds.includes("코디 추천") && isCoKind(c)) || (kinds.includes("액세서리") && isAcc(c))) : (S.cloSt==="전체" ? true : tracked(c));
   /* 칩 숫자 = 완성/전체(제제 2026-11-09). 옵션기준: 체크가 필요한 옷만. 전체기준: 모든 옷, 일반 옷은 만든 걸로 보되 필요한 옵션에 넣은 옷은 안 만든 걸로.
      장르 → 옷본 → 재료 → 옵션 순서로 앞 줄 선택을 걸어서 셈(상태·보기 버튼과는 상관없이) */
   const cntMode = S.cntMode === "all" ? "all" : "opt";
@@ -1530,7 +1533,7 @@ function viewClo(){
   const frac = l => l.length ? `${l.filter(cntDone).length}/${l.length}` : 0;
   const cnt0 = DATA.clo.filter(c => cntMode==="all" || tracked(c));
   const cnt1 = cnt0.filter(c => !S.cloCat.length || S.cloCat.includes(c.c));
-  const cnt2 = cnt1.filter(c => !S.cloPat.length || S.cloPat.includes(c.p || "없음"));
+  const cnt2 = cnt1.filter(c => !S.cloPat.length || S.cloPat.includes(c.p || "없음") || isAcc(c));
   const cnt3 = cnt2.filter(c => !S.cloMat.length || S.cloMat.includes(c.m || "없음"));
   const catChips = cats.map(k => { const r = frac(cnt0.filter(c => k==="전체" || c.c===k)); return [k, k, r || ""]; });
   let rows = DATA.clo.filter(c => (!S.cloCat.length || S.cloCat.includes(c.c)) && base(c) && (!S.cloSp || isSp(c)));
@@ -1539,9 +1542,9 @@ function viewClo(){
   const gCount = f => { const m = {}; DATA.clo.forEach(c => { const k = f(c); if (k) m[k] = (m[k]||0) + 1; }); return m; };
   const patName = c => c.p || "없음", matName = c => c.m || "없음";
   const allPat = gCount(patName), allMat = gCount(matName), allOpt = gCount(c => c.o || "없음");
-  const pats = chipOrdered("pat", Object.keys(allPat).sort((a,b) => allPat[b]-allPat[a])).map(k => [k, frac(cnt1.filter(c => (c.p || "없음")===k))]);
+  const pats = chipOrdered("pat", Object.keys(allPat).filter(k => k !== "액세서리").sort((a,b) => allPat[b]-allPat[a])).map(k => [k, frac(cnt1.filter(c => (c.p || "없음")===k))]);
   const patChips = [["전체","전체 옷본",rows.length], ...pats.map(([k,v]) => [k,k,v])];
-  if (S.cloPat.length) rows = rows.filter(c => S.cloPat.includes(patName(c)));
+  if (S.cloPat.length) rows = rows.filter(c => S.cloPat.includes(patName(c)) || isAcc(c));
   const matCount = {}; rows.forEach(c => { const k = matName(c); matCount[k] = (matCount[k]||0) + 1; });
   const mats = chipOrdered("mat", Object.keys(allMat).sort((a,b) => allMat[b]-allMat[a])).map(k => [k, frac(cnt2.filter(c => (c.m || "없음")===k))]);
   const matChips = [["전체","전체 재료",rows.length], ...mats.map(([k,v]) => [k,k,v])];
@@ -1637,7 +1640,7 @@ function viewClo(){
     <div class="filter-row">${rowHead("옵션","opt","copt",S.cloOpt)}${foldChips(optChips, S.cloOpt, "copt", "opt")}</div>
     ${spBlock(optChips, S.cloOpt) ? `<div class="filter-row sp-row">${spBlock(optChips, S.cloOpt)}</div>` : ""}
     </div>`; })()}
-    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${!kinds.length && S.cloSt==="전체"?"on":""}" data-cst="전체 옷">전체 옷</button>${["추가옵션","전투 추천","코디 추천"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${!kinds.length && S.cloSt==="전체"?"on":""}" data-cst="전체 옷">전체</button><button type="button" class="${kinds.length?"on":""}" data-ckall="1" aria-pressed="${!!kinds.length}">추천</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
+    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${!kinds.length && S.cloSt==="전체"?"on":""}" data-cst="전체 옷">전체 옷</button>${["추가옵션","전투 추천","코디 추천"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${!kinds.length && S.cloSt==="전체"?"on":""}" data-cst="전체 옷">전체</button>${(() => { const on = kinds.some(k => k !== "액세서리"); return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
     ${LEGEND}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
@@ -1845,7 +1848,7 @@ const recipeOwned = c => { const has = (v, L) => !v || v === "없음" || v === "
    열린 일반 옷을 만든 걸로 본다. 필요한 옵션 '만들 옷'에 골라 둔 일반 옷은 아직 안 만든 것(목록에서 빼면 만든 것) */
 let _optAll = null;
 /* 특수옵션 옷은 빼고 셈(제제 2026-11-26): 특수옵션을 의류 필터에서 골라 두면 안 만든 특수옵션 옷 때문에 일반 옷이 전부 회색이 되던 것 */
-const optLeft = () => DATA.clo.filter(c => tracked(c) && !isSp(c) && recipeOwned(c) && !cloDone(c));
+const optLeft = () => DATA.clo.filter(c => tracked(c) && !isSp(c) && !isAcc(c) && recipeOwned(c) && !cloDone(c));
 const optAllDone = () => _optAll ?? (_optAll = !optLeft().length);
 const cloHave = c => !!c && (cloDone(c) || (!tracked(c) && recipeOwned(c) && optAllDone() && !(S.optPicks || []).includes(c.id)));
 function setInfo(s){
@@ -3749,7 +3752,7 @@ document.addEventListener("click", e => {
     if (!S.cloRowMulti[k]){ const f = ROWF[k]; S[f] = S[f].slice(-1); } remember(); render(); return; }
   if (d.cst){ if (d.cst==="전체 옷"){ S.cloKind = []; S.cloSt = "전체"; } else S.cloSt = S.cloSt===d.cst ? "전체" : d.cst; remember(); saveCloView(); render(); return; }
   /* 폰(제제 2026-11-19): 추가옵션·전투 추천·코디 추천을 '추천' 하나로. 누르면 셋 다 켬, 켜져 있으면 끔 */
-  if (d.ckall){ S.cloKind = (S.cloKind || []).length ? [] : ["추가옵션","전투 추천","코디 추천"]; if (S.cloKind.length && S.cloSt==="전체") S.cloSt = "미완료"; remember(); saveCloView(); render(); return; }
+  if (d.ckall){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : []; S.cloKind = cur.some(k => k !== "액세서리") ? acc : ["추가옵션","전투 추천","코디 추천", ...acc]; if (S.cloKind.length && S.cloSt==="전체") S.cloSt = "미완료"; remember(); saveCloView(); render(); return; }
   if (d.ckind){ const k = d.ckind, cur = S.cloKind || []; S.cloKind = cur.includes(k) ? cur.filter(x => x!==k) : [...cur, k]; remember(); saveCloView(); render(); return; }
   if (d.tclo){ toggleClo(+d.tclo); return; }
   if (d.ofill){ S.optDraft[d.ofill] = d.val; render(); const el = document.getElementById(d.ofill); if (el) el.focus(); return; }
