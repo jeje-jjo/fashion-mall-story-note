@@ -1904,7 +1904,7 @@ function viewSets(){
     </div></div>`; };
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
     <div class="fc-h">${S.setG === "전체" && stOn(x) ? `<span class="setg">${typeTag(x.s.genre)}${catTag(x.s.sub)}</span>` : ""}<b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
-    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div></div>`;
+    <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${S.setAsk === x.s.id ? `<div class="setask"><span>옷도 각각 즐겨찾기할까요?</span><button type="button" class="chip sm on" data-setask="${x.s.id}|1">예</button><button type="button" class="chip sm" data-setask="${x.s.id}|0">아니요</button></div>` : ""}</div>`;
   const keys = Object.keys(groups);
   return `<section class="card">
     <div class="fhead rowhead"><span class="fh-l"><span class="sublbl" style="margin:0">코디 세트</span><span class="hint">${all.length}개 · 완성 ${nDone} · 1벌 남음 ${nOne}</span></span>${(S.setStar || []).length ? (S.starAsk
@@ -3528,7 +3528,15 @@ document.addEventListener("click", e => {
     toast(on ? `${cloName(c)} 즐겨찾기` : `${cloName(c)} 즐겨찾기 뺌`); render();
     scrollTo({top: y, behavior: "instant"}); requestAnimationFrame(() => scrollTo({top: y, behavior: "instant"}));
     if (db) writeSerial("ui/clostar", {ids:S.cloStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
+  /* 세트에 별을 붙이면 '옷도 각각 즐겨찾기할까요?'를 그 카드에 물어봄(제제 2026-12-02) */
+  if (d.setask !== undefined){ const [id, yes] = d.setask.split("|"); S.setAsk = null;
+    if (yes === "1"){ const set = (DATA.sets || []).find(x => x.id === +id), cur = S.cloStar || [];
+      const add = (set?.clothes || []).filter(c => CLO_BY_ID.has(c) && !cur.includes(c)); S.cloStar = [...cur, ...add];
+      toast(add.length ? `옷 ${add.length}벌을 즐겨찾기했어요` : "이미 모두 즐겨찾기예요");
+      if (db && add.length) writeSerial("ui/clostar", {ids:S.cloStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
+    render(); return; }
   if (d.setstar !== undefined){ const id = +d.setstar, cur = S.setStar || [], on = !cur.includes(id); S.setStar = on ? [...cur, id] : cur.filter(x => x !== id);
+    S.setAsk = on && (DATA.sets || []).find(x => x.id === id)?.clothes?.some(c => CLO_BY_ID.has(c) && !(S.cloStar || []).includes(c)) ? id : null;
     toast(on ? `세트 ${id}에 별 · 옷을 코디 추천에 넣었어요` : `세트 ${id} 별 뺌`); render();
     if (db) writeSerial("ui/setstar", {ids:S.setStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.act==="starclr"){ S.starAsk = true; render(); return; }

@@ -1177,3 +1177,6 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root:is([data-skin="arcade"],[data-skin="paper"]) .cloview .cloq-btn { border-radius: 9px; }
 /* 페이퍼 안내창(모서리 6) 안 버튼이 더 둥글던 것 → 3 */
 :root:root:root[data-skin="paper"] .toast button { border-radius: 3px; }
+/* 세트 별 → 옷도 즐겨찾기할지 묻는 줄 */
+:root:root .setcard .setask { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--t-meta); color: var(--fg2); }
+:root:root .setcard .setask span { flex: 1; }
