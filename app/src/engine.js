@@ -84,6 +84,11 @@ else if (S.cloSt==="전체 옷" || !["전체","미완료","완료"].includes(S.c
 /* 보기 종류 이름 바꿈(제제 2026-12-02): 전투 추천 → 즐겨찾기, 코디 추천 → 손님 요청 */
 const normKinds = L => [...new Set((L || []).map(k => ({"전투 추천":"즐겨찾기","코디 추천":"손님 요청"})[k] || k))];
 S.cloKind = normKinds(S.cloKind);
+/* 12-02 [전체 옷]이 켜고 끄는 버튼이 되면서, 예전 '전체 옷 + 액세서리'(["액세서리"])는 ["전체 옷","액세서리"]로 한 번만 옮김(기기마다) */
+const KIND_V2 = (() => { try { return localStorage.getItem("fms-kindv2") === "1"; } catch(e){ return true; } })();
+const kindV2 = L => (!KIND_V2 && L.length === 1 && L[0] === "액세서리") ? ["전체 옷", "액세서리"] : L;
+let kindSrvFirst = true;  /* 서버 값은 처음 한 번만 옮김(그 뒤에는 '액세서리만'을 고른 그대로) */
+S.cloKind = kindV2(S.cloKind); try { localStorage.setItem("fms-kindv2", "1"); } catch(e){}
 /* ★ 특수 탭은 없앰(옵션 줄 "★ 특수 전체"로 대신) */
 S.cloSp = false;
 /* 특수 옵션 이름 변경: 호피 → 레오파드 */
@@ -292,7 +297,7 @@ function showNotice(msg){ const n=$("#notice");
   db.collection("cbattle").onSnapshot(s => { S.cbattle = Object.fromEntries(s.docs.map(d => { const v = {...d.data()}; if (v.name) v.name = al("battle", v.name); return [+d.id.slice(1), v]; })); render(); }, fail);
   db.collection("cyear").onSnapshot(s => { S.cyears = s.docs.map(d => ({_id:d.id, ...d.data()})); render(); }, fail);
   [1,2,3,4,5].forEach(n => db.doc(`layslots/s${n}`).onSnapshot(s => { S.laySlots = {...(S.laySlots||{}), [n]: s.exists ? s.data() : null}; render(); }, () => {}));
-  db.doc("ui/cloview").onSnapshot(s => { if (!s.exists) return; const v = s.data(); if (Array.isArray(v.kind)) S.cloKind = normKinds(v.kind); if (v.st) S.cloSt = v.st; remember(); render(); }, () => {});
+  db.doc("ui/cloview").onSnapshot(s => { if (!s.exists){ kindSrvFirst = false; return; } const v = s.data(); if (Array.isArray(v.kind)){ S.cloKind = kindSrvFirst ? kindV2(normKinds(v.kind)) : normKinds(v.kind); kindSrvFirst = false; } if (v.st) S.cloSt = v.st; remember(); render(); }, () => {});
   db.doc("ui/coordopen").onSnapshot(s => { if (!s.exists) return; const v = s.data(); S.coordOpen = v.list || []; S.coordHideDone = !!v.hide; render(); }, () => {});
   db.doc("ui/layout").onSnapshot(s => { S.layout = {rects: (s.exists && s.data().rects) || []}; render(); }, () => {});
   /* 칩 순서는 해금 순서로 고정(순서 수정 기능을 뺐으므로 ui/chiporder는 읽지 않음, 문서는 그대로 둠) */
@@ -1589,8 +1594,10 @@ function viewClo(){
   const kinds = S.cloKind || [];
   /* 액세서리는 [액세서리] 버튼을 켰을 때만(추가옵션·코디 추천에 걸려도 안 나옴, 제제 2026-12-02). 전체 옷 보기에서는 다른 옷처럼 나옴 */
   /* 액세서리는 따로 노는 분류(제제 2026-12-02): 어느 보기든 [액세서리]를 켰을 때만 나옴. 추천 종류가 하나도 없으면 '전체 옷' 보기 */
-  const rec = kinds.filter(k => k !== "액세서리");
-  const base = c => isAcc(c) ? kinds.includes("액세서리") : rec.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("손님 요청") && isReqKind(c)) || (kinds.includes("즐겨찾기") && isFavKind(c))) : true;
+  /* [전체 옷]도 켜고 끄는 버튼(제제 2026-12-02: 액세서리만 보기). 아무것도 안 켜졌으면 전체 옷으로 봄 */
+  const rec = kinds.filter(k => k !== "액세서리" && k !== "전체 옷");
+  const allOn = kinds.includes("전체 옷") || !kinds.length;
+  const base = c => isAcc(c) ? kinds.includes("액세서리") : allOn ? true : ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("손님 요청") && isReqKind(c)) || (kinds.includes("즐겨찾기") && isFavKind(c)));
   /* 칩 숫자 = 완성/전체(제제 2026-11-09). 옵션기준: 체크가 필요한 옷만. 전체기준: 모든 옷, 일반 옷은 만든 걸로 보되 필요한 옵션에 넣은 옷은 안 만든 걸로.
      장르 → 옷본 → 재료 → 옵션 순서로 앞 줄 선택을 걸어서 셈(상태·보기 버튼과는 상관없이) */
   const cntMode = S.cntMode === "all" ? "all" : "opt";
@@ -1690,7 +1697,7 @@ function viewClo(){
     <div class="filter-row">${rowHead("옵션","opt","copt",S.cloOpt)}${foldChips(optChips, S.cloOpt, "copt", "opt")}</div>
     ${spBlock(optChips, S.cloOpt) ? `<div class="filter-row sp-row">${spBlock(optChips, S.cloOpt)}</div>` : ""}
     </div>`; })()}
-    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체</button>${(() => { const on = kinds.some(k => k !== "액세서리"); return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
+    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체</button>${(() => { const on = rec.length > 0; return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
     ${LEGEND}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
@@ -3479,7 +3486,9 @@ function render(){
   clearTimeout(_mqNT); _mqNT = setTimeout(mqNotify, 0);
   counts();
   const ae = document.activeElement;
-  const html = `<div class="stack">${({fac:viewFac,clo:viewClo,coord:viewCoord,tool:viewTool})[S.tab]()}</div>`;
+  /* 검색칸 ×는 그릴 때 HTML에 같이 넣음(제제 2026-12-02): 그린 뒤 DOM에서 감싸면 입력 중인 칸이 옮겨져 키보드가 내려가던 문제 */
+  const html = `<div class="stack">${({fac:viewFac,clo:viewClo,coord:viewCoord,tool:viewTool})[S.tab]()}</div>`
+    .replace(/<input class="search"[^>]*>/g, m => `<span class="swrap">${m}<button type="button" class="sclear" data-act="sclear" aria-label="검색어 지우기">×</button></span>`);
   const view = $("#view");
   /* 코디 팝업(제제 2026-11-23: 아이폰에서 스크롤이 안 내려감): 저장·동기화로 다시 그릴 때마다 팝업 안 스크롤이 맨 위로 돌아가던 것.
      내용이 같으면 다시 그리지 않고, 바뀌면 스크롤 위치를 이어 줌 */
@@ -3524,8 +3533,8 @@ function render(){
         const nx = Rk == null ? 0 : Rk + 1;
         return `<button type="button" class="tab-month tab-rank" data-rankset="${nx}" aria-label="지금 랭크 ${Rk ?? "안 정함"}, 누르면 랭크 ${nx}로"><span class="tic tm-ic"><b class="tr-k">R</b></span><span class="tm-l">${Rk == null ? "랭크" : `랭크 ${Rk}`} <b>▸</b></span></button>`; })()
       + `<button type="button" class="tab-month" data-act="gdnext" aria-label="${esc(mLab)}, 누르면 다음 달로"><span class="tic tm-ic">${ICON.cal}</span><span class="tm-l">${esc(gd ? `${gd.m || 4}월` : "날짜")} <b>▸</b></span></button>`; }
-  /* 검색칸 오른쪽 끝 ×(제제 2026-12-02): 누르면 한 번에 지움. 글씨가 있을 때만 보임(CSS :placeholder-shown) */
-  document.querySelectorAll("input.search").forEach(el => { if (el.parentElement.classList.contains("swrap")) return;
+  /* 검색칸 오른쪽 끝 ×: 화면(#view) 밖의 검색칸만 여기서 감쌈(안은 위 html에서 이미 감쌈). 글씨가 있을 때만 보임 */
+  document.querySelectorAll("input.search").forEach(el => { if (el.parentElement.classList.contains("swrap") || document.activeElement === el) return;
     const w = document.createElement("span"); w.className = "swrap"; el.replaceWith(w); w.appendChild(el);
     w.insertAdjacentHTML("beforeend", `<button type="button" class="sclear" data-act="sclear" aria-label="검색어 지우기">×</button>`); });
   applyLang();
@@ -3872,10 +3881,12 @@ document.addEventListener("click", e => {
   if (d.rmulti){ const k = d.rmulti; if (S.cloMulti){ S.cloMulti = false; S.cloRowMulti = {cat:true, pat:true, mat:true, opt:true}; } S.cloRowMulti = {...S.cloRowMulti, [k]: !S.cloRowMulti[k]};
     if (!S.cloRowMulti[k]){ const f = ROWF[k]; S[f] = S[f].slice(-1); } remember(); render(); return; }
   /* 전체 옷 = 보기 종류(추천 종류를 다 끔, 상태는 그대로). 미완료·완료·전체 = 상태 셋 중 하나(제제 2026-12-02) */
-  if (d.cst){ if (d.cst==="전체 옷"){ S.cloKind = (S.cloKind || []).includes("액세서리") ? ["액세서리"] : []; } else S.cloSt = d.cst; remember(); saveCloView(); render(); return; }
+  if (d.cst){ if (d.cst==="전체 옷"){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : [], on = cur.includes("전체 옷") || !cur.length;
+      /* 켜져 있으면 끔(액세서리가 켜져 있으면 액세서리만 남음), 꺼져 있으면 켜고 추천 종류는 끔 */
+      S.cloKind = on ? (acc.length ? acc : cur) : ["전체 옷", ...acc]; } else S.cloSt = d.cst; remember(); saveCloView(); render(); return; }
   /* 폰(제제 2026-11-19): 추가옵션·전투 추천·코디 추천을 '추천' 하나로. 누르면 셋 다 켬, 켜져 있으면 끔 */
-  if (d.ckall){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : []; S.cloKind = cur.some(k => k !== "액세서리") ? acc : [...["추가옵션","손님 요청","즐겨찾기"], ...acc]; remember(); saveCloView(); render(); return; }
-  if (d.ckind){ const k = d.ckind, cur = S.cloKind || []; S.cloKind = cur.includes(k) ? cur.filter(x => x!==k) : [...cur, k]; remember(); saveCloView(); render(); return; }
+  if (d.ckall){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : []; S.cloKind = cur.some(k => k !== "액세서리" && k !== "전체 옷") ? acc : [...["추가옵션","손님 요청","즐겨찾기"], ...acc]; remember(); saveCloView(); render(); return; }
+  if (d.ckind){ const k = d.ckind, cur = (S.cloKind || []).filter(x => k === "액세서리" || x !== "전체 옷"); S.cloKind = cur.includes(k) ? cur.filter(x => x!==k) : [...cur, k]; remember(); saveCloView(); render(); return; }
   if (d.tclo){ toggleClo(+d.tclo); return; }
   if (d.ofill){ S.optDraft[d.ofill] = d.val; render(); const el = document.getElementById(d.ofill); if (el) el.focus(); return; }
   if (d.otype){ const [cid, k] = d.otype.split("|"); const cur = S.optDraft["ot-"+cid] ?? optOf(DATA.clo.find(x=>x.id===+cid)).likeType ?? ""; S.optDraft["ot-"+cid] = cur===k ? "" : k;
