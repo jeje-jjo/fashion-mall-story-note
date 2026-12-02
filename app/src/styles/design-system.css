@@ -910,3 +910,15 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root[data-pal="dracula"] { --blue: #7b57c9; --blue-soft: #eee7fa; --blue-ink: #5b3ba6; --press: #7b57c90a; --on-accent: #fff; --toastbtn: #c9b2f2; }
 :root:root:root[data-pal="dracula"][data-theme="dark"] { --bg: #21222c; --card: #282a36; --soft: #2f3242; --soft2: #44475a; --fg: #f8f8f2; --fg2: #d6d6e4; --fg3: #9aa3cf; --line: #3a3d4f; --blue: #bd93f9; --blue-soft: #3b3456; --blue-ink: #dcc6ff; --on-accent: #21222c; --toastbtn: #bd93f9; --press: rgba(255,255,255,.05); --tabbar: rgba(33,34,44,.92); --shadow: none; --skin-inset: #252733; --skin-shadow: none; --skin-nav: #191a21; --skin-nav-ink: #f8f8f2; --skin-nav-muted: #a3a9cc; --skin-nav-on: #44475a; --skin-nav-on-ink: #ff79c6; --skin-rule: #3a3d4f; --skin-glow: transparent; }
 @media (prefers-color-scheme: dark) { :root:root:root[data-pal="dracula"]:not([data-theme="light"]) { --bg: #21222c; --card: #282a36; --soft: #2f3242; --soft2: #44475a; --fg: #f8f8f2; --fg2: #d6d6e4; --fg3: #9aa3cf; --line: #3a3d4f; --blue: #bd93f9; --blue-soft: #3b3456; --blue-ink: #dcc6ff; --on-accent: #21222c; --toastbtn: #bd93f9; --press: rgba(255,255,255,.05); --tabbar: rgba(33,34,44,.92); --shadow: none; --skin-inset: #252733; --skin-shadow: none; --skin-nav: #191a21; --skin-nav-ink: #f8f8f2; --skin-nav-muted: #a3a9cc; --skin-nav-on: #44475a; --skin-nav-on-ink: #ff79c6; --skin-rule: #3a3d4f; --skin-glow: transparent; } }
+
+/* 필요한 옵션 칸(제제 2026-12-02): 고른 옵션과 안 고른 옵션의 차이는 은은하게(테두리·옅은 강조색), 모든 디자인·색 공통 */
+:root:root .needopt .npills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+:root:root .needopt .npill { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; line-height: 1.5;
+  background: var(--soft); color: var(--fg2); border: 1px solid transparent; }
+:root:root .needopt .npill b { font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+:root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 10%, var(--soft)); border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); color: var(--fg); }
+:root:root .needopt .npill.on b { color: var(--blue-ink); }
+:root:is([data-skin="atelier"],[data-skin="paper"]) .needopt .npill { border-radius: var(--skin-small, 6px); }
+/* 안 고른 칸도 테두리로 칸 구분(제제 2026-12-02: classic 라이트에서 칸이 안 보였음) */
+:root:root .needopt .npill { border-color: var(--line); background: color-mix(in srgb, var(--soft) 70%, var(--card)); }
+:root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 10%, var(--soft)); border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }

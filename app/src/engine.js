@@ -1528,7 +1528,7 @@ function viewClo(){
   /* 액세서리는 [액세서리] 버튼을 켰을 때만(추가옵션·코디 추천에 걸려도 안 나옴, 제제 2026-12-02). 전체 옷 보기에서는 다른 옷처럼 나옴 */
   /* 액세서리는 따로 노는 분류(제제 2026-12-02): 어느 보기든 [액세서리]를 켰을 때만 나옴. 추천 종류가 하나도 없으면 '전체 옷' 보기 */
   const rec = kinds.filter(k => k !== "액세서리");
-  const base = c => isAcc(c) ? kinds.includes("액세서리") : rec.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("전투 추천") && isBtKind(c)) || (kinds.includes("코디 추천") && isCoKind(c))) : (S.cloSt==="전체" ? true : tracked(c));
+  const base = c => isAcc(c) ? kinds.includes("액세서리") : rec.length ? ((kinds.includes("추가옵션") && isOptKind(c)) || (kinds.includes("전투 추천") && isBtKind(c)) || (kinds.includes("코디 추천") && isCoKind(c))) : true;
   /* 칩 숫자 = 완성/전체(제제 2026-11-09). 옵션기준: 체크가 필요한 옷만. 전체기준: 모든 옷, 일반 옷은 만든 걸로 보되 필요한 옵션에 넣은 옷은 안 만든 걸로.
      장르 → 옷본 → 재료 → 옵션 순서로 앞 줄 선택을 걸어서 셈(상태·보기 버튼과는 상관없이) */
   const cntMode = S.cntMode === "all" ? "all" : "opt";
@@ -1596,13 +1596,14 @@ function viewClo(){
     const o = S.optCntOpen === true, sel = S.cloOpt || [], accOn = kinds.includes("액세서리");
     const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)));
     const cnt = {}; todo.forEach(c => { const k = c.o; if (!k || k === "없음" || k === "???") return; cnt[k] = (cnt[k] || 0) + 1; });
-    const ks = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || optRank(a) - optRank(b));
-    const nor = ks.filter(k => !SP_OPTS.includes(k)), sp = ks.filter(k => SP_OPTS.includes(k));
+    /* 순서는 옵션 줄 칩과 같게(opts), 특수옵션은 안 보여 줌(제제 2026-12-02) */
+    const ks = opts.map(([k]) => k).filter(k => cnt[k] && !SP_OPTS.includes(k));
+    const nor = ks, sp = [];
     const total = ks.reduce((a, k) => a + cnt[k], 0);
-    const pill = k => `<span class="pill ${sel.includes(k) ? "need" : "must"}">${SP_OPTS.includes(k) ? "★ " : ""}${esc(k)}<b>${cnt[k]}</b></span>`;
+    const pill = k => `<span class="npill ${sel.includes(k) ? "on" : ""}">${esc(k)}<b>${cnt[k]}</b></span>`;
     cntBox = `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act"><button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
-      ${o ? (ks.length ? `<div class="pills sm" style="margin-top:10px">${nor.map(pill).join("")}</div>${sp.length ? `<div class="pills sm" style="margin-top:6px">${sp.map(pill).join("")}</div>` : ""}
-        <div class="hint" style="margin-top:8px">완료 안 한 옷 ${todo.length}벌 기준 · 진한 칸 = 옵션 줄에서 고른 옵션${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
+      ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>
+        <div class="hint" style="margin-top:8px">완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
         : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
     </div>`;
   }
@@ -1620,7 +1621,7 @@ function viewClo(){
     <div class="filter-row">${rowHead("옵션","opt","copt",S.cloOpt)}${foldChips(optChips, S.cloOpt, "copt", "opt")}</div>
     ${spBlock(optChips, S.cloOpt) ? `<div class="filter-row sp-row">${spBlock(optChips, S.cloOpt)}</div>` : ""}
     </div>`; })()}
-    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${!rec.length && S.cloSt==="전체"?"on":""}" data-cst="전체 옷">전체 옷</button>${["추가옵션","전투 추천","코디 추천"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${!rec.length && S.cloSt==="전체"?"on":""}" data-cst="전체 옷">전체</button>${(() => { const on = kinds.some(k => k !== "액세서리"); return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
+    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체 옷</button>${["추가옵션","전투 추천","코디 추천"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${!rec.length?"on":""}" data-cst="전체 옷">전체</button>${(() => { const on = kinds.some(k => k !== "액세서리"); return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
     ${LEGEND}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
@@ -3739,9 +3740,10 @@ document.addEventListener("click", e => {
   if (d.act==="cmulti"){ S.cloMulti = !S.cloMulti; if (!S.cloMulti){ if (!S.cloRowMulti.cat) S.cloCat = S.cloCat.slice(-1); if (!S.cloRowMulti.pat) S.cloPat = S.cloPat.slice(-1); if (!S.cloRowMulti.mat) S.cloMat = S.cloMat.slice(-1); if (!S.cloRowMulti.opt) S.cloOpt = S.cloOpt.slice(-1); } remember(); render(); return; }
   if (d.rmulti){ const k = d.rmulti; if (S.cloMulti){ S.cloMulti = false; S.cloRowMulti = {cat:true, pat:true, mat:true, opt:true}; } S.cloRowMulti = {...S.cloRowMulti, [k]: !S.cloRowMulti[k]};
     if (!S.cloRowMulti[k]){ const f = ROWF[k]; S[f] = S[f].slice(-1); } remember(); render(); return; }
-  if (d.cst){ if (d.cst==="전체 옷"){ S.cloKind = (S.cloKind || []).includes("액세서리") ? ["액세서리"] : []; S.cloSt = "전체"; } else S.cloSt = S.cloSt===d.cst ? "전체" : d.cst; remember(); saveCloView(); render(); return; }
+  /* 전체 옷 = 보기 종류(추천 종류를 다 끔, 상태는 그대로). 미완료·완료·전체 = 상태 셋 중 하나(제제 2026-12-02) */
+  if (d.cst){ if (d.cst==="전체 옷"){ S.cloKind = (S.cloKind || []).includes("액세서리") ? ["액세서리"] : []; } else S.cloSt = d.cst; remember(); saveCloView(); render(); return; }
   /* 폰(제제 2026-11-19): 추가옵션·전투 추천·코디 추천을 '추천' 하나로. 누르면 셋 다 켬, 켜져 있으면 끔 */
-  if (d.ckall){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : []; S.cloKind = cur.some(k => k !== "액세서리") ? acc : ["추가옵션","전투 추천","코디 추천", ...acc]; if (S.cloKind.length && S.cloSt==="전체") S.cloSt = "미완료"; remember(); saveCloView(); render(); return; }
+  if (d.ckall){ const cur = S.cloKind || [], acc = cur.includes("액세서리") ? ["액세서리"] : []; S.cloKind = cur.some(k => k !== "액세서리") ? acc : ["추가옵션","전투 추천","코디 추천", ...acc]; remember(); saveCloView(); render(); return; }
   if (d.ckind){ const k = d.ckind, cur = S.cloKind || []; S.cloKind = cur.includes(k) ? cur.filter(x => x!==k) : [...cur, k]; remember(); saveCloView(); render(); return; }
   if (d.tclo){ toggleClo(+d.tclo); return; }
   if (d.ofill){ S.optDraft[d.ofill] = d.val; render(); const el = document.getElementById(d.ofill); if (el) el.focus(); return; }
