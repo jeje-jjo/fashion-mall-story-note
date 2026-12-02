@@ -1589,44 +1589,21 @@ function viewClo(){
   /* 전투 아래 '필요한 옵션'(미완료 옷 기준 옵션 개수)은 목록에서 바로 보이니 없앰(제제 2026-11-12). 위쪽 필요한 옵션 상자만 둔다 */
 
   /* 모든 보기에서 항상: 옵션 줄에서 고른 옵션마다 필요한 개수를 직접 세는 칸(ui/optcnt에 저장) */
+  /* 필요한 옵션(제제 2026-12-02 새로): 모든 옷을 체크하게 되면서, 앞으로 만들 옷(완료 안 한 옷 전부)에 붙은 옵션 개수 합계.
+     지금 고른 옵션은 진하게. 액세서리는 [액세서리]를 켰을 때만 셈. 예전 직접 세는 칸(ui/optcnt)은 화면에서 뺌(데이터는 그대로) */
   let cntBox = "";
   {
-    const cnt = S.optCnt || {}, sel = S.cloOpt || [];
-    const keys = [...new Set([...sel, ...Object.keys(cnt).filter(k => cnt[k] > 0)])].filter(k => k!=="없음");
-    const o = S.optCntOpen === true, dec = !!S.optCntDec;
-    const mode = S.ocMode || "pick", picks = (S.optPicks || []).map(id => CLO_BY_ID.get(id)).filter(Boolean);
-    const pk = S.ocPick && keys.includes(S.ocPick) ? S.ocPick : null;
-    /* 옷으로 고르기: 추가옵션·전투 추천·코디 추천이 아닌 일반 옷 중 장르·옷본·재료 조건과 누른 옵션에 맞는 옷 */
-    const cand = pk ? DATA.clo.filter(c => !tracked(c) && (c.o || "없음") === pk && (!S.cloCat.length || S.cloCat.includes(c.c)) && (!S.cloPat.length || S.cloPat.includes(c.p || "없음")) && (!S.cloMat.length || S.cloMat.includes(c.m || "없음")) && !(S.optPicks||[]).includes(c.id)) : [];
-    const modeSeg = `<div class="seg ocseg">${[["pick","옷으로 고르기"],["inc","+1"],["dec","−1"]].map(([v,l]) => `<button type="button" class="${mode===v?"on":""}" data-ocmode="${v}" aria-pressed="${mode===v}">${l}</button>`).join("")}</div><button type="button" class="chip sm ${S.ocPlan?"on":""}" data-act="ocplan" aria-pressed="${!!S.ocPlan}" title="고른 장르의 다음 장르에서 필요한 옵션">필요예정</button>`;
-    /* 필요예정(제제 2026-11-09): 장르 줄에서 고른 장르 중 가장 뒤의 다음 장르 → 그 장르 옷에 필요한 옵션(특수 옵션·없음 제외).
-       옵션기준이면 체크가 필요한 옷 중 미완료, 전체기준이면 그 장르 옷 전부(완료 체크한 옷 제외) 기준으로 셈 */
-    let planBox = "";
-    if (S.ocPlan && o){
-      const lastIdx = Math.max(-1, ...(S.cloCat||[]).map(k => cats.indexOf(k)));
-      const nextG = lastIdx > 0 ? cats[lastIdx + 1] : null;
-      if (!nextG) planBox = `<div class="ocplan"><div class="hint">${lastIdx > 0 ? "고른 장르가 마지막 장르예요" : "장르 줄에서 지금까지 연 장르를 골라 주세요. 가장 뒤 장르의 다음 장르를 보여 줘요."}</div></div>`;
-      else {
-        /* 다음 장르는 아직 안 열렸으니 전체기준이면 그 장르 옷 전부(완료 체크한 옷만 뺌) */
-        const pm = S.planMode || cntMode;
-        const pend = c => pm==="all" ? !cloDone(c) : (tracked(c) && !cloDone(c));
-        const need = {}; DATA.clo.forEach(c => { if (c.c !== nextG || !pend(c)) return; const k = c.o || "없음"; if (k==="없음" || SP_OPTS.includes(k)) return; need[k] = (need[k]||0) + 1; });
-        const list = Object.entries(need).sort((a,b) => (sel.includes(b[0]) - sel.includes(a[0])) || b[1]-a[1] || optRank(a[0]) - optRank(b[0]));
-        planBox = `<div class="ocplan"><div class="ochead"><b>다음 장르 ${esc(nextG)}</b><span class="seg mini cntseg" role="group" aria-label="필요예정 기준">${[["opt","옵션<span class=\"ph-x\">기준</span>"],["all","전체<span class=\"ph-x\">기준</span>"]].map(([v,l]) => `<button type="button" class="${pm===v?"on":""}" data-planmode="${v}" aria-pressed="${pm===v}">${l}</button>`).join("")}</span><span class="hint">옵션 ${list.length}종 ${list.reduce((t,[,v]) => t+v, 0)}벌 · 누르면 옵션 줄에서 선택</span></div>
-          ${list.length ? `<div class="pills sm">${list.map(([k,v]) => `<button type="button" class="pill ${sel.includes(k)?"need":"must"}" data-copt="${esc(k)}" aria-pressed="${sel.includes(k)}">${esc(k)}<b>${v}</b></button>`).join("")}</div>` : `<div class="hint">필요한 일반 옵션이 없어요</div>`}</div>`;
-      }
-    }
-    /* 옷본·재료·옵션을 이름 옆에 한 줄로, 장르는 색 태그로(제제 2026-11-09) */
-    const ocSpec = c => esc([c.c, c.p, c.m, c.o ? (SP_OPTS.includes(c.o) ? "★ " : "") + c.o : ""].filter(Boolean).join(" · "));
-    const pickRow = c => `<button type="button" class="ocrow" data-ocadd="${c.id}"><span class="ocb"><span class="ocn">${esc(cloName(c))}</span><span class="ocs">${ocSpec(c)}</span></span><span class="ocplus" aria-hidden="true">＋</span></button>`;
-    const doneRow = c => `<button type="button" class="ocrow got" data-ocdone="${c.id}" title="누르면 만든 걸로 보고 목록에서 빼요"><span class="ock" aria-hidden="true"></span><span class="ocb"><span class="ocn">${esc(cloName(c))}</span><span class="ocs">${ocSpec(c)}</span></span></button>`;
-    cntBox = `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span>${picks.length?`<span class="hint">고른 옷 ${picks.length}벌</span>`:""}</span><span class="fh-act" style="gap:6px;flex-wrap:wrap">${o ? `${modeSeg}<button class="chip sm" data-act="ocsel" title="옵션 줄에서 고른 옵션만 0으로">선택 초기화</button><button class="chip sm" data-act="ocall">전체 초기화</button>` : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o?"접기 ▴":"펼치기 ▾"}</button></span></div>
-      ${o ? (keys.length ? `<div class="pills sm" style="margin-top:10px">${keys.map(k => `<button class="pill ${pk===k?"need":(cnt[k]||0)>0?"need":"must"} ${pk===k?"picking":""}" data-occ="${esc(k)}" aria-pressed="${pk===k}">${SP_OPTS.includes(k)?"★ ":""}${esc(k)}<b>${cnt[k]||0}</b></button>`).join("")}</div>` : `<div class="hint" style="margin-top:8px">옵션 줄에서 옵션을 고르면 여기에 나와요</div>`) : ""}
-      ${o && mode==="pick" && !pk && keys.length ? `<div class="hint" style="margin-top:6px">옵션을 누르면 그 옵션이 붙은 일반 옷(추가옵션·전투 추천·코디 추천 제외)이 나와요. 장르·옷본·재료에서 고른 조건도 같이 걸려요.</div>` : ""}
-      ${o && pk ? `<div class="ocpick"><div class="ochead"><b>${SP_OPTS.includes(pk)?"★ ":""}${esc(pk)}</b><span class="hint">일반 옷 ${cand.length}벌${S.cloCat.length||S.cloPat.length||S.cloMat.length?" · 위 조건 적용":""} · 누르면 아래 목록에 들어가요</span><button type="button" class="chip sm fold" data-ocpick="">닫기</button></div>
-        <div class="oclist">${cand.length ? cand.slice(0, 60).map(pickRow).join("") : `<div class="hint" style="padding:8px 2px">맞는 일반 옷이 없어요</div>`}</div></div>` : ""}
-      ${planBox}
-      ${o && picks.length ? `<div class="ocgot"><div class="ochead"><b>만들 옷</b><span class="hint">누르면 만든 걸로 보고 목록에서 빼요(옷 완료 체크는 안 해요)</span></div><div class="oclist">${picks.map(doneRow).join("")}</div></div>` : ""}
+    const o = S.optCntOpen === true, sel = S.cloOpt || [], accOn = kinds.includes("액세서리");
+    const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)));
+    const cnt = {}; todo.forEach(c => { const k = c.o; if (!k || k === "없음" || k === "???") return; cnt[k] = (cnt[k] || 0) + 1; });
+    const ks = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || optRank(a) - optRank(b));
+    const nor = ks.filter(k => !SP_OPTS.includes(k)), sp = ks.filter(k => SP_OPTS.includes(k));
+    const total = ks.reduce((a, k) => a + cnt[k], 0);
+    const pill = k => `<span class="pill ${sel.includes(k) ? "need" : "must"}">${SP_OPTS.includes(k) ? "★ " : ""}${esc(k)}<b>${cnt[k]}</b></span>`;
+    cntBox = `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act"><button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
+      ${o ? (ks.length ? `<div class="pills sm" style="margin-top:10px">${nor.map(pill).join("")}</div>${sp.length ? `<div class="pills sm" style="margin-top:6px">${sp.map(pill).join("")}</div>` : ""}
+        <div class="hint" style="margin-top:8px">완료 안 한 옷 ${todo.length}벌 기준 · 진한 칸 = 옵션 줄에서 고른 옵션${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
+        : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
     </div>`;
   }
   const spAll = SP.length, spDoneN = SP.filter(cloDone).length;
