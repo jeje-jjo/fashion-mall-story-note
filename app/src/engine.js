@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,dvMore:S.dvMore,itemCnt:S.itemCnt,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -1698,7 +1698,7 @@ function viewClo(){
      지금 고른 옵션은 진하게. 액세서리는 [액세서리]를 켰을 때만 셈. 예전 직접 세는 칸(ui/optcnt)은 화면에서 뺌(데이터는 그대로) */
   let cntBox = "";
   {
-    const o = S.optCntOpen === true, sel = S.cloOpt || [], accOn = kinds.includes("액세서리");
+    const o = S.optCntOpen !== false, sel = S.cloOpt || [], accOn = kinds.includes("액세서리");
     /* [전체 | 현재 | 다음](제제 2026-12-03 다시): 랭크 기준.
        현재 = 지금 열려 있는 것(장르·옷본·재료 줄에서 고른 것) + 현재 랭크까지 열 수 있는 것(랭크 계획의 장르·옷본·재료)으로 만들 수 있는 옷 중 아직 안 만든 옷.
        다음 = 현재 + 다음 랭크에서 열 수 있는 것. 장르·옷본·재료·옵션 네 줄 모두 같은 규칙(제제 2026-12-03): 옵션도 열린 것(고른 것)·열릴 것만 센다.
@@ -3885,7 +3885,7 @@ document.addEventListener("click", e => {
   if (d.needmode){ S.needMode = d.needmode === "다음" ? "next" : d.needmode === "현재" ? "cur" : "all"; remember(); render(); return; }
   if (d.act==="sclear"){ const inp = b.previousElementSibling; if (inp && inp.matches("input")){ inp.value = ""; inp.dispatchEvent(new Event("input", {bubbles:true})); inp.focus(); } return; }
   if (d.act==="dvmore"){ S.dvMore = !S.dvMore; remember(); render(); return; }
-  if (d.act==="optcnt"){ S.optCntOpen = !S.optCntOpen; render(); return; }
+  if (d.act==="optcnt"){ S.optCntOpen = S.optCntOpen === false; remember(); render(); return; }
   if (d.act==="orderedit"){ S.orderEdit = !S.orderEdit; render(); return; }
   if (d.act==="orderreset"){ saveChipOrder({}); toast("옷본·재료·옵션을 기본 순서로 돌렸어요"); return; }
   if (d.lrec != null){ const i = +d.lrec; S.layRec = S.layRec===i ? null : i; S.layAsk2 = false; S.laySel = null; render(); return; }
