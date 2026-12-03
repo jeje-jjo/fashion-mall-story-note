@@ -26,7 +26,7 @@ html:is([data-font="noto"], [data-font="pretendard"], [data-font="suit"], [data-
 /* ---------- 필요한 옵션(제제 2026-12-03: 고른 것과 안 고른 것 구분이 너무 연함) → 고른 칸은 강조색 테두리·글씨를 또렷하게, 안 고른 칸은 한 단계 물러나게 ---------- */
 :root:root:root .needopt .npill { color: var(--fg3); background: transparent; border-color: var(--line); }
 :root:root:root .needopt .npill b { color: var(--fg2); }
-:root:root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 20%, var(--card)); border-color: color-mix(in srgb, var(--blue) 80%, var(--line)); color: var(--fg); font-weight: 700; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 80%, var(--line)); }
+:root:root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 20%, var(--card)); border: 1px dashed color-mix(in srgb, var(--blue) 80%, var(--line)); color: var(--fg); font-weight: 700; box-shadow: none; }  /* 강조 선은 1px 점선(제제 12-03), 색은 그대로 */
 :root:root:root .needopt .npill.on b { color: var(--blue-ink); }
 
 html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_):not(#_) {
@@ -95,8 +95,13 @@ html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_
   /* 고른 표시가 바깥 칸에 닿지 않게 안쪽 여백 3px(제제 2026-12-03: 넘쳐 보임). 바깥 모서리 = 안 모서리 + 3 */
   .seg, .pillseg { background: var(--v-seg); border: var(--v-seg-bd, 0); border-radius: var(--v-rs); box-shadow: none; padding: var(--v-seg-pad, 5px); gap: 3px; height: auto; min-height: 0; box-sizing: border-box; align-items: stretch; }
   /* 안쪽 여백 5px(제제 12-03: 고른 표시가 바탕 안에 들어앉은 느낌으로, 바탕 높이는 늘려도 됨). 버튼 높이는 칩보다 4px 작게 → 묶음 전체는 칩보다 6px 큼. 런웨이는 여백 0(밑줄 선택)이라 칩 높이 그대로 */
-  .seg button, .pillseg button { height: calc(var(--ctl-hh, 30px) - 4px); min-height: 0; }
-  .seg.wide button { height: calc(var(--ctl-hh, 30px) - 2px); }
+  --v-seg-h: calc(var(--ctl-hh, 30px) + 6px);
+  :is(.seg, .pillseg):not(.wide) { min-height: var(--v-seg-h); }
+  .seg button, .pillseg button { height: calc(var(--v-seg-h) - 2 * var(--v-seg-pad, 5px)); min-height: 0; }
+  /* 묶음과 한 줄에 놓인 칩·버튼은 묶음 높이에 맞춘다(제제 12-03: 높이가 다르면 거슬림) */
+  :is(.fhead, .tools, .fh-l, .fh-act, .filter-toolbar, .setrow, .pgc-ctl):has(> :is(.seg, .pillseg):not(.wide)) > :is(.chip, .btn.sm, select) { height: var(--v-seg-h) !important; min-height: 0; }
+  .fhead:has(> * > :is(.seg, .pillseg)) > * > .chip { height: var(--v-seg-h) !important; min-height: 0; }
+  .seg.wide button { height: calc(var(--v-seg-h) + 2px - 2 * var(--v-seg-pad, 5px)); }
   /* 위쪽 도구 줄: 버튼 사이 간격을 하나로(칩·묶음·오른쪽 버튼 모두 6px) */
   .filter-toolbar.fhead { gap: 6px; flex-wrap: wrap; }
   .filter-toolbar.fhead .fh-l, .filter-toolbar.fhead .fh-act { gap: 6px; }
@@ -398,7 +403,7 @@ html[data-skin="runway"]:not(#_):not(#_):not(#_) {
 
   /* 버튼 묶음: 상자 없이 글자만, 고른 것 아래 굵은 밑줄이 미끄러진다 */
   .seg, .pillseg { border-radius: 0; padding: 0; gap: 2px; box-shadow: inset 0 -1px 0 var(--line); }
-  --v-seg-pad: 0px;
+  --v-seg-pad: 0px; --v-seg-h: var(--ctl-hh, 30px);
   .seg button, .pillseg button { border-radius: 0 !important; }
   .seg button.on, .pillseg button.on { font-weight: 800; }
   .seg button.on::before, .pillseg button.on::before { inset: auto 6px 0 6px; height: 2px; background: var(--v-ink); }
