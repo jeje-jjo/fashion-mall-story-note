@@ -1696,14 +1696,20 @@ function viewClo(){
   let cntBox = "";
   {
     const o = S.optCntOpen === true, sel = S.cloOpt || [], accOn = kinds.includes("액세서리");
-    /* [전체 | 다음](제제 2026-12-02): 다음 = 장르 줄에서 고른 장르 중 가장 뒤 장르의 다음 장르에 필요한 옵션 */
-    /* 다음 = 지금 고른 장르의 미완료 옷 + 다음 장르 옷(제제 2026-12-02). 고른 장르가 마지막이면 [다음] 버튼을 숨김 */
-    const gOrder = cats.slice(1), lastIdx = Math.max(-1, ...(S.cloCat || []).map(g => gOrder.indexOf(g)));
-    const nextG = gOrder[lastIdx + 1] || null;
-    /* [전체 | 현재 | 다음](제제 2026-12-03): 현재 = 지금 열린 장르(장르 줄에서 고른 장르)의 옷만, 다음 = 현재 + 다음 장르. 고른 장르가 없으면 [현재]는 숨김 */
-    const hasCur = (S.cloCat || []).length > 0;
-    const nm = S.needMode === "next" && nextG ? "next" : S.needMode === "cur" && hasCur ? "cur" : "all";
-    const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)) && (nm === "all" || (nm === "next" && c.c === nextG) || (S.cloCat || []).includes(c.c)));
+    /* [전체 | 현재 | 다음](제제 2026-12-03 다시): 랭크 기준.
+       현재 = 지금 열려 있는 것(장르·옷본·재료 줄에서 고른 것) + 현재 랭크까지 열 수 있는 것(랭크 계획의 장르·옷본·재료)으로 만들 수 있는 옷 중 아직 안 만든 옷.
+       다음 = 현재 + 다음 랭크에서 열 수 있는 것. 옵션 줄은 거르는 데 쓰지 않는다(이 상자가 세는 대상이라, 고른 옵션은 색 칸으로만 표시).
+       줄에서 아무것도 안 골랐으면 그 줄은 '전부 열림'으로 본다(목록 필터와 같은 규칙) */
+    const R = curRank(), steps = (DATA.rankPlan || []).filter(p => p.rank != null);
+    const tgtOf = L => { const t = {cat: [], pat: [], mat: []}; L.forEach(st => { const x = nextTargets(st, S.rowAvail); for (const k of ["cat", "pat", "mat"]) t[k].push(...x[k]); }); return t; };
+    const curT = tgtOf(R != null ? steps.filter(p => gRank(p.rank) <= R) : []), nextT = tgtOf(rankStep ? [rankStep] : []);
+    const hasCur = R != null || (S.cloCat || []).length > 0 || (S.cloPat || []).length > 0 || (S.cloMat || []).length > 0, nextG = rankStep ? rankStep.genre : null;
+    const nm = S.needMode === "next" && rankStep ? "next" : S.needMode === "cur" && hasCur ? "cur" : "all";
+    const openSet = (key, sel) => { if (!(sel || []).length) return null; return new Set([...sel, ...curT[key], ...(nm === "next" ? nextT[key] : [])]); };
+    const oc = openSet("cat", S.cloCat), op = openSet("pat", S.cloPat), om = openSet("mat", S.cloMat);
+    const canMake = c => (!oc || oc.has(c.c)) && (!op || op.has(c.p || "없음") || isAcc(c)) && (!om || om.has(c.m || "없음"));
+    const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)) && (nm === "all" || canMake(c)));
+    const nmHint = nm === "next" ? `다음 랭크${rankStep?.rank != null ? ` ${gRank(rankStep.rank)}` : ""}까지` : nm === "cur" ? (R != null ? `현재 ${R}랭크까지` : "지금 열린 것") : "";
     const cnt = {}; todo.forEach(c => { const k = c.o; if (!k || k === "없음" || k === "???") return; cnt[k] = (cnt[k] || 0) + 1; });
     /* 순서는 옵션 줄 칩과 같게(opts), 특수옵션은 안 보여 줌(제제 2026-12-02) */
     const ks = opts.map(([k]) => k).filter(k => cnt[k] && !SP_OPTS.includes(k));
@@ -1712,9 +1718,9 @@ function viewClo(){
     const pill = k => `<span class="npill ${sel.includes(k) ? "on" : ""}">${esc(k)}<b>${cnt[k]}</b></span>`;
     /* 특수옵션을 뺀 옷을 전부 만들면 상자를 숨김(제제 2026-12-03). [다음]으로 좁혀서 0이 된 것과 구분하려고 전체 기준으로 셈 */
     const anyLeft = DATA.clo.some(c => !cloDone(c) && (accOn || !isAcc(c)) && c.o && c.o !== "없음" && c.o !== "???" && !SP_OPTS.includes(c.o));
-    cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nm === "next" ? `+${esc(nextG)} · ` : nm === "cur" ? "고른 장르 · " : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px">${nextG || hasCur ? seg(["전체", ...(hasCur ? ["현재"] : []), ...(nextG ? ["다음"] : [])], nm === "next" ? "다음" : nm === "cur" ? "현재" : "전체", "needmode") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
+    cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nmHint ? `${nmHint} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px">${rankStep || hasCur ? seg(["전체", ...(hasCur ? ["현재"] : []), ...(rankStep ? ["다음"] : [])], nm === "next" ? "다음" : nm === "cur" ? "현재" : "전체", "needmode") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
       ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>
-        <div class="hint" style="margin-top:8px">${nm === "next" ? `고른 장르 + 다음 장르 ${esc(nextG)} · ` : nm === "cur" ? "고른 장르만 · " : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
+        <div class="hint" style="margin-top:8px">${nm === "next" ? `지금 열린 것 + 현재 랭크 + 다음 랭크${nextG ? `(${esc(nextG)})` : ""}에서 열 수 있는 것 · ` : nm === "cur" ? "지금 열린 것 + 현재 랭크에서 열 수 있는 것 · " : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
         : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
     </div>`;
   }
