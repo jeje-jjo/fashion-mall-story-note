@@ -26,7 +26,7 @@ html:is([data-font="noto"], [data-font="pretendard"], [data-font="suit"], [data-
 /* ---------- 필요한 옵션(제제 2026-12-03: 고른 것과 안 고른 것 구분이 너무 연함) → 고른 칸은 강조색 테두리·글씨를 또렷하게, 안 고른 칸은 한 단계 물러나게 ---------- */
 :root:root:root .needopt .npill { color: var(--fg3); background: transparent; border-color: var(--line); }
 :root:root:root .needopt .npill b { color: var(--fg2); }
-:root:root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 20%, var(--card)); border: 1px dashed color-mix(in srgb, var(--blue) 80%, var(--line)); color: var(--fg); font-weight: 700; box-shadow: none; }  /* 강조 선은 1px 점선(제제 12-03), 색은 그대로 */
+:root:root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 20%, var(--card)); border: 1px dashed color-mix(in srgb, var(--blue) 80%, var(--line)); color: var(--fg); font-weight: inherit; box-shadow: none; }  /* 굵기는 그대로(색·점선으로 충분히 구분됨). 강조 선은 1px 점선(제제 12-03), 색은 그대로 */
 :root:root:root .needopt .npill.on b { color: var(--blue-ink); }
 
 html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_):not(#_) {
@@ -616,4 +616,13 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
 }
 @media (min-width: 1180px) {
   html:not(#_):not(#_):not(#_) body { padding-right: 24px; }
+}
+
+/* ---------- 의류 목록·필터 줄 다듬기(제제 2026-12-03, 모든 디자인) ---------- */
+/* 필터 줄 제목 옆 접기 버튼: 제목에서 조금 떼고, 휴대폰에서 너무 좁지 않게 */
+html:not(#_):not(#_):not(#_) .rowhead .sublbl + .chip.fold { margin-left: 6px; }
+@media (max-width: 739px) { html:not(#_):not(#_):not(#_) .rowhead .chip.fold { min-width: 36px; justify-content: center; text-align: center; } }
+/* 넓은 화면 옷 줄: ☆을 맨 오른쪽으로(펼침 화살표·빈 자리는 그 왼쪽) → 오른쪽 끝이 왼쪽 체크만큼만 들어온다 */
+@media (min-width: 740px) {
+  html:not(#_):not(#_):not(#_) #clothesList .row > .row-acts { order: 3; margin-right: 8px; }
 }
