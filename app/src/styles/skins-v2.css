@@ -635,3 +635,10 @@ html:not(#_):not(#_):not(#_) .toast.cheer.show { animation: toastBob .9s ease-in
 html:not(#_):not(#_):not(#_) .toast.cheer::after { content: ""; position: absolute; inset: -3px; border: 2px solid var(--blue); border-radius: inherit; pointer-events: none; animation: toastRing .9s ease-in-out infinite; }
 html:not(#_):not(#_):not(#_) .toast.cheer #toastGo { background: var(--blue); color: #fff !important; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { html:not(#_):not(#_):not(#_) .toast.cheer.show, html:not(#_):not(#_):not(#_) .toast.cheer::after { animation: none; opacity: 1; } }
+
+/* 필터 칩 네 가지 상태를 또렷이 가름(제제 2026-12-03), 모든 디자인·메인 색상 공통.
+   고름 = 줄 색 채움(전과 같음) · 고를 수 있음 = 테두리 있는 흰 칩 · 다음 랭크 = 메인 색 점선 테두리 + 색 딱지 [다음](채움 없음: 고른 칩과 헷갈리지 않게) · 못 고름(0벌) = 테두리·바탕 없는 흐린 글자 */
+html:not(#_):not(#_):not(#_) .cfoldchips .chip.zero:not(.on):not([data-next]) { opacity: 1; background: transparent !important; border-color: transparent !important; box-shadow: none !important; outline: 0 !important; color: color-mix(in srgb, var(--fg3) 70%, transparent) !important; }
+html:not(#_):not(#_):not(#_) .cfoldchips .chip.zero:not(.on):not([data-next]) b { color: inherit !important; opacity: .7; }
+html:not(#_):not(#_):not(#_) .cfoldchips .chip[data-next]:not(.on) { opacity: 1; background: var(--card) !important; border: 1.5px dashed color-mix(in srgb, var(--blue) 80%, var(--line)) !important; box-shadow: none !important; outline: 0 !important; color: var(--fg) !important; }
+html:not(#_):not(#_):not(#_) .cfoldchips .chip[data-next]:not(.on)::before { content: "다음"; background: var(--blue); color: var(--card); font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 5px; border-radius: 5px; margin-right: 6px; letter-spacing: 0; }
