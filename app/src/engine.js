@@ -3717,7 +3717,7 @@ function renderSum(){ const el = $("#sumBar"); if (!el) return; const h = sumHtm
 function sumVis(){ const el = $("#sumBar"); if (!el) return; const list = document.querySelector("#view .list"); const top = list ? list.getBoundingClientRect().top : 1e9; el.classList.toggle("show", !!el.dataset.on && top < 40 && !S.sheet); }
 addEventListener("scroll", sumVis, {passive:true});
 /* 반반 창을 띄울 조건: 넓은 화면(900px 이상) + 특수옵션·액세서리를 뺀 옷을 전부 완료 */
-const dockWide = typeof matchMedia === "function" ? matchMedia("(min-width: 900px)") : null;
+const dockWide = typeof matchMedia === "function" ? matchMedia("(min-width: 740px)") : null;
 const dockOk = () => !!dockWide?.matches && DATA.clo.length > 0 && DATA.clo.every(c => isSp(c) || isAcc(c) || cloDone(c));
 try{ S.dockMin = localStorage.getItem("fms-dockmin") === "1"; }catch(e){}
 dockWide?.addEventListener?.("change", () => render());
