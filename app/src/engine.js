@@ -671,7 +671,7 @@ const newLines = c => { const o = optOf(c), out = [];
     else if (o.likeType==="신규 매장") out.push(["매장", `${o.likeDetail||"매장 미정"}(${o.like})`]);
     else out.push(["선호", o.like]); }
   return out; };
-/* 옷 줄 아이콘 4종(제제 2026-12-02): 신규 손님 · 시설 잠금 해제(매장·아이템) · 손님 요청 · 전투 마네킹(세운 마네킹에 든 옷) */
+/* 옷 줄 아이콘 4종(제제 2026-12-02): 신규 손님 · 시설 잠금 해제(매장·아이템) · 손님 요청 · 전투 마네킹(내가 저장한 전투 세트에 든 옷) */
 const BI = {
   guest: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19.5c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5"/><path d="M19 7.5v6M16 10.5h6"/></svg>`,
   unlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 6.9-.9"/><path d="M12 15v2"/></svg>`,
@@ -689,9 +689,8 @@ function cloBadgeData(c){
     out.push(["unlock", "시설 잠금 해제", o.likeType === "아이템" ? semTag("item", `${kt("아이템")}${esc(o.likeDetail || SEED)}(${esc(o.like)})`) : semTag("shop", `${kt("매장")}${esc(o.likeDetail || "매장 미정")}(${esc(o.like)})`)]);
   const guests = [...new Set(DATA.coord.filter(r => coordHasClo(r, c)).map(coordName))];
   if (guests.length) out.push(["req", "손님 요청", guests.map(g => semTag("req", esc(g))).join("")]);
-  const mqs = []; Object.entries(S.mqBuilt || {}).forEach(([k, v]) => { if (v?.built && Object.values(v.outfits || {}).some(x => Object.values(x || {}).includes(c.id))) mqs.push(`${layGName(v.genre)} ${+k.split("k")[1] + 1}`); });
-  /* 전투 세트(코디 → 코디 세트 → ⚔ 전투 세트, ui/btsets)에 넣은 옷도 같은 아이콘(제제 12-03: 세트를 만들어 뒀는데 아이콘이 안 나옴 — 전에는 '만듦' 누른 추천 마네킹만 셌다) */
-  (S.btSets || []).forEach(b => { if ((b.clothes || []).some(id => String(id) === String(c.id))) mqs.push(`전투 ${b.n} · ${b.g}`); });
+  /* 전투 마네킹 아이콘 = 내가 저장한 전투 세트(코디 → 코디 세트 → ⚔ 전투 세트, ui/btsets)에 넣은 옷만(제제 12-03). 추천 마네킹 [만듦]은 세지 않는다 */
+  const mqs = (S.btSets || []).filter(b => (b.clothes || []).some(id => String(id) === String(c.id))).map(b => `전투 ${b.n} · ${b.g}`);
   if (mqs.length) out.push(["mq", "전투 마네킹", mqs.map(m => semTag("mq", esc(m))).join("")]);
   return out;
 }
