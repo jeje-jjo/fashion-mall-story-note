@@ -62,7 +62,7 @@ test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚�
   await page.locator('[data-tab="tool"]').click();
   await page.locator('[data-rsub="prog"]').click();
   await expect(page.locator(".pgc")).toHaveCount(7);
-  await expect(page.locator(".pgc-when")).toHaveText("2년 11월까지");  // 20번째 달(1년 4월부터)
+  await expect(page.locator(".pgc-when")).toHaveText("1년 4월 ~ 2년 11월");  // 기록 20달(1년 4월부터)
   const rank = page.locator('.pgc[data-pgc="rank"]');
   await expect(rank.locator(".pgc-v")).toHaveText("38");
   await expect(rank.locator(".pgc-l")).toHaveCount(2);  // 이번 회차 + 지난 회차
@@ -71,6 +71,14 @@ test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚�
   await expect(page.locator(".pgc-when")).toHaveText("1년 4월");
   await expect(rank.locator(".pgc-v")).toHaveText("0");
   await page.mouse.move(box.x + box.width / 2, box.y - 60);
-  await expect(page.locator(".pgc-when")).toHaveText("2년 11월까지");
+  await expect(page.locator(".pgc-when")).toHaveText("1년 4월 ~ 2년 11월");
+  // 기간 고르기
+  await page.locator('[data-pgmode="6"]').click();
+  await expect(page.locator(".pgc-when")).toHaveText("2년 6월 ~ 2년 11월");
+  await page.locator('[data-pgmode="pick"]').click();
+  await page.locator('[data-pgsel="a"]').selectOption({ label: "1년 10월" });
+  await page.locator('[data-pgsel="b"]').selectOption({ label: "2년 3월" });
+  await expect(page.locator(".pgc-when")).toHaveText("1년 10월 ~ 2년 3월");
+  await expect(page.locator('.pgc[data-pgc="rank"] .pgc-v')).toHaveText("22");
   expect(errors).toEqual([]);
 });

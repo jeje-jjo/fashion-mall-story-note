@@ -3341,47 +3341,64 @@ function viewProg(){
 let PGC = null;
 /* 달 순번(1년 4월 = 0) → "N년 M월". 게임의 해는 1월에 바뀐다(1년은 4~12월) */
 const pgLabel = o => `${Math.floor((o + 3) / 12) + 1}년 ${(o + 3) % 12 + 1}월`;
+/* 기간(제제 12-03): 기록이 시작된 달부터 그린다. 전체 · 최근 12달 · 최근 6달 · 직접(시작 달~끝 달 고르기) */
+const PG_MODES = [["all", "전체"], ["12", "최근 12달"], ["6", "최근 6달"], ["pick", "직접"]];
 function progChart(F, M, keys){
   const P = S.monthsPrev || {}, pkeys = Object.keys(P).sort((a, b) => mOrd(a) - mOrd(b));
   if (!keys.length) return "";
-  const ords = [...keys, ...pkeys].map(mOrd), last = Math.max(...ords), x1 = Math.max(9, Math.ceil((last + 4) / 12) * 12 - 3), yrs = (x1 + 3) / 12;
-  const W = 300, H = 60, px = o => +(o / x1 * W).toFixed(1);
-  const yStart = y => y ? y * 12 - 3 : 0;  /* y번째 해(0부터)가 시작하는 달 순번 */
-  const step = yrs > 6 ? 2 : 1, ticks = []; for (let y = 0; y < yrs; y += step) ticks.push(y);
-  PGC = { x1, cur: {}, prev: {}, units: {}, ords: [...new Set(keys.map(mOrd))].sort((a, b) => a - b) };
+  const all = [...new Set(keys.map(mOrd))].sort((a, b) => a - b), first = all[0], lastRec = all[all.length - 1];
+  const R = S.pgRange || (S.pgRange = {mode: "all"}), mode = PG_MODES.some(m => m[0] === R.mode) ? R.mode : "all";
+  let x0 = first, x1 = lastRec;
+  if (mode === "12" || mode === "6") x0 = Math.max(first, lastRec - (+mode - 1));
+  else if (mode === "pick"){ const a = all.includes(R.a) ? R.a : first, b = all.includes(R.b) ? R.b : lastRec; x0 = Math.min(a, b); x1 = Math.max(a, b); }
+  else if (pkeys.length) x1 = Math.max(lastRec, mOrd(pkeys[pkeys.length - 1]));  /* 전체: 지난 회차가 그 뒤로 어떻게 갔는지도 끝까지 */
+  const inR = o => o >= x0 && o <= x1, span = Math.max(1, x1 - x0);
+  const W = 300, H = 60, px = o => +((o - x0) / span * W).toFixed(1);
+  /* 가로 눈금: 길면 해 단위, 짧으면 달 단위 */
+  const ticks = [];
+  if (span > 18){ const stepY = span > 78 ? 2 : 1; for (let o = x0; o <= x1; o++) { const y = Math.floor((o + 3) / 12); if ((o === x0 && (o + 3) % 12 < 9) || ((o + 3) % 12 === 0 && y % stepY === 0)) ticks.push([o, `${y + 1}년`]); } }
+  else { const st = span <= 6 ? 1 : span <= 12 ? 2 : 3; for (let o = x0; o <= x1; o += st) ticks.push([o, `${(o + 3) % 12 + 1}월`]); }
+  const grid = []; for (let o = x0 + 1; o < x1; o++) if ((o + 3) % 12 === 0) grid.push(o);
+  const ords = all.filter(inR);
+  PGC = { x0, span, cur: {}, prev: {}, units: {}, ords };
   const cards = F.map(([f, l, u]) => {
-    const pts = keys.filter(k => M[k][f] != null).map(k => [mOrd(k), M[k][f]]), pp = pkeys.filter(k => P[k][f] != null).map(k => [mOrd(k), P[k][f]]);
+    const pts = keys.filter(k => M[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), M[k][f]]), pp = pkeys.filter(k => P[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), P[k][f]]);
     PGC.cur[f] = Object.fromEntries(pts); PGC.prev[f] = Object.fromEntries(pp); PGC.units[f] = u;
     const top = u === "%" ? 100 : Math.max(1, ...pts.map(p => p[1]), ...pp.map(p => p[1]));
     const py = v => +(H - 3 - v / top * (H - 8)).toFixed(1);
     const line = a => a.map(([o, v], i) => `${i ? "L" : "M"}${px(o)} ${py(v)}`).join(" ");
     const end = pts[pts.length - 1];
-    const grid = Array.from({length: yrs - 1}, (_, i) => `<path class="pgc-g" d="M${px(yStart(i + 1))} 0V${H}"/>`).join("");
     return `<div class="pgc" data-pgc="${f}">
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
       <div class="pgc-plot"><span class="pgc-top">${top}${u}</span>
-        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<path class="pgc-b" d="M0 ${H - .5}H${W}"/>
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid.map(o => `<path class="pgc-g" d="M${px(o)} 0V${H}"/>`).join("")}<path class="pgc-b" d="M0 ${H - .5}H${W}"/>
           ${pp.length > 1 ? `<path class="pgc-l prev" d="${line(pp)}"/>` : ""}
           ${pts.length > 1 ? `<path class="pgc-l" d="${line(pts)}"/>` : ""}
           ${end ? `<path class="pgc-dot" d="M${px(end[0])} ${py(end[1])}h0"/>` : ""}
         </svg><i class="pgc-x"></i></div>
-      <div class="pgc-ax">${ticks.map(y => `<span style="left:${(yStart(y) / x1 * 100).toFixed(2)}%">${y + 1}년</span>`).join("")}</div>
+      <div class="pgc-ax">${ticks.filter(([o]) => (o - x0) / span <= .9).map(([o, t]) => `<span style="left:${((o - x0) / span * 100).toFixed(2)}%">${t}</span>`).join("")}</div>
     </div>`; }).join("");
-  const lastOrd = PGC.ords[PGC.ords.length - 1];
+  const lastOrd = ords[ords.length - 1], rest = ords.length > 1 ? `${pgLabel(ords[0])} ~ ${pgLabel(lastOrd)}` : pgLabel(lastOrd);
+  const opts = sel => all.map(o => `<option value="${o}" ${o === sel ? "selected" : ""}>${pgLabel(o)}</option>`).join("");
   return `<section class="card prog">
-    <div class="sec-h"><h2>흐름</h2><span class="pgc-when" data-rest="${pgLabel(lastOrd)}까지">${pgLabel(lastOrd)}까지</span></div>
+    <div class="sec-h"><h2>흐름</h2><span class="pgc-when" data-rest="${rest}">${rest}</span></div>
+    <div class="pgc-ctl"><div class="pillseg">${PG_MODES.map(([k, t]) => `<button class="${mode === k ? "on" : ""}" data-pgmode="${k}" aria-pressed="${mode === k}">${t}</button>`).join("")}</div>
+      ${mode === "pick" ? `<span class="pgc-pick"><select data-pgsel="a" aria-label="시작 달">${opts(x0)}</select><i>~</i><select data-pgsel="b" aria-label="끝 달">${opts(x1)}</select></span>` : ""}</div>
     <div class="pgc-leg"><span><i></i>이번 회차</span>${pkeys.length ? `<span><i class="prev"></i>지난 회차</span>` : ""}<span class="pgc-tip">그래프를 짚으면 그 달 값을 보여줘요</span></div>
     <div class="pgc-grid">${cards}</div>
   </section>`;
 }
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-pgmode]"); if (!b) return;
+  const all = Object.keys(S.months || {}).map(mOrd); S.pgRange = {mode: b.dataset.pgmode, a: Math.min(...all), b: Math.max(...all)}; render(); });
+document.addEventListener("change", e => { const k = e.target?.dataset?.pgsel; if (!k) return; S.pgRange = {...(S.pgRange || {}), mode: "pick", [k]: +e.target.value}; render(); });
 function pgcAt(e){
   const plot = e.target.closest?.(".pgc-plot"); if (!plot || !PGC) return false;
-  const r = plot.getBoundingClientRect(), want = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * PGC.x1;
+  const r = plot.getBoundingClientRect(), want = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * PGC.span + PGC.x0;
   const o = PGC.ords.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a, PGC.ords[0]);
   document.querySelectorAll(".pgc").forEach(c => { const f = c.dataset.pgc, u = PGC.units[f], v = PGC.cur[f][o], p = PGC.prev[f][o];
     c.querySelector(".pgc-v").textContent = v != null ? v + u : "-";
     c.querySelector(".pgc-p").textContent = p != null ? `지난 ${p}${u}` : "";
-    const x = c.querySelector(".pgc-x"); x.style.left = `${o / PGC.x1 * 100}%`; x.classList.add("on"); });
+    const x = c.querySelector(".pgc-x"); x.style.left = `${(o - PGC.x0) / PGC.span * 100}%`; x.classList.add("on"); });
   const w = document.querySelector(".pgc-when"); if (w) w.textContent = pgLabel(o);
   return true;
 }
@@ -4130,7 +4147,7 @@ async function markSynced(){
 
 /* 화면 글씨 영문 전환(제제 2026-12-02): 탭·제목·버튼처럼 화면 틀의 글씨만 바꿈. 옷·시설·옵션 이름 같은 데이터는 그대로.
    정확히 같은 글씨만 사전에서 바꾸고, 원래 글씨는 노드에 남겨 한글로 되돌릴 때 씀. 설정은 기기별(fms-theme.lang) */
-const UI_EN = {"패션몰스토리 노트": "Fashion Mall Note", "의류": "Clothes", "시설": "Shops", "코디": "Coords", "도구": "Tools", "랭크": "Rank", "날짜": "Date", "전체 접기": "Fold all", "전체 펼치기": "Open all", "전체 다중선택": "Multi all", "옵션": "Opt", "기준": "", "특수옵션": "Special", "★ 특수옵션": "★ Special", "특수옵션 경로": "Special route", "경로": "Route", "장르": "Genre", "접기": "Fold", "펼치기": "Open", "다중": "Multi", "단일": "Single", "해제": "Clear", "전체 해제": "Clear all", "옷본": "Pattern", "재료": "Material", "특수 전체": "All special", "전체 옷": "All clothes", "추가옵션": "Extra opt", "손님 요청": "Requests", "즐겨찾기": "Favorites", "★ 즐겨찾기": "★ Favorites", "추천": "Picks", "액세서리": "Accessory", "미완료": "To do", "완료": "Done", "전체": "All", "필요한 옵션": "Needed options", "다음": "Next", "보기": " view", "패션": "Fashion ", "체크": "Check", "아이템": "Items", "우선": "Priority", "개량": "Upgrade", "일부완료": "Partial", "기본순": "Default", "좋음 적은순": "Fewest good", "패션 체크순": "By check", "장르순": "By genre", "이름순": "By name", "패션 체크": "Fashion check", "코디 세트": "Outfit sets", "전체 세트": "All sets", "마네킹": "Mannequins", "손님": "Guests", "완료 숨기기": "Hide done", "좋음": "Good", "보통": "OK", "나쁨": "Bad", "진행": "Progress", "콘테스트": "Contest", "계산기": "Calculator", "자료": "Data", "저장": "Save", "관리": "Manage", "화면": "Display", "더 보기": "More", "콘테스트 통과 기준": "Pass lines", "지금 진행": "Now", "해마다": "By year", "흐름": "Trend", "이번 회차": "This round", "지난 회차": "Last round", "최근 달": "Recent months", "지난달보다 바뀐 것": "Since last month", "클리어 포인트": "Clear points", "회차 연계": "Carry over", "진행 데이터 백업": "Backup", "클릭 기록": "Click log", "켜기": "On", "끄기": "Off", "의류 선택 저장": "Saved filters", "서버에 지금 저장": "Save to server", "기존 노트에서 가져오기": "Import old note", "파일 고르기": "Choose file", "번역 이름 수정": "Rename", "새 회차 시작": "New round", "시트에 반영할 변경": "Pending sheet edits", "최근 기록": "Recent log", "이 기기에만 저장돼요": "This device only", "디자인": "Design", "기기": "Device", "테마": "Theme", "메인 색상": "Main color", "화면 글씨": "UI text", "우선개량순": "By priority", "＋ 전투 세트": "＋ Battle set", "⚔ 전투 세트": "⚔ Battle sets", "전투 세트 만들기": "New battle set", "만들기": "Make", "취소": "Cancel", "예": "Yes", "아니요": "No", "글꼴": "Font", "기본": "Default", "자동": "Auto", "핸드폰": "Phone", "PC·패드": "PC·Pad", "시스템": "System", "라이트": "Light", "다크": "Dark", "현재 랭크": "Current rank", "태그 색 안내": "Tag colors", "할 일·검색": "To-do·Search", "목표": "Goals", "배치": "Layout", "개량 옵션 표": "Upgrade table", "개량 옵션": "Upgrade", "오늘 할 일": "Today", "남은 할 일": "Left to do", "목표치": "Targets", "자격": "Exam", "시험": "", "자격시험": "Exams", "지금 게임 날짜": "Game date", "다음 달 ▸": "Next month ▸", "직원": "Staff", "중급": "Mid", "상급": "High", "선택 취소": "Unselect", "예정": "Upcoming", "완료한 요청": "Done requests", "아직 안 열린 장르": "Locked genres", "리셋 주기": "Reset cycle", "현재 디자인": "Classic", "아틀리에": "Atelier", "페이퍼": "Paper", "나이트 부티크": "Night Boutique", "스칸디": "Scandi", "아케이드": "Arcade", "필요한 곳": "Needed for", "만드는 법": "Recipe", "의류 정보": "Info", "스타일 점수": "Style score", "이 옷이 필요한 곳": "Needed for"};
+const UI_EN = {"패션몰스토리 노트": "Fashion Mall Note", "의류": "Clothes", "시설": "Shops", "코디": "Coords", "도구": "Tools", "랭크": "Rank", "날짜": "Date", "전체 접기": "Fold all", "전체 펼치기": "Open all", "전체 다중선택": "Multi all", "옵션": "Opt", "기준": "", "특수옵션": "Special", "★ 특수옵션": "★ Special", "특수옵션 경로": "Special route", "경로": "Route", "장르": "Genre", "접기": "Fold", "펼치기": "Open", "다중": "Multi", "단일": "Single", "해제": "Clear", "전체 해제": "Clear all", "옷본": "Pattern", "재료": "Material", "특수 전체": "All special", "전체 옷": "All clothes", "추가옵션": "Extra opt", "손님 요청": "Requests", "즐겨찾기": "Favorites", "★ 즐겨찾기": "★ Favorites", "추천": "Picks", "액세서리": "Accessory", "미완료": "To do", "완료": "Done", "전체": "All", "필요한 옵션": "Needed options", "다음": "Next", "보기": " view", "패션": "Fashion ", "체크": "Check", "아이템": "Items", "우선": "Priority", "개량": "Upgrade", "일부완료": "Partial", "기본순": "Default", "좋음 적은순": "Fewest good", "패션 체크순": "By check", "장르순": "By genre", "이름순": "By name", "패션 체크": "Fashion check", "코디 세트": "Outfit sets", "전체 세트": "All sets", "마네킹": "Mannequins", "손님": "Guests", "완료 숨기기": "Hide done", "좋음": "Good", "보통": "OK", "나쁨": "Bad", "진행": "Progress", "콘테스트": "Contest", "계산기": "Calculator", "자료": "Data", "저장": "Save", "관리": "Manage", "화면": "Display", "더 보기": "More", "콘테스트 통과 기준": "Pass lines", "지금 진행": "Now", "해마다": "By year", "흐름": "Trend", "최근 12달": "Last 12 mo", "최근 6달": "Last 6 mo", "직접": "Custom", "이번 회차": "This round", "지난 회차": "Last round", "최근 달": "Recent months", "지난달보다 바뀐 것": "Since last month", "클리어 포인트": "Clear points", "회차 연계": "Carry over", "진행 데이터 백업": "Backup", "클릭 기록": "Click log", "켜기": "On", "끄기": "Off", "의류 선택 저장": "Saved filters", "서버에 지금 저장": "Save to server", "기존 노트에서 가져오기": "Import old note", "파일 고르기": "Choose file", "번역 이름 수정": "Rename", "새 회차 시작": "New round", "시트에 반영할 변경": "Pending sheet edits", "최근 기록": "Recent log", "이 기기에만 저장돼요": "This device only", "디자인": "Design", "기기": "Device", "테마": "Theme", "메인 색상": "Main color", "화면 글씨": "UI text", "우선개량순": "By priority", "＋ 전투 세트": "＋ Battle set", "⚔ 전투 세트": "⚔ Battle sets", "전투 세트 만들기": "New battle set", "만들기": "Make", "취소": "Cancel", "예": "Yes", "아니요": "No", "글꼴": "Font", "기본": "Default", "자동": "Auto", "핸드폰": "Phone", "PC·패드": "PC·Pad", "시스템": "System", "라이트": "Light", "다크": "Dark", "현재 랭크": "Current rank", "태그 색 안내": "Tag colors", "할 일·검색": "To-do·Search", "목표": "Goals", "배치": "Layout", "개량 옵션 표": "Upgrade table", "개량 옵션": "Upgrade", "오늘 할 일": "Today", "남은 할 일": "Left to do", "목표치": "Targets", "자격": "Exam", "시험": "", "자격시험": "Exams", "지금 게임 날짜": "Game date", "다음 달 ▸": "Next month ▸", "직원": "Staff", "중급": "Mid", "상급": "High", "선택 취소": "Unselect", "예정": "Upcoming", "완료한 요청": "Done requests", "아직 안 열린 장르": "Locked genres", "리셋 주기": "Reset cycle", "현재 디자인": "Classic", "아틀리에": "Atelier", "페이퍼": "Paper", "나이트 부티크": "Night Boutique", "스칸디": "Scandi", "아케이드": "Arcade", "필요한 곳": "Needed for", "만드는 법": "Recipe", "의류 정보": "Info", "스타일 점수": "Style score", "이 옷이 필요한 곳": "Needed for"};
 const UI_EN_MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const UI_LANG_SEL = ".setk, .appearance-label b, nav.tabs, .brandname, #ttl, .sublbl, .sec-h h2, .sec-h > span, .seg button, .pillseg button, .toolnav, .fold-t b, .appearance-heading, .gutabs, .fhead .chip, .rowhead .chip, .prefs-card .row > span:first-child, .tools .chip, .needopt .fh-act, .exshut-h, .req-got-h, .setpop .chip, .item-detail .sec-t, .item-detail h4, .comodal-h .chip";
 function applyLang(){
