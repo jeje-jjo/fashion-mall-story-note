@@ -56,7 +56,7 @@ test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚�
     const mk = (n: number, k: number) => { const m: Record<string, object> = {};
       for (let i = 0; i < n; i++) m[`${Math.floor((i + 3) / 12) + 1}-${(i + 3) % 12 + 1}`] = { rank: i * k, fc: i, bt: 0, fac: i, clo: i, co: i, cq: i };
       return m; };
-    (window as any).__mockSeed = { "meta/round": { run: "runs/r3", n: 3, prevRun: "runs/r2" }, "runs/r3/ui/months": { m: mk(20, 2) }, "runs/r2/ui/months": { m: mk(40, 1) } };
+    (window as any).__mockSeed = { "meta/round": { run: "runs/r3", n: 3, prevRun: "runs/r2" }, "runs/r3/ui/months": { m: mk(20, 2) }, "runs/r2/ui/months": { m: mk(40, 1) }, "runs/r1/ui/months": { m: mk(30, 3) } };
   });
   await page.goto("./");
   await page.locator('[data-tab="tool"]').click();
@@ -73,6 +73,11 @@ test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚�
   await expect(rank.locator(".pgc-v")).toHaveText("0");
   await page.mouse.move(box.x + box.width / 2, box.y - 60);
   await expect(page.locator(".pgc-when")).toHaveText("1년 4월 ~ 2년 11월");
+  // 지난 회차 여러 개 견주기: 바로 앞 회차는 처음부터, 그 앞 회차는 누르면 읽어 온다
+  await page.locator('[data-pgcmp="1"]').click();
+  await expect(rank.locator(".pgc-l")).toHaveCount(3);
+  await page.locator('[data-pgcmp="2"]').click();
+  await expect(rank.locator(".pgc-l")).toHaveCount(2);
   // 기간 고르기
   await page.locator('[data-pgmode="6"]').click();
   await expect(page.locator(".pgc-when")).toHaveText("2년 6월 ~ 2년 11월");

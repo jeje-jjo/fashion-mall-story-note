@@ -692,6 +692,13 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 :root:root .pgc-leg span { display: inline-flex; align-items: center; gap: 6px; }
 :root:root .pgc-leg i { width: 16px; height: 0; border-top: 2px solid var(--blue); }
 :root:root .pgc-leg i.prev { border-top: 2px dashed var(--fg3); }
+:root:root .pgc-cmp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+:root:root .pgc-cmp em { font-style: normal; color: var(--fg3); margin-right: 2px; }
+:root:root .pgc-cmp .chip { display: inline-flex; align-items: center; gap: 5px; }
+:root:root .pgc-cmp .chip svg { width: 18px; height: 4px; flex: none; }
+:root:root .pgc-cmp .chip svg path { stroke: currentColor; stroke-width: 1.5; fill: none; }
+:root:root .pgc-cmp .chip:not(.on) { opacity: .6; }
+:root:root .pgc-h { flex-wrap: wrap; }
 :root:root .pgc-leg .pgc-tip { margin-left: auto; color: var(--fg3); }
 :root:root .pgc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 16px; }
 :root:root .pgc-h { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; white-space: nowrap; }
