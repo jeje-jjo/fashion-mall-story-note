@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("검색·다중 필터·완료·상세가 빌드된 엔진에서 동작한다", async ({ page }) => {
+  test.setTimeout(60_000);  // 보통 21초쯤 걸려 기본 30초에 아슬아슬함(12-03 전체 실행에서 한 번 넘침)
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   const backend: string[] = [];
