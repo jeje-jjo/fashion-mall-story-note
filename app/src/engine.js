@@ -690,6 +690,8 @@ function cloBadgeData(c){
   const guests = [...new Set(DATA.coord.filter(r => coordHasClo(r, c)).map(coordName))];
   if (guests.length) out.push(["req", "손님 요청", guests.map(g => semTag("req", esc(g))).join("")]);
   const mqs = []; Object.entries(S.mqBuilt || {}).forEach(([k, v]) => { if (v?.built && Object.values(v.outfits || {}).some(x => Object.values(x || {}).includes(c.id))) mqs.push(`${layGName(v.genre)} ${+k.split("k")[1] + 1}`); });
+  /* 전투 세트(코디 → 코디 세트 → ⚔ 전투 세트, ui/btsets)에 넣은 옷도 같은 아이콘(제제 12-03: 세트를 만들어 뒀는데 아이콘이 안 나옴 — 전에는 '만듦' 누른 추천 마네킹만 셌다) */
+  (S.btSets || []).forEach(b => { if ((b.clothes || []).some(id => String(id) === String(c.id))) mqs.push(`전투 ${b.n} · ${b.g}`); });
   if (mqs.length) out.push(["mq", "전투 마네킹", mqs.map(m => semTag("mq", esc(m))).join("")]);
   return out;
 }
