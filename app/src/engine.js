@@ -754,7 +754,10 @@ function toggleClo(id, silent){
   const c = DATA.clo.find(x => x.id === id); const from = cloDone(c), to = !from;
   /* 추가옵션이 없는 특수 옵션 옷은 노트 전용: 시트 반영 목록에 안 올림 */
   persist("clo", id, {done:to}, {kind:"clo", id, name:cloName(c), from, to, synced: c.done===null});
-  if (!silent) toast(`${cloName(c)} ${to?"완료":"미완료"}`, () => toggleClo(id, true));
+  /* 전투 세트 완료 알림(제제 2026-12-03): 이 옷을 완료해서 내가 저장한 전투 세트(ui/btsets)의 옷이 액세서리 빼고 전부 완료되면 "[장르] 전투 세트 N 완료"를 같이 알린다 */
+  const setsDone = !to ? [] : (S.btSets || []).filter(b => { const L = (b.clothes || []).map(x => DATA.clo.find(k => String(k.id) === String(x))).filter(k => k && k.site?.kind !== "액세서리");
+    return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `[${b.g}] 전투 세트 ${b.n} 완료`);
+  if (!silent) toast([`${cloName(c)} ${to?"완료":"미완료"}`, ...setsDone].join(" · "), () => toggleClo(id, true));
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */

@@ -93,15 +93,15 @@ html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_
 
   /* ---------- 버튼 묶음: 고른 표시는 ::before 한 장(이전 자리에서 미끄러져 옴) ---------- */
   /* 고른 표시가 바깥 칸에 닿지 않게 안쪽 여백 3px(제제 2026-12-03: 넘쳐 보임). 바깥 모서리 = 안 모서리 + 3 */
-  .seg, .pillseg { background: var(--v-seg); border: var(--v-seg-bd, 0); border-radius: var(--v-rs); box-shadow: none; padding: var(--v-seg-pad, 5px); gap: 3px; height: auto; min-height: 0; box-sizing: border-box; align-items: stretch; }
-  /* 안쪽 여백 5px(제제 12-03: 고른 표시가 바탕 안에 들어앉은 느낌으로, 바탕 높이는 늘려도 됨). 버튼 높이는 칩보다 4px 작게 → 묶음 전체는 칩보다 6px 큼. 런웨이는 여백 0(밑줄 선택)이라 칩 높이 그대로 */
+  .seg, .pillseg { background: var(--v-seg); border: var(--v-seg-bd, 0); border-radius: var(--v-rs); box-shadow: none; padding: var(--v-seg-pad, 4px); gap: 3px; height: auto; min-height: 0; box-sizing: border-box; align-items: stretch; }
+  /* 안쪽 여백 4px(제제 12-03: 고른 표시가 바탕 안에 들어앉은 느낌으로, 바탕 높이는 늘려도 됨). 버튼 높이는 칩보다 4px 작게 → 묶음 전체는 칩보다 6px 큼. 런웨이는 여백 0(밑줄 선택)이라 칩 높이 그대로 */
   --v-seg-h: calc(var(--ctl-hh, 30px) + 6px);
   :is(.seg, .pillseg):not(.wide) { min-height: var(--v-seg-h); }
-  .seg button, .pillseg button { height: calc(var(--v-seg-h) - 2 * var(--v-seg-pad, 5px)); min-height: 0; }
+  .seg button, .pillseg button { height: calc(var(--v-seg-h) - 2 * var(--v-seg-pad, 4px)); min-height: 0; }
   /* 묶음과 한 줄에 놓인 칩·버튼은 묶음 높이에 맞춘다(제제 12-03: 높이가 다르면 거슬림) */
   :is(.fhead, .tools, .fh-l, .fh-act, .filter-toolbar, .setrow, .pgc-ctl):has(> :is(.seg, .pillseg):not(.wide)) > :is(.chip, .btn.sm, select) { height: var(--v-seg-h) !important; min-height: 0; }
   .fhead:has(> * > :is(.seg, .pillseg)) > * > .chip { height: var(--v-seg-h) !important; min-height: 0; }
-  .seg.wide button { height: calc(var(--v-seg-h) + 2px - 2 * var(--v-seg-pad, 5px)); }
+  .seg.wide button { height: calc(var(--v-seg-h) + 2px - 2 * var(--v-seg-pad, 4px)); }
   /* 위쪽 도구 줄: 버튼 사이 간격을 하나로(칩·묶음·오른쪽 버튼 모두 6px) */
   .filter-toolbar.fhead { gap: 6px; flex-wrap: wrap; }
   .filter-toolbar.fhead .fh-l, .filter-toolbar.fhead .fh-act { gap: 6px; }
