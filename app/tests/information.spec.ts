@@ -66,6 +66,7 @@ test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚�
   const rank = page.locator('.pgc[data-pgc="rank"]');
   await expect(rank.locator(".pgc-v")).toHaveText("38");
   await expect(rank.locator(".pgc-l")).toHaveCount(2);  // 이번 회차 + 지난 회차
+  await rank.locator(".pgc-plot").evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const box = (await rank.locator(".pgc-plot").boundingBox())!;
   await page.mouse.move(box.x + 1, box.y + 10);
   await expect(page.locator(".pgc-when")).toHaveText("1년 4월");

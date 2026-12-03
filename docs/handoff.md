@@ -13,7 +13,7 @@
 
 ## 1. 작업 규칙(제제)
 - 답은 항상 한국어. 커밋 메시지도 한국어로 짧게.
-- 수정하면: `cd app && npm run build:preview` → `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off` → **45 passed**(12-03 v2 디자인 3종 × 폭 4개가 늘어남) → 그 세션의 작업 브랜치와 `main`에 같은 커밋을 push한다(main push = GitHub Pages 자동 배포, 1분쯤). 지금까지는 `claude/intelligent-newton-3bbaqc`에도 같이 push했다.
+- 수정하면: `cd app && npm run build:preview` → `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off` → **46 passed**(12-03 v2 디자인 3종 × 폭 4개, 흐름 그래프 1개가 늘어남) → 그 세션의 작업 브랜치와 `main`에 같은 커밋을 push한다(main push = GitHub Pages 자동 배포, 1분쯤). 지금까지는 `claude/intelligent-newton-3bbaqc`에도 같이 push했다.
   - 테스트는 한 번에 4~5분 걸린다. 미리보기 서버(4173)가 남아 있으면 `pkill -f "vite preview"` 후 다시.
   - 화면을 바꿔서 테스트 기대값이 틀어지면 테스트를 새 화면에 맞게 고친다. 건너뛰거나 지우지 않는다.
 - **공개 저장소**: 진행 데이터·클릭 기록·백업 json은 절대 커밋하지 않는다(스크래치 폴더에만).
@@ -80,6 +80,7 @@
   - 움직임은 `app/src/ui/motion.ts`: 엔진이 화면을 통째로 다시 그리므로 `render()` 앞뒤(`window.__fx.before/after`)에서 비교해 **새로 생긴 것에만** `fx-in`(상세·체크·팝업), 탭 이동에 `fx-nav`, 고른 버튼 표시에 `fx-slide`를 붙인다. 디자인이 `--fx: 1`일 때만 동작. 저장 직후 다시 그려져도 0.65초 안이면 이어서 재생(`--fx-t`).
   - 오로라: 흐르는 빛 배경(body::before/after) + 반투명 유리 카드 + 떠 있는 아래 탭. 런웨이: 상자 없이 괘선·명조 제목(Bodoni Moda·Noto Serif KR)·밑줄 선택·체크 줄 긋기. 스티치: 린넨 바탕·박음질 테두리·단추 체크·줄자 탭(제목 Gowun Dodum).
   - 12-03 제제 확인 뒤 고침: 버튼 묶음은 안쪽 여백 3px(고른 표시가 바깥 칸에 닿지 않게, 전체 높이 = 칩 높이 `--ctl-hh`), 빠른 보기 머리줄 불투명, 메인 색상이 디자인 바탕·선·빛까지 따라감(`color-mix`·`oklch(from …)`), 넓은 화면 왼쪽 메뉴는 내용만큼만 차지하는 위아래로 긴 좁은 바(72px, 아이콘 위·글자 11px 아래. 넓어져도 넓히지 않음. 기존 디자인까지 모든 디자인 공통 — `skins-v2.css` 맨 끝), 카드 맨 위 남는 선 제거·구역 간격 `--sp-sec` 하나로.
+  - 12-03 도구 → 진행 "흐름" 그래프(해마다 표 아래): `progChart()`가 `ui/months` 달 기록을 항목 7개의 작은 꺾은선으로 그린다(진한 선 = 이번 회차, 점선 = 지난 회차 `monthsPrev`). 기록이 시작된 달부터 그리고, 기간은 `S.pgRange`(전체·최근 12달·6달·직접, 기억 안 함). 짚으면 `pgcAt()`이 다시 그리지 않고 글자·세로선만 바꾼다. 달 순번은 `mOrd`(1년 4월 = 0, 해는 1월에 바뀜). 시험 화면은 `window.__mockSeed = {"경로": 문서}`로 가짜 저장소에 미리 넣을 수 있다(`mockdb.ts`).
   - 새 움직임 대상을 늘리려면 motion.ts `RULES`에 선택자·키를 추가하거나 엔진 템플릿에 `data-fx="이름"`(등장)·`data-fxacc`(높이 펼침)를 붙인다.
 - 메인 색상 10종: rose·red·taupe·green·dracula·mauve·clay·olive·charcoal·blue. 색상마다 앱 아이콘(`public/icons/{색}/`).
 - 글꼴 [기본|노토 산스|프리텐다드|SUIT|원티드 산스|IBM 플렉스|고딕 A1|Neo둥근모](목록은 `ui/appearance.ts` `FONTS`, 원티드·플렉스·고딕 A1은 골랐을 때만 스타일시트를 받음). Neo둥근모만 제목·탭 한정이고, 나머지는 제목·숫자까지 화면 전체가 그 글꼴(12-03). 이전 표기: [기본|Neo둥근모|프리텐다드|SUIT], 화면 글씨 [한글|English](`applyLang`·사전 `UI_EN`. 새 화면 글씨를 영문에 넣으려면 사전에 추가).
