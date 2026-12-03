@@ -36,7 +36,8 @@ const RULES: Rule[] = [
 const SLIDERS = "nav.tabs .in, .seg, .pillseg";
 
 /** 저장 직후 동기화로 화면이 한 번 더 그려져도 움직임이 끊기지 않게, 방금 시작한 것을 잠깐 기억한다 */
-const HOLD = 650;
+let HOLD = 650;
+let K = 1;  // 움직임 길이 배수(--fx-k, 화면 설정 "움직임 짧게"면 .5)
 const recent = new Map<string, number>();
 let navAt = 0;
 const slideAt = new Map<number, { dx: number; dy: number; sx: number; t: number }>();
@@ -68,6 +69,7 @@ function collectOn() {
 
 function before() {
   if (!enabled()) { ready = false; return; }
+  K = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fx-k")) || 1; HOLD = 650 * K;
   prevKeys = collectKeys(); prevNav = navKey(); prevOn = collectOn(); ready = true;
 }
 
@@ -120,7 +122,7 @@ function grow(el: HTMLElement, gone = 0) {
   el.animate([
     { height: "0px", paddingTop: "0px", paddingBottom: "0px", marginTop: "0px", marginBottom: "0px", opacity: 0, overflow: "hidden" },
     { height: `${h}px`, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom, opacity: 1, overflow: "hidden" },
-  ], { duration: 300, delay: -gone, easing: "cubic-bezier(.2,.85,.25,1)" });
+  ], { duration: 300 * K, delay: -gone, easing: "cubic-bezier(.2,.85,.25,1)" });
 }
 
 export function installMotion() {
