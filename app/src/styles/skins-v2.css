@@ -508,7 +508,7 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
   /* 카드 = 패치: 가장자리 안쪽을 한 바퀴 박음질. 박음질 선(안쪽 5px)과 내용 사이가 좁지 않게 카드 여백을 넉넉히 */
   .card:not(.subnav) { position: relative; padding: 18px 16px; }
   @media (max-width: 739px) { .card:not(.subnav) { padding: 18px 12px; } }  /* 휴대폰: 위쪽 도구 줄이 한 줄에 고르게 들어가게 */
-  @media (min-width: 740px) { .card:not(.subnav) { padding: 22px; } nav.tabs::after { content: none; } nav.tabs button.on { background: transparent !important; box-shadow: none !important; } nav.tabs button.on::after { inset: 0; top: 0; border-radius: 10px; } }
+  @media (min-width: 740px) { .card:not(.subnav) { padding: 22px; } nav.tabs::after { content: none; } nav.tabs button.on { background: transparent !important; box-shadow: none !important; } }
   .card:not(.subnav)::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, var(--v-thread) 55%, transparent); border-radius: calc(var(--v-r) - 5px); pointer-events: none; }
   .fx-nav > * { animation-name: fx-patch; }
 
@@ -608,6 +608,9 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
   html:not(#_):not(#_):not(#_) nav.tabs button svg { width: 20px; height: 20px; }
   html:not(#_):not(#_):not(#_) nav.tabs .tic { height: 22px; }
   html:not(#_):not(#_):not(#_) body { padding-left: 96px; }
+  /* 스티치: 고른 탭 점선 칸을 버튼에 꼭 맞게(아래 탭용 안쪽 여백 9·8·1px을 쓰면 위가 좁아 보임) */
+  html[data-skin="stitch"]:not(#_):not(#_):not(#_) nav.tabs button.on::after { inset: 0; top: 0; border-radius: 10px; }
+  html[data-skin="stitch"]:not(#_):not(#_):not(#_) nav.tabs::after { content: none; }  /* 아래 탭용 줄자 눈금은 왼쪽 바에서는 뺀다 */
   html:not(#_):not(#_):not(#_) .sumbar { left: 72px; }
   html:not(#_):not(#_):not(#_) .toast { left: calc(50% + 36px); }
 }
