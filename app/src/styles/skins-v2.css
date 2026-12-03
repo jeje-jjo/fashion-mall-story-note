@@ -93,10 +93,13 @@ html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_
 
   /* ---------- 버튼 묶음: 고른 표시는 ::before 한 장(이전 자리에서 미끄러져 옴) ---------- */
   /* 고른 표시가 바깥 칸에 닿지 않게 안쪽 여백 3px(제제 2026-12-03: 넘쳐 보임). 바깥 모서리 = 안 모서리 + 3 */
-  .seg, .pillseg { background: var(--v-seg); border: var(--v-seg-bd, 0); border-radius: calc(var(--v-rs) + 3px); box-shadow: none; padding: var(--v-seg-pad, 3px); gap: 2px; height: auto; min-height: 0; box-sizing: border-box; align-items: stretch; }
-  /* 묶음 전체 높이 = 칩 높이(--ctl-hh). 안쪽 버튼은 여백만큼 작게 */
-  .seg button, .pillseg button { height: calc(var(--ctl-hh, 30px) - 2 * var(--v-seg-pad, 3px)); min-height: 0; }
-  .seg.wide button { height: calc(var(--ctl-hh, 30px) + 2px - 2 * var(--v-seg-pad, 3px)); }
+  .seg, .pillseg { background: var(--v-seg); border: var(--v-seg-bd, 0); border-radius: var(--v-rs); box-shadow: none; padding: var(--v-seg-pad, 5px); gap: 3px; height: auto; min-height: 0; box-sizing: border-box; align-items: stretch; }
+  /* 안쪽 여백 5px(제제 12-03: 고른 표시가 바탕 안에 들어앉은 느낌으로, 바탕 높이는 늘려도 됨). 버튼 높이는 칩보다 4px 작게 → 묶음 전체는 칩보다 6px 큼. 런웨이는 여백 0(밑줄 선택)이라 칩 높이 그대로 */
+  .seg button, .pillseg button { height: calc(var(--ctl-hh, 30px) - 4px); min-height: 0; }
+  .seg.wide button { height: calc(var(--ctl-hh, 30px) - 2px); }
+  /* 바탕과 고른 표시의 모서리 둥글기는 같게(제제 12-03 취향). 버튼이 셋 이하인 묶음은 좁은 화면에서도 안에서 줄을 바꾸지 않는다(묶음째 다음 줄로) */
+  :is(.seg, .pillseg):not(.wide):not(:has(> :nth-child(4))) { flex-wrap: nowrap; flex: none; }
+  :is(.seg, .pillseg):not(.wide):not(:has(> :nth-child(4))) > button { white-space: nowrap; flex: none; }
   .seg button, .pillseg button { position: relative; isolation: isolate; color: var(--fg2); background: transparent !important; box-shadow: none !important; border-radius: var(--v-rs) !important; transition: color .2s var(--ease), transform .18s var(--ease); }
   .seg button.on, .pillseg button.on { color: var(--v-on-ink) !important; }
   .seg button.on::before, .pillseg button.on::before {
