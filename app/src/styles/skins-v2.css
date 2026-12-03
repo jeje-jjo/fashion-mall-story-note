@@ -185,22 +185,10 @@ html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_
   .toast { background: var(--v-pop) !important; color: var(--fg) !important; border: var(--v-float-bd) !important; border-radius: var(--v-r) !important; box-shadow: var(--v-pop-shadow) !important; -webkit-backdrop-filter: var(--v-blur); backdrop-filter: var(--v-blur); }
   .gutabs-wrap { background: transparent; }
 
-  /* ---------- 넓은 화면 왼쪽 메뉴(제제 2026-12-03: 너무 길고 글씨가 큼) → 내용만큼만 차지하는 작은 판 ---------- */
+  /* 넓은 화면 왼쪽 메뉴의 크기·자리는 파일 맨 아래 공통 규칙. 여기는 v2 표면만 */
   @media (min-width: 740px) {
-    nav.tabs { top: 14px; bottom: auto; left: 10px; height: auto; width: 60px; padding: 6px; border: var(--v-float-bd); border-radius: var(--v-r); box-shadow: var(--v-float-shadow); }
-    nav.tabs::before { content: none; }
-    nav.tabs .in { display: flex; flex-direction: column; gap: 2px; }
-    nav.tabs button { min-height: 0; padding: 7px 0 6px; gap: 2px; flex-direction: column; font-size: 10px; border-radius: calc(var(--v-r) - 6px); }
-    nav.tabs button svg { width: 18px; height: 18px; }
-    nav.tabs .tic { height: 20px; }
-    body { padding-left: 84px; }
-  }
-  @media (min-width: 1180px) {
-    nav.tabs { width: 132px; padding: 8px; }
-    nav.tabs button { flex-direction: row; justify-content: flex-start; min-height: 34px; padding: 0 10px; gap: 9px; font-size: 12px; }
-    body { padding-left: 160px; padding-right: 24px; }
-    .sumbar { left: 150px; }
-    .toast { left: calc(50% + 70px); }
+    nav.tabs { border: var(--v-float-bd); border-radius: var(--v-r); box-shadow: var(--v-float-shadow); }
+    nav.tabs button { border-radius: calc(var(--v-r) - 6px); }
   }
 
   /* ---------- 움직임 ---------- */
@@ -595,3 +583,21 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
 .preview-stitch .mini-panel i { background: color-mix(in srgb, var(--blue) 30%, #f8f4ea); border-radius: 2px; }
 .preview-stitch .mini-lines i { height: 0; background: none; border-top: 1.5px dashed #cfc4b0; }
 @media (prefers-reduced-motion: reduce) { .preview-aurora { animation: none; } }
+
+/* ---------- 넓은 화면 왼쪽 메뉴(제제 2026-12-03: 너무 길고 글씨가 큼) → 모든 디자인에서 내용만큼만 차지하는 작은 판 ---------- */
+@media (min-width: 740px) {
+  html:not(#_):not(#_) nav.tabs { top: 14px; bottom: auto; left: 10px; height: auto; width: 60px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; }
+  html:not(#_):not(#_) nav.tabs::before { content: none; }
+  html:not(#_):not(#_) nav.tabs .in { display: flex; flex-direction: column; gap: 2px; }
+  html:not(#_):not(#_) nav.tabs button { min-height: 0; padding: 7px 0 6px; gap: 2px; flex-direction: column; font-size: 10px; border-radius: 9px; }
+  html:not(#_):not(#_) nav.tabs button svg { width: 18px; height: 18px; }
+  html:not(#_):not(#_) nav.tabs .tic { height: 20px; }
+  html:not(#_):not(#_) body { padding-left: 84px; }
+}
+@media (min-width: 1180px) {
+  html:not(#_):not(#_) nav.tabs { width: 132px; padding: 8px; }
+  html:not(#_):not(#_) nav.tabs button { flex-direction: row; justify-content: flex-start; min-height: 34px; padding: 0 10px; gap: 9px; font-size: 12px; }
+  html:not(#_):not(#_) body { padding-left: 160px; padding-right: 24px; }
+  html:not(#_):not(#_) .sumbar { left: 150px; }
+  html:not(#_):not(#_) .toast { left: calc(50% + 70px); }
+}
