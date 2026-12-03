@@ -642,3 +642,6 @@ html:not(#_):not(#_):not(#_) .cfoldchips .chip.zero:not(.on):not([data-next]) { 
 html:not(#_):not(#_):not(#_) .cfoldchips .chip.zero:not(.on):not([data-next]) b { color: inherit !important; opacity: .7; }
 html:not(#_):not(#_):not(#_) .cfoldchips .chip[data-next]:not(.on) { opacity: 1; background: var(--card) !important; border: 1.5px dashed color-mix(in srgb, var(--blue) 80%, var(--line)) !important; box-shadow: none !important; outline: 0 !important; color: var(--fg) !important; }
 html:not(#_):not(#_):not(#_) .cfoldchips .chip[data-next]:not(.on)::before { content: "다음"; background: var(--blue); color: var(--card); font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 5px; border-radius: 5px; margin-right: 6px; letter-spacing: 0; }
+
+/* 시설 줄의 넣은 아이템(✓)이 너무 옅어서 색만 진하게(제제 2026-12-03). 메인 색과 무관한 초록(--green)이라 모든 디자인·메인 색에서 같았음 */
+html:not(#_):not(#_):not(#_) .rowpills button.pill.need { background: color-mix(in srgb, var(--green) 26%, var(--card)); border-color: color-mix(in srgb, var(--green) 75%, var(--line)); color: color-mix(in srgb, var(--green) 70%, var(--fg)); }
