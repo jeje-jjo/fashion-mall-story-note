@@ -1415,3 +1415,4 @@ html.dock-on .fab { display: none; }
 :root:root .qdock-c { min-width: 0; overflow: auto; padding: 12px 14px; overscroll-behavior: contain; scrollbar-width: thin; }
 :root:root .qdock-c + .qdock-c { border-left: 1px solid var(--line); }
 html.dock-on body { padding-bottom: calc(min(64vh, 620px) + 28px); }
+:root:root .qdock-tabs { margin: 0 0 10px; }

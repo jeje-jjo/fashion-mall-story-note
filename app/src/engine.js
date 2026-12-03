@@ -3660,12 +3660,14 @@ function render(){
   /* 넓은 화면 + 일반 옷(특수옵션·액세서리 제외) 100% 완료(제제 2026-12-03): 이 시점엔 개량하며 목표치를 계속 견줘 보므로,
      오른쪽 아래 버튼 대신 목표치 | 개량 옵션을 반반 나눈 창을 늘 띄운다(날짜 탭 없음). [접기]로 줄이면 버튼이 다시 나오고, 버튼을 누르면 다시 펼친다.
      아래 탭의 날짜·랭크를 누르면 그동안만 원래 팝업이 대신 보인다 */
-  const dock = dockOk() && !S.dockMin && !(S.quick === "rank" || (S.quick === "gu" && ["date", "exam"].includes(S.guTab)));
+  /* 자격시험은 반반 창 안에 그대로 둔다(제제 2026-12-03): 다 체크하기 전까지 왼쪽 칸 위에 [목표치 | 자격시험] */
+  const dock = dockOk() && !S.dockMin && !(S.quick === "rank" || (S.quick === "gu" && S.guTab === "date"));
+  const dkExam = dock && !examAllDone(), dkLeft = dkExam && S.guTab === "exam" ? "exam" : "goal";
   document.documentElement.classList.toggle("dock-on", dock);
   if (qk) qk.classList.toggle("dock", dock);
   if (qk && dock){ const keep = [...qk.querySelectorAll(".qdock-c")].map(e => e.scrollTop);
     qk.innerHTML = `<div class="qpanel qdock"><div class="qdock-h"><b>목표치 · 개량 옵션</b><button type="button" class="chip sm" data-act="dockmin">접기</button></div>
-      <div class="qdock-b"><section class="qdock-c" aria-label="목표치">${goalPanel()}</section><section class="qdock-c" aria-label="개량 옵션">${upFinder(true, true)}</section></div></div>`;
+      <div class="qdock-b"><section class="qdock-c" aria-label="${dkLeft === "exam" ? "자격시험" : "목표치"}">${dkExam ? `<div class="seg qdock-tabs">${[["goal","목표치"],["exam","자격시험"]].map(([k, l]) => `<button type="button" class="${dkLeft===k?"on":""}" data-gutab="${k}" aria-pressed="${dkLeft===k}">${l}</button>`).join("")}</div>` : ""}${dkLeft === "exam" ? examPanel() : goalPanel()}</section><section class="qdock-c" aria-label="개량 옵션">${upFinder(true, true)}</section></div></div>`;
     qk.hidden = false; qk.querySelectorAll(".qdock-c").forEach((e, i) => { e.scrollTop = keep[i] || 0; }); }
   else if (qk){ qk.innerHTML = S.quick ? `<div class="qpanel">${S.quick==="rank" ? rankPanel() : guTabs() + (S.guTab === "rank" ? rankPanel() : S.guTab === "date" ? gameDatePanel() + homeMemo(true) : S.guTab === "exam" ? examPanel() : (S.guTab || "goal") === "up" ? upFinder(true, true) : goalPanel())}</div>` : ""; qk.hidden = !S.quick; }
   document.querySelectorAll("#fab [data-q]").forEach(b => { const q = b.dataset.q, on = S.quick==="gu" ? q==="goal" : S.quick===q; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); });
