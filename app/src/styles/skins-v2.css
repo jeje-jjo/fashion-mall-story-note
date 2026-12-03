@@ -97,6 +97,10 @@ html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_
   /* 안쪽 여백 5px(제제 12-03: 고른 표시가 바탕 안에 들어앉은 느낌으로, 바탕 높이는 늘려도 됨). 버튼 높이는 칩보다 4px 작게 → 묶음 전체는 칩보다 6px 큼. 런웨이는 여백 0(밑줄 선택)이라 칩 높이 그대로 */
   .seg button, .pillseg button { height: calc(var(--ctl-hh, 30px) - 4px); min-height: 0; }
   .seg.wide button { height: calc(var(--ctl-hh, 30px) - 2px); }
+  /* 위쪽 도구 줄: 버튼 사이 간격을 하나로(칩·묶음·오른쪽 버튼 모두 6px) */
+  .filter-toolbar.fhead { gap: 6px; flex-wrap: wrap; }
+  .filter-toolbar.fhead .fh-l, .filter-toolbar.fhead .fh-act { gap: 6px; }
+  .filter-toolbar.fhead .seg { margin: 0; }
   /* 바탕과 고른 표시의 모서리 둥글기는 같게(제제 12-03 취향). 버튼이 셋 이하인 묶음은 좁은 화면에서도 안에서 줄을 바꾸지 않는다(묶음째 다음 줄로) */
   :is(.seg, .pillseg):not(.wide):not(:has(> :nth-child(4))) { flex-wrap: nowrap; flex: none; }
   :is(.seg, .pillseg):not(.wide):not(:has(> :nth-child(4))) > button { white-space: nowrap; flex: none; }
@@ -498,6 +502,7 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
 
   /* 카드 = 패치: 가장자리 안쪽을 한 바퀴 박음질. 박음질 선(안쪽 5px)과 내용 사이가 좁지 않게 카드 여백을 넉넉히 */
   .card:not(.subnav) { position: relative; padding: 18px 16px; }
+  @media (max-width: 739px) { .card:not(.subnav) { padding: 18px 12px; } }  /* 휴대폰: 위쪽 도구 줄이 한 줄에 고르게 들어가게 */
   @media (min-width: 740px) { .card:not(.subnav) { padding: 22px; } nav.tabs::after { content: none; } nav.tabs button.on { background: transparent !important; box-shadow: none !important; } nav.tabs button.on::after { inset: 0; top: 0; border-radius: 10px; } }
   .card:not(.subnav)::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, var(--v-thread) 55%, transparent); border-radius: calc(var(--v-r) - 5px); pointer-events: none; }
   .fx-nav > * { animation-name: fx-patch; }
