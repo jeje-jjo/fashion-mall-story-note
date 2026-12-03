@@ -237,7 +237,7 @@
 :root:is([data-skin="atelier"],[data-skin="paper"]) .preview-banner { border-radius: var(--skin-small); font-size: 11px; color: var(--blue-ink); }
 
 /* 페이퍼는 절제된 모서리와 구분선을 사용한다. 선택한 강조색은 유지한다. */
-:root[data-skin="paper"] .card { border-top: 2px solid var(--skin-nav-muted); }
+:root[data-skin="paper"] .card { border-top: 1px solid var(--skin-nav-muted); }
 :root[data-skin="paper"] .card.subnav { border-top: 0; }
 :root[data-skin="paper"] .metric-strip { background: var(--card); border-bottom: 1px solid var(--skin-rule); }
 :root[data-skin="paper"] .metric-strip dd { font-family: ui-monospace,var(--font); font-size: 22px; letter-spacing: -.06em; }

@@ -1097,7 +1097,7 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root:root[data-skin="arcade"] {
   --ink: #2A2622; --hit: #D2B062; --bg: #EFEADF; --card: #FFFDF7; --soft: #F4EFE4; --soft2: #E7DFCF;
   --fg: #2A2622; --fg2: #5A524A; --fg3: #857B70; --line: #D8CFBE;
-  --tabbar: #FFFDF7; --shadow: none; --drop: #2A2622;
+  --tabbar: #FFFDF7; --shadow: none; --drop: #6B6157;  /* 12-03 제제: 검은 선이 너무 굵음 → 선 2→1.25px·1.5→1px, 그림자 얇고 연하게 */
   --skin-radius: 12px; --skin-small: 8px; --skin-inset: #F7F3EA; --skin-shadow: none; --skin-rule: #D8CFBE; --skin-glow: transparent;
   --skin-nav: #FFFDF7; --skin-nav-ink: #2A2622; --skin-nav-muted: #857B70; --skin-nav-on: #2A2622; --skin-nav-on-ink: #FFFDF7;
 }
@@ -1116,48 +1116,48 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 /* 바탕: 점 격자(게임 맵 느낌) */
 :root[data-skin="arcade"] body { background-color: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.3px); background-size: 14px 14px; }
 /* 카드: 굵은 잉크 테두리 + 오른쪽 아래로 밀린 그림자 */
-:root:root:root[data-skin="arcade"] .card:not(.subnav), :root:root:root[data-skin="arcade"] .cogrid > .cocard { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--drop); }
+:root:root:root[data-skin="arcade"] .card:not(.subnav), :root:root:root[data-skin="arcade"] .cogrid > .cocard { background: var(--card); border: 1.25px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--drop); }
 :root:root:root[data-skin="arcade"] .card.subnav { background: transparent; border: 0; box-shadow: none; }
-:root:root:root[data-skin="arcade"] .fccard { border: 1.5px solid var(--ink) !important; box-shadow: 2px 2px 0 var(--drop); border-radius: 10px; }
+:root:root:root[data-skin="arcade"] .fccard { border: 1px solid var(--ink) !important; box-shadow: 1.5px 1.5px 0 var(--drop); border-radius: 10px; }
 /* 제목: 픽셀 글꼴(Galmuri) */
 :root:root:root[data-skin="arcade"] :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n) { font-family: 'Galmuri Diary', var(--font) !important; font-weight: 700; letter-spacing: 0; }
 /* 옷·시설 완료 체크(가장 많이 누름 95+75번): 크게, 누르면 코랄 칸 + 잉크 테두리 */
-:root:root:root[data-skin="arcade"] .ck { width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); }
-:root:root:root[data-skin="arcade"] .ck.on { background: var(--blue); border-color: var(--ink); box-shadow: 2px 2px 0 var(--drop); }
+:root:root:root[data-skin="arcade"] .ck { width: 30px; height: 30px; border: 1.25px solid var(--ink); border-radius: 8px; background: var(--card); }
+:root:root:root[data-skin="arcade"] .ck.on { background: var(--blue); border-color: var(--ink); box-shadow: 1.5px 1.5px 0 var(--drop); }
 :root:root:root[data-skin="arcade"] .ck.on svg { color: var(--on-accent); }
 :root:root:root[data-skin="arcade"] .row.done .n { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, var(--fg3) 70%, transparent); }
-:root:root:root[data-skin="arcade"] .list > div + div { border-top: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+:root:root:root[data-skin="arcade"] .list > div + div { border-top: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
 /* 칩(옵션 칩 89번): 얇은 잉크 테두리, 고르면 잉크로 채움 */
-:root:root:root[data-skin="arcade"] .chip { border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--card); color: var(--fg); border-radius: 8px; }
-:root:root:root[data-skin="arcade"] .chip.on { background: var(--ink); color: var(--card); border-color: var(--ink); box-shadow: 2px 2px 0 color-mix(in srgb, var(--blue) 70%, var(--drop)); }
+:root:root:root[data-skin="arcade"] .chip { border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--card); color: var(--fg); border-radius: 8px; }
+:root:root:root[data-skin="arcade"] .chip.on { background: var(--ink); color: var(--card); border-color: var(--ink); box-shadow: 1.5px 1.5px 0 color-mix(in srgb, var(--blue) 70%, var(--drop)); }
 :root:root:root[data-skin="arcade"] .chip.on b { color: var(--card); }
-:root:root:root[data-skin="arcade"] .seg, :root:root:root[data-skin="arcade"] .pillseg { border: 1.5px solid var(--ink); border-radius: 9px; background: var(--card); }
+:root:root:root[data-skin="arcade"] .seg, :root:root:root[data-skin="arcade"] .pillseg { border: 1px solid var(--ink); border-radius: 9px; background: var(--card); }
 :root:root:root[data-skin="arcade"] .seg button.on, :root:root:root[data-skin="arcade"] .pillseg button.on { background: var(--ink) !important; color: var(--card) !important; border-radius: 6px; box-shadow: none; }
 /* 아래 탭(탭 이동 212번): 굵은 윗선, 지금 탭은 잉크 블록. '다음 달'(99번)은 머스터드 버튼 */
-:root:root:root[data-skin="arcade"] nav.tabs { background: var(--tabbar); border-top: 2px solid var(--ink); box-shadow: none; }
+:root:root:root[data-skin="arcade"] nav.tabs { background: var(--tabbar); border-top: 1.25px solid var(--ink); box-shadow: none; }
 :root:root:root[data-skin="arcade"] nav.tabs button { color: var(--fg2); border-radius: 10px; }
 :root:root:root[data-skin="arcade"] nav.tabs button.on { background: var(--ink); color: var(--card); }
 :root:root:root[data-skin="arcade"] nav.tabs button.on .tic, :root:root:root[data-skin="arcade"] nav.tabs button.on svg { color: var(--card); }
 :root:root:root[data-skin="arcade"] nav.tabs button.on::after { display: none; }
-:root:root:root[data-skin="arcade"] nav.tabs .tab-month[data-act="gdnext"] { background: var(--hit); color: #2A2622 !important; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--drop); }
+:root:root:root[data-skin="arcade"] nav.tabs .tab-month[data-act="gdnext"] { background: var(--hit); color: #2A2622 !important; border: 1.25px solid var(--ink); box-shadow: 1.5px 1.5px 0 var(--drop); }
 /* 빠른 보기 버튼(목표치·개량 옵션 52번+): 두툼한 게임 버튼 */
-:root:root:root[data-skin="arcade"] .fab button { background: var(--card); color: var(--fg); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--drop); border-radius: 12px; }
+:root:root:root[data-skin="arcade"] .fab button { background: var(--card); color: var(--fg); border: 1.25px solid var(--ink); box-shadow: 2px 2px 0 var(--drop); border-radius: 12px; }
 :root:root:root[data-skin="arcade"] .fab button[aria-expanded="true"] { background: var(--hit); color: #2A2622; }
-:root:root:root[data-skin="arcade"] .qpanel, :root:root:root[data-skin="arcade"] .comodal { border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--drop); border-radius: 14px; }
+:root:root:root[data-skin="arcade"] .qpanel, :root:root:root[data-skin="arcade"] .comodal { border: 1.25px solid var(--ink); box-shadow: 3px 3px 0 var(--drop); border-radius: 14px; }
 /* 머리줄·안내 */
-:root:root:root[data-skin="arcade"] .hbtn { border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--drop); background: var(--card); border-radius: 10px; }
-:root:root:root[data-skin="arcade"] .toast { border: 2px solid var(--ink) !important; box-shadow: 4px 4px 0 var(--drop) !important; background: var(--card) !important; color: var(--fg) !important; }
+:root:root:root[data-skin="arcade"] .hbtn { border: 1.25px solid var(--ink); box-shadow: 1.5px 1.5px 0 var(--drop); background: var(--card); border-radius: 10px; }
+:root:root:root[data-skin="arcade"] .toast { border: 1.25px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--drop) !important; background: var(--card) !important; color: var(--fg) !important; }
 :root:root:root[data-skin="arcade"] .needopt .npill { border-radius: 8px; }
 /* 디자인 고르기 미리보기 */
 .preview-arcade { background-color: #efeadf; border-color: #2a2622; background-image: radial-gradient(#2a262222 1px, transparent 1.3px); background-size: 6px 6px; }
-.preview-arcade .mini-rail { background: #fffdf7; border: 1.5px solid #2a2622; }
+.preview-arcade .mini-rail { background: #fffdf7; border: 1px solid #2a2622; }
 .preview-arcade .mini-rail i { background: #d8cfbe; }
 .preview-arcade .mini-rail i:first-child { background: #2a2622; }
 .preview-arcade .mini-heading { background: #c7826a; }
-.preview-arcade .mini-panel { background: #fffdf7; border: 1.5px solid #2a2622; border-radius: 6px; box-shadow: 2px 2px 0 #2a2622; }
+.preview-arcade .mini-panel { background: #fffdf7; border: 1px solid #2a2622; border-radius: 6px; box-shadow: 2px 2px 0 #2a2622; }
 .preview-arcade .mini-panel i { background: #d2b062; }
 /* 아케이드: 의류 필터 칩은 줄 색(장르 주황·옷본 보라·재료 청록·옵션 황토)을 살림. 잉크 테두리 + 줄 색 옅은 채움 */
-:root:root:root[data-skin="arcade"] .chip.on:is([data-ccat],[data-cpat],[data-cmat],[data-copt]) { background: color-mix(in srgb, var(--rc) 22%, var(--card)); color: var(--fg); border-color: var(--ink); box-shadow: 2px 2px 0 var(--rc); }
+:root:root:root[data-skin="arcade"] .chip.on:is([data-ccat],[data-cpat],[data-cmat],[data-copt]) { background: color-mix(in srgb, var(--rc) 22%, var(--card)); color: var(--fg); border-color: var(--ink); box-shadow: 1.5px 1.5px 0 var(--rc); }
 :root:root:root[data-skin="arcade"] .chip.on:is([data-ccat],[data-cpat],[data-cmat],[data-copt]) b { color: var(--fg); opacity: .75; }
 
 /* 아케이드 테두리(제제 2026-12-02: 검은 테두리 싫음) → 메인 색상의 강조색을 명도·채도 내린 색으로.

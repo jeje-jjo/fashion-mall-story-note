@@ -375,7 +375,7 @@ html[data-skin="runway"]:not(#_):not(#_):not(#_) {
 
   /* 카드 = 지면 한 단. 위에 굵은 괘선 한 줄(탭을 옮기면 왼쪽에서 그어진다) */
   .card:not(.subnav) { position: relative; padding-top: 16px; }
-  .card:not(.subnav)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--v-ink); transform-origin: 0 50%; }
+  .card:not(.subnav)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--v-ink); transform-origin: 0 50%; }
   .fx-nav > .card:not(.subnav)::before { animation: fx-rule calc(.7s * var(--fx-k, 1)) var(--ease) both; animation-delay: inherit; }
   .card.subnav { padding-top: 0; padding-bottom: 0; }
 
@@ -441,19 +441,19 @@ html[data-skin="runway"]:not(#_):not(#_):not(#_) {
   .fcnum { background: var(--v-ink); color: var(--bg); }
 
   /* 아래 탭: 지면 아래 색인. 고른 탭 위에 굵은 표시선이 미끄러진다 */
-  nav.tabs { border-top: 1.5px solid var(--v-ink); }
+  nav.tabs { border-top: 1px solid var(--v-ink); }
   nav.tabs button { isolation: isolate; letter-spacing: .04em; }
   nav.tabs button.on { color: var(--v-ink); font-weight: 800; }
-  nav.tabs button.on::after { content: ""; display: block; position: absolute; left: 22%; right: 22%; top: -1.5px; width: auto; height: 4px; border-radius: 0; background: var(--v-ink); }
+  nav.tabs button.on::after { content: ""; display: block; position: absolute; left: 22%; right: 22%; top: -1px; width: auto; height: 2px; border-radius: 0; background: var(--v-ink); }
 
-  .fab button { border-radius: 50%; border: 1.25px solid var(--v-ink); color: var(--v-ink); }
+  .fab button { border-radius: 50%; border: 1px solid var(--v-ink); color: var(--v-ink); }
   .fab button.on { background: var(--v-ink); color: var(--bg); }
 
   /* 팝업: 위에 굵은 잉크 띠를 두른 종이 한 장 */
-  #quick, .comodal, .setpop { border-top: 3px solid var(--v-ink); border-radius: 0; }
+  #quick, .comodal, .setpop { border-top: 2px solid var(--v-ink); border-radius: 0; }
   .comodal .request-entry { border-top: 1px solid var(--v-ink); padding-left: 0; padding-right: 0; }
   .comodal .req-text { font-family: "Noto Serif KR", serif; border-left: 0; padding-left: 0; font-size: calc(var(--t-body) + .5px); }
-  .toast { border-top: 3px solid var(--v-ink) !important; border-radius: 0 !important; }
+  .toast { border-top: 2px solid var(--v-ink) !important; border-radius: 0 !important; }
   input.search, .field { border-width: 0 0 1px; border-radius: 0; border-color: var(--v-ink); padding-left: 2px; }
   .appearance-option, .appearance-preview { border-radius: 0; }
   input.search:focus, .field:focus { box-shadow: 0 2px 0 var(--v-ink); border-color: var(--v-ink); }
