@@ -1390,3 +1390,11 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
   :root:root:root:root[data-skin="arcade"] .pillseg > button { padding: 0 11px; font-size: 12px; }
   :root:root:root:root .cloview .cloq-btn { width: 32px; height: 32px; min-width: 32px; border-radius: 10px; }
 }
+/* 옷 줄 아이콘(제제 2026-12-03): 글자보다 떠 보이고 흐릿함 → 둘째 줄을 한 줄 flex로 세워 글자 가운데에 맞추고, 아이콘마다 제 색을 옅게 깐 작은 칸에 담아 또렷하게 */
+:root:root:root #clothesList .row .s:has(> .biicons) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+:root:root:root #clothesList .row .s:has(> .biicons) > .sspec { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root:root:root .biicons { display: inline-flex; align-items: center; gap: 4px; margin: 0; flex: none; vertical-align: middle; }
+:root:root:root .biicons > span { display: grid; }
+:root:root:root .biicons .bi { width: 18px; height: 18px; border-radius: 6px; background: color-mix(in srgb, currentColor 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
+:root:root:root .biicons .bi svg { width: 12px; height: 12px; stroke-width: 2.4; display: block; }
+:root:root:root .bilegend .bi svg { stroke-width: 2.3; }
