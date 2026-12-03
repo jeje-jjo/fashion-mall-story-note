@@ -109,7 +109,8 @@ html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_
   /* 바탕과 고른 표시의 모서리 둥글기는 같게(제제 12-03 취향). 버튼이 셋 이하인 묶음은 좁은 화면에서도 안에서 줄을 바꾸지 않는다(묶음째 다음 줄로) */
   :is(.seg, .pillseg):not(.wide):not(:has(> :nth-child(4))) { flex-wrap: nowrap; flex: none; }
   :is(.seg, .pillseg):not(.wide):not(:has(> :nth-child(4))) > button { white-space: nowrap; flex: none; }
-  .seg button, .pillseg button { position: relative; isolation: isolate; color: var(--fg2); background: transparent !important; box-shadow: none !important; border-radius: var(--v-rs) !important; transition: color .2s var(--ease), transform .18s var(--ease); }
+  /* 줄 높이 1·글자 12px로 통일: 화면마다 줄 높이가 다르고 11.5px 글자는 반 픽셀이 밀려서, 글자가 칸 안에서 1px씩 위로 붙던 것(제제 2026-12-03) */
+  .seg button, .pillseg button { line-height: 1; font-size: 12px; position: relative; isolation: isolate; color: var(--fg2); background: transparent !important; box-shadow: none !important; border-radius: var(--v-rs) !important; transition: color .2s var(--ease), transform .18s var(--ease); }
   .seg button.on, .pillseg button.on { color: var(--v-on-ink) !important; }
   .seg button.on::before, .pillseg button.on::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
