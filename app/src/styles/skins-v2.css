@@ -594,10 +594,11 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
   html:not(#_):not(#_) nav.tabs .tic { height: 20px; }
   html:not(#_):not(#_) body { padding-left: 84px; }
 }
+/* 넓어져도 메뉴는 넓히지 않는다(제제 12-03: 아이콘 위·글자 아래의 좁은 판을 어느 너비에서나) */
+@media (min-width: 740px) {
+  html:not(#_):not(#_) .sumbar { left: 80px; }
+  html:not(#_):not(#_) .toast { left: calc(50% + 40px); }
+}
 @media (min-width: 1180px) {
-  html:not(#_):not(#_) nav.tabs { width: 132px; padding: 8px; }
-  html:not(#_):not(#_) nav.tabs button { flex-direction: row; justify-content: flex-start; min-height: 34px; padding: 0 10px; gap: 9px; font-size: 12px; }
-  html:not(#_):not(#_) body { padding-left: 160px; padding-right: 24px; }
-  html:not(#_):not(#_) .sumbar { left: 150px; }
-  html:not(#_):not(#_) .toast { left: calc(50% + 70px); }
+  html:not(#_):not(#_) body { padding-right: 24px; }
 }
