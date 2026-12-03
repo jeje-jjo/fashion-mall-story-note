@@ -1221,7 +1221,7 @@ function viewFac(){
 /* 시설 상세(2026-11-07): 옷 상세와 같은 틀. 사이트 값 → 상성 보통·나쁨 · 패션 체크 · 효과 · 40P. 상성 좋음은 행 아래 칩에 이미 있어서 뺌 */
 function facDetail(f){
   /* 시설 상세(제제 2026-12-02): 아이템 상성(보통·나쁨)만. 상성 좋음은 줄 아래 칩에 있음. 옷 상세와 같은 새 틀 */
-  const line = L => L.length ? `<p class="dv-line">${L.map(esc).join(" · ")}</p>` : `<p class="dv-empty" style="margin:0">없음</p>`;
+  const line = L => L.length ? `<p class="dv-line">${L.map(x => `<span class="dvi">${esc(x)}</span>`).join(`<i class="dvsep"> · </i>`)}</p>` : `<p class="dv-empty" style="margin:0">없음</p>`;
   return `<div class="dv">
     <section class="dv-sec" style="padding-top:0"><h4>상성 보통 ◯</h4>${line(goodOf(f))}</section>
     <section class="dv-sec dv-sep"><h4>상성 나쁨 ×</h4>${line(badOf(f))}</section>
@@ -3513,6 +3513,7 @@ function render(){
   const html = `<div class="stack">${({fac:viewFac,clo:viewClo,coord:viewCoord,tool:viewTool})[S.tab]()}</div>`
     .replace(/<input class="search"[^>]*>/g, m => `<span class="swrap">${m}<button type="button" class="sclear" data-act="sclear" aria-label="검색어 지우기">×</button></span>`);
   const view = $("#view");
+  window.__fx?.before();  /* v2 디자인 움직임: 다시 그리기 전 상태 기억(ui/motion.ts) */
   /* 코디 팝업(제제 2026-11-23: 아이폰에서 스크롤이 안 내려감): 저장·동기화로 다시 그릴 때마다 팝업 안 스크롤이 맨 위로 돌아가던 것.
      내용이 같으면 다시 그리지 않고, 바뀌면 스크롤 위치를 이어 줌 */
   const mb0 = view.querySelector(".comodal-b"), mbTop = mb0 ? mb0.scrollTop : 0, mbKey = mb0 ? S.coModal : null;
@@ -3561,6 +3562,7 @@ function render(){
     const w = document.createElement("span"); w.className = "swrap"; el.replaceWith(w); w.appendChild(el);
     w.insertAdjacentHTML("beforeend", `<button type="button" class="sclear" data-act="sclear" aria-label="검색어 지우기">×</button>`); });
   applyLang();
+  window.__fx?.after();  /* 새로 생긴 것만 등장 표시 */
 }
 
 /* 내려 볼 때 위에 붙는 요약줄(2026-11-06 제제: 고른 칩 요약만). 의류 = 고른 칩, 시설 = 장르·패션 체크(이전·다음)·아이템 */

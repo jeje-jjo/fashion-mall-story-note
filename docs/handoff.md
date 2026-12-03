@@ -13,7 +13,7 @@
 
 ## 1. 작업 규칙(제제)
 - 답은 항상 한국어. 커밋 메시지도 한국어로 짧게.
-- 수정하면: `cd app && npm run build:preview` → `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off` → **33 passed** → 그 세션의 작업 브랜치와 `main`에 같은 커밋을 push한다(main push = GitHub Pages 자동 배포, 1분쯤). 지금까지는 `claude/intelligent-newton-3bbaqc`에도 같이 push했다.
+- 수정하면: `cd app && npm run build:preview` → `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off` → **45 passed**(12-03 v2 디자인 3종 × 폭 4개가 늘어남) → 그 세션의 작업 브랜치와 `main`에 같은 커밋을 push한다(main push = GitHub Pages 자동 배포, 1분쯤). 지금까지는 `claude/intelligent-newton-3bbaqc`에도 같이 push했다.
   - 테스트는 한 번에 4~5분 걸린다. 미리보기 서버(4173)가 남아 있으면 `pkill -f "vite preview"` 후 다시.
   - 화면을 바꿔서 테스트 기대값이 틀어지면 테스트를 새 화면에 맞게 고친다. 건너뛰거나 지우지 않는다.
 - **공개 저장소**: 진행 데이터·클릭 기록·백업 json은 절대 커밋하지 않는다(스크래치 폴더에만).
@@ -68,7 +68,13 @@
 - 자격시험: 열린 장르 → 안 열린 장르 → 완료. 장르를 누르면 중급·상급 파라미터·품질 입력, [저장]으로만 저장(`ui/examreq`), 둘 다 있으면 자동 체크하고 입력창 닫힘.
 
 ### 도구 > 화면(기기마다 저장, `fms-theme`)
-- 디자인 6종: classic·atelier·paper·night(다크 전용)·scandi(라이트 전용)·arcade.
+- 디자인 9종: classic·atelier·paper·night(다크 전용)·scandi(라이트 전용)·arcade + **v2 3종 aurora(오로라)·runway(런웨이)·stitch(스티치)**.
+- v2 3종(12-03, 제제: 더 다이나믹한 것·작은 글씨·펼침/팝업 정리·위치는 그대로)
+  - 스타일은 전부 `app/src/styles/skins-v2.css`(맨 마지막에 불러옴). 기존 디자인은 건드리지 않는다. 우선순위는 `:not(#_):not(#_)`로 넘고, 라이트·다크 값은 `var(--L, 라이트) var(--D, 다크)` 한 줄로 적는다.
+  - 공통: 글자 한 단계 작게, 펼친 상세는 안쪽 상자 + 시설 상성 항목을 낱개 알약으로(`.dvi`·`.dvsep`), 휴대폰 손님 팝업은 아래에서 올라오는 시트.
+  - 움직임은 `app/src/ui/motion.ts`: 엔진이 화면을 통째로 다시 그리므로 `render()` 앞뒤(`window.__fx.before/after`)에서 비교해 **새로 생긴 것에만** `fx-in`(상세·체크·팝업), 탭 이동에 `fx-nav`, 고른 버튼 표시에 `fx-slide`를 붙인다. 디자인이 `--fx: 1`일 때만 동작. 저장 직후 다시 그려져도 0.65초 안이면 이어서 재생(`--fx-t`).
+  - 오로라: 흐르는 빛 배경(body::before/after) + 반투명 유리 카드 + 떠 있는 아래 탭. 런웨이: 상자 없이 괘선·명조 제목(Bodoni Moda·Noto Serif KR)·밑줄 선택·체크 줄 긋기. 스티치: 린넨 바탕·박음질 테두리·단추 체크·줄자 탭(제목 Gowun Dodum).
+  - 새 움직임 대상을 늘리려면 motion.ts `RULES`에 선택자·키를 추가하거나 엔진 템플릿에 `data-fx="이름"`(등장)·`data-fxacc`(높이 펼침)를 붙인다.
 - 메인 색상 10종: rose·red·taupe·green·dracula·mauve·clay·olive·charcoal·blue. 색상마다 앱 아이콘(`public/icons/{색}/`).
 - 글꼴 [기본|Neo둥근모|프리텐다드|SUIT], 화면 글씨 [한글|English](`applyLang`·사전 `UI_EN`. 새 화면 글씨를 영문에 넣으려면 사전에 추가).
 

@@ -6,6 +6,9 @@ export const SKINS = [
   { id: "night", name: "나이트 부티크", note: "밤 영업 매장, 와인빛 검정과 샴페인 골드 · 다크 전용", number: "04" },
   { id: "scandi", name: "스칸디", note: "시원한 아침 작업실, 세이지 민트와 줄 노트 · 라이트 전용", number: "05" },
   { id: "arcade", name: "아케이드", note: "게임 화면처럼 굵은 선·픽셀 제목, 엄지로 누르기 쉬운 큰 체크", number: "06" },
+  { id: "aurora", name: "오로라", note: "천천히 흐르는 빛 위에 뜬 유리 카드, 미끄러지는 선택 표시", number: "07" },
+  { id: "runway", name: "런웨이", note: "패션 매거진 지면, 명조 제목과 가는 괘선, 그어지는 체크", number: "08" },
+  { id: "stitch", name: "스티치", note: "린넨 바탕에 박음질한 패치, 단추 체크와 줄자 탭", number: "09" },
 ] as const;
 /** 한쪽 모드 전용 디자인(제제 2026-12-02): 고르면 라이트·다크 설정과 상관없이 이 모드로 */
 export const SKIN_MODE: Record<string, "light" | "dark"> = { night: "dark", scandi: "light" };

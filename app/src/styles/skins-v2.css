@@ -1,0 +1,545 @@
+/* ===== v2 디자인 3종(2026-12-03): 07 오로라 · 08 런웨이 · 09 스티치 =====
+   기존 디자인(01~06)은 건드리지 않는다. 이 파일은 맨 마지막에 불러오고, 모든 규칙을 data-skin으로 가둔다.
+   - 콘텐츠 위치(순서·배치)는 그대로, 표면·글자·선택 표시·움직임만 새로 짠다.
+   - 글자는 기존보다 한 단계 작게(제제: 작은 글씨).
+   - 강조색은 메인 색상(--blue)을 그대로 따른다. 바탕 중립색만 디자인이 정하고 강조색을 조금 섞는다.
+   - 움직임은 ui/motion.ts가 "새로 생긴 것"에만 붙이는 fx-in / fx-nav / fx-slide 에 건다(--fx: 1 일 때만).
+   - 우선순위: 기존 파일이 :root 를 여러 번 겹쳐 쓰므로 :not(#_) 두 번으로 한 번에 넘는다.
+   - 라이트·다크 값은 한 줄에 같이 적는다: var(--L, 라이트값) var(--D, 다크값). 켜진 쪽만 값이 된다. */
+
+/* 시설 상세 항목 사이 구분 글자(기존 디자인에서는 글자 그대로 보인다) */
+.dvsep { font-style: normal; }
+
+html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_):not(#_) {
+  --fx: 1;
+  --L: initial; --D: ;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  &[data-theme="dark"] { --L: ; --D: initial; color-scheme: dark; }
+  @media (prefers-color-scheme: dark) { &:not([data-theme="light"]) { --L: ; --D: initial; color-scheme: dark; } }
+
+  /* ---------- 글자 단계: 한 단계 작게 ---------- */
+  &[data-design="hybrid"] {
+    --t-sec: 13px; --t-item: 13px; --t-body: 12px; --t-ctl: 11.5px; --t-meta: 11px;
+    --h-ctl: 30px; --r-ctl: var(--v-rs); --sp-sec: 16px; --sp-row: 9px;
+  }
+  @media (max-width: 739px) {
+    &[data-design="hybrid"] {
+      --t-sec: 12px; --t-item: 12px; --t-body: 11px; --t-ctl: 10.5px; --t-meta: 10px;
+      --h-ctl: 25px; --sp-sec: 13px; --sp-row: 7px;
+    }
+  }
+
+  /* 기존 토큰을 v2 값으로 연결 */
+  --skin-radius: var(--v-r); --skin-small: var(--v-rs); --skin-inset: var(--v-inset); --skin-shadow: var(--v-shadow);
+  --skin-rule: var(--line); --skin-glow: transparent; --shadow: var(--v-shadow);
+  --press: color-mix(in srgb, var(--blue) 9%, transparent);
+
+  body { background-color: var(--bg); color: var(--fg); }
+
+  /* ---------- 카드 ---------- */
+  .card:not(.subnav), .cogrid > .cocard {
+    background: var(--v-card); border: var(--v-card-bd); border-radius: var(--v-r); box-shadow: var(--v-shadow);
+  }
+  .card.subnav { background: transparent; border: 0; box-shadow: none; padding-left: 0; padding-right: 0; }
+
+  /* ---------- 제목 글꼴 ---------- */
+  &[data-font="auto"] :is(#ttl, .brandname, .sec-h h2, .sublbl, .fc-n, .fold-t b, .appearance-heading h3, .goal-ttl, .comodal-h .fc-n, .request-title) {
+    font-family: var(--v-title) !important; font-weight: var(--v-title-w, 700); letter-spacing: var(--v-title-ls, -0.02em);
+  }
+
+  /* ---------- 칩 ---------- */
+  .chip {
+    background: var(--v-ctl); color: var(--fg2); border: 1px solid var(--v-ctl-bd); border-radius: var(--v-rs); box-shadow: none;
+    transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease);
+  }
+  .chip b, .chip .cnt { color: var(--fg3); font-weight: 500; }
+  .chip.on, .chip[aria-pressed="true"], .chip[aria-selected="true"] {
+    background: var(--v-on); color: var(--v-on-ink); border-color: var(--v-on-bd); box-shadow: var(--v-on-shadow, none);
+  }
+  .chip.on b, .chip.on .cnt, .chip.on small { color: var(--v-on-ink); opacity: .72; }
+  .chip:active:not([disabled]), .pill:active, .seg button:active, .pillseg button:active { transform: scale(.955); }
+  .chip.zero { opacity: .45; }
+  /* 의류 필터 줄: 줄 색(장르·옷본·재료·옵션)을 옅게 살림 */
+  .chip.on:is([data-ccat], [data-cpat], [data-cmat], [data-copt]) {
+    background: color-mix(in srgb, var(--rc, var(--blue)) 15%, transparent); border-color: color-mix(in srgb, var(--rc, var(--blue)) 58%, transparent);
+    color: color-mix(in srgb, var(--rc, var(--blue)) 55%, var(--fg));
+  }
+  .chip.on:is([data-ccat], [data-cpat], [data-cmat], [data-copt]) b { color: inherit; opacity: .7; }
+
+  /* 의류 필터 상자(장르·옷본·재료·옵션) */
+  .filter-row, .optsp, .needopt { background: var(--v-box, var(--v-inset)); border: var(--v-box-bd, 1px solid var(--v-rule)); border-radius: var(--v-box-r, calc(var(--v-r) - 6px)); box-shadow: none; }
+  .filter-row > .optsp { background: transparent; border: 0; }
+
+  /* ---------- 버튼 묶음: 고른 표시는 ::before 한 장(이전 자리에서 미끄러져 옴) ---------- */
+  .seg, .pillseg { background: var(--v-seg); border: var(--v-seg-bd, 0); border-radius: calc(var(--v-rs) + 2px); box-shadow: none; }
+  .seg button, .pillseg button { position: relative; isolation: isolate; color: var(--fg2); background: transparent !important; box-shadow: none !important; border-radius: var(--v-rs) !important; transition: color .2s var(--ease), transform .18s var(--ease); }
+  .seg button.on, .pillseg button.on { color: var(--v-on-ink) !important; }
+  .seg button.on::before, .pillseg button.on::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: var(--v-pill); box-shadow: var(--v-pill-shadow, none);
+  }
+
+  /* ---------- 목록 줄 ---------- */
+  .list > div { border: 0; }
+  .list > div + div { border-top: 1px solid var(--v-rule); }
+  .toast button { border-radius: var(--v-rs); background: var(--v-on); color: var(--v-on-ink); }
+  .row .n { letter-spacing: -0.015em; }
+  .row.done .n { color: var(--fg3); }
+  .item-number { color: var(--fg3); font-variant-numeric: tabular-nums; }
+  .rowvals span { font-variant-numeric: tabular-nums; }
+
+  /* ---------- 체크 칸 ---------- */
+  .ck { width: 20px; height: 20px; border-radius: var(--v-ck-r, 50%); border: 1.5px solid var(--v-ck-bd); background: transparent; transition: background .2s var(--ease), border-color .2s var(--ease); }
+  .ck.on { background: var(--blue); border-color: var(--blue); box-shadow: none; }
+  .ck.on svg, .ck.on .ui-icon { color: var(--on-accent, #fff); opacity: 1; transform: none; }
+  .ck.part { border-color: var(--blue); }
+
+  /* ---------- 태그 ---------- */
+  .tag { border-radius: var(--v-tag-r, 5px); }
+
+  /* ---------- 시설 아이템 알약 ---------- */
+  .pill { border-radius: var(--v-rs); transition: background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease); }
+
+  /* ---------- 입력칸 ---------- */
+  input.search, .field, select.field, textarea.field { background: var(--v-ctl); border: 1px solid var(--v-ctl-bd); border-radius: var(--v-rs); color: var(--fg); transition: border-color .2s, box-shadow .2s; }
+  input.search:focus, .field:focus { border-color: color-mix(in srgb, var(--blue) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent); outline: 0; }
+
+  /* ---------- 펼친 상세(아코디언): 왼쪽 강조선 하나 + 안쪽 바탕, 꼭 필요한 줄만 가지런히 ---------- */
+  .list > div > .detail {
+    margin: 0 0 12px 34px; padding: 10px 12px; border-radius: var(--v-rs); background: var(--v-inset); border: 0;
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--blue) 55%, transparent);
+  }
+  .detail .dv { padding: 0; }
+  .detail .dv-sec { padding: 0; border: 0; margin: 0; }
+  .detail .dv-sec + .dv-sec { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--v-rule); }
+  .detail .dv-sec h4 { margin: 0 0 6px; font-size: var(--t-meta); font-weight: 700; color: var(--fg3); letter-spacing: .02em; }
+  .detail .dv-line { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: var(--t-body); color: var(--fg2); line-height: 1.5; }
+  .detail .dvi { padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 6%, transparent); white-space: nowrap; }
+  .detail .dvsep { display: none; }
+  .detail .dv-foot { margin-top: 10px; padding: 0; border: 0; font-size: var(--t-meta); color: var(--fg3); }
+  /* 옷 상세: 아이콘 | 이름 | 태그 */
+  .detail.clotags { display: grid; gap: 7px; }
+  .detail .birow { display: grid; grid-template-columns: 16px auto 1fr; align-items: center; gap: 7px; margin: 0; padding: 0; }
+  .detail .birow-l { font-size: var(--t-meta); color: var(--fg3); white-space: nowrap; }
+  .detail .birow-t { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+
+  /* ---------- 패션 체크 카드·사실 줄 ---------- */
+  .fccard { background: var(--v-inset); border: var(--v-card-bd) !important; border-radius: var(--v-rs); box-shadow: none; }
+  .fcnum { border-radius: var(--v-ck-r, 50%); background: var(--v-on); color: var(--v-on-ink); }
+  .fact-rows > div { border: 0; padding: 3px 0; align-items: baseline; }
+  .fact-rows dt { color: var(--fg3); font-size: var(--t-meta); }
+  .fact-rows dd { font-size: var(--t-body); font-weight: 600; }
+  .numpad button { border-radius: var(--v-rs); background: var(--v-ctl); border: 1px solid var(--v-ctl-bd); transition: transform .18s var(--ease), background .18s; }
+  .numpad button:active { transform: scale(.94); }
+  .numpad button.on { background: var(--v-on); border-color: var(--v-on-bd); color: var(--v-on-ink); }
+
+  /* ---------- 떠 있는 것: 아래 탭 · 둥근 버튼 · 빠른 보기 · 팝업 · 안내 ---------- */
+  nav.tabs { background: var(--v-float); border-top: var(--v-float-bd); -webkit-backdrop-filter: var(--v-blur); backdrop-filter: var(--v-blur); box-shadow: none; }
+  nav.tabs button { color: var(--fg3); transition: color .2s var(--ease), transform .2s var(--ease); }
+  nav.tabs button:active { transform: scale(.93); }
+  nav.tabs button.on { color: var(--v-on-ink); }
+  nav.tabs button.on .tic { background: transparent; }
+  .fab button { background: var(--v-float); color: var(--blue-ink); border: var(--v-float-bd); box-shadow: var(--v-float-shadow); -webkit-backdrop-filter: var(--v-blur); backdrop-filter: var(--v-blur); transition: transform .2s var(--spring), background .2s; }
+  .fab button:active { transform: scale(.9); }
+  .fab button.on { background: var(--blue); color: var(--on-accent, #fff); }
+  .hbtn { background: var(--v-ctl); border: 1px solid var(--v-ctl-bd); border-radius: var(--v-rs); box-shadow: none; }
+  #quick, .comodal, .setpop, #sheet > .sheet {
+    background: var(--v-pop); border: var(--v-float-bd); border-radius: var(--v-r); box-shadow: var(--v-pop-shadow);
+    -webkit-backdrop-filter: var(--v-blur); backdrop-filter: var(--v-blur);
+  }
+  .comodal-h { background: transparent; border-bottom: 1px solid var(--v-rule); }
+  .comodal-b { background: transparent; }
+  .comodal .request-entry { background: var(--v-inset); border: 0; border-radius: var(--v-rs); box-shadow: none; }
+  .comodal .req-text { background: transparent; border-left: 2px solid color-mix(in srgb, var(--blue) 45%, transparent); border-radius: 0; padding: 2px 0 2px 10px; color: var(--fg2); font-size: var(--t-body); line-height: 1.6; }
+  .request-stage { color: var(--blue-ink); }
+  .req-got-h { color: var(--fg3); font-size: var(--t-meta); letter-spacing: .04em; }
+  .toast { background: var(--v-pop) !important; color: var(--fg) !important; border: var(--v-float-bd) !important; border-radius: var(--v-r) !important; box-shadow: var(--v-pop-shadow) !important; -webkit-backdrop-filter: var(--v-blur); backdrop-filter: var(--v-blur); }
+  .gutabs-wrap { background: transparent; }
+
+  /* ---------- 움직임 ---------- */
+  .fx-nav > * { animation: fx-rise .46s var(--ease) both; animation-delay: var(--fx-t, 0s); }
+  .fx-nav > *:nth-child(2) { animation-delay: calc(.05s + var(--fx-t, 0s)); }
+  .fx-nav > *:nth-child(3) { animation-delay: calc(.1s + var(--fx-t, 0s)); }
+  .fx-nav > *:nth-child(n+4) { animation-delay: calc(.15s + var(--fx-t, 0s)); }
+  .fx-slide::before, nav.tabs .fx-slide::after { animation: fx-slide .42s var(--fx-t, 0s) var(--ease) both; }
+  .ck.fx-in { animation: fx-pop .42s var(--fx-t, 0s) var(--spring) both; }
+  .ck.fx-in svg, .ck.fx-in .ui-icon { animation: fx-tick .3s calc(.08s + var(--fx-t, 0s)) var(--ease) both; }
+  .pill.fx-in { animation: fx-pop .34s var(--fx-t, 0s) var(--spring) both; }
+  .detail.fx-in > * { animation: fx-fade .32s calc(.08s + var(--fx-t, 0s)) var(--ease) both; }
+  .fccard.fx-in { animation: fx-rise .36s var(--fx-t, 0s) var(--ease) both; }
+  #quick:has(> .qpanel.fx-in), .setpop.fx-in { animation: fx-pop-up .34s var(--ease) both; transform-origin: 100% 100%; }
+  #quick .qpanel > .gutabs-wrap { background: transparent; border-bottom: 1px solid var(--v-rule); }
+  .comodal-back { background: var(--v-scrim, color-mix(in srgb, #14101a 38%, transparent)); }
+  .comodal-back:has(.fx-in) { animation: fx-dim .3s ease both; }
+  /* 휴대폰 팝업: 아래에서 올라오는 시트 + 손잡이 */
+  @media (max-width: 739px) {
+    .comodal-back { align-items: flex-end; padding: max(28px, env(safe-area-inset-top)) 0 0; }
+    .comodal { width: 100%; border-radius: var(--v-r) var(--v-r) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); max-height: 100%; }
+    .comodal-h { position: relative; padding-top: 18px; }
+    .comodal-h::before { content: ""; position: absolute; left: 50%; top: 7px; width: 34px; height: 4px; margin-left: -17px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 18%, transparent); }
+  }
+  .comodal.fx-in { animation: fx-sheet .42s var(--ease) both; }
+  .recent-card.fx-in { animation: fx-drop .34s var(--ease) both; transform-origin: 100% 0; }
+  #sheet > .fx-in { animation: fx-sheet .4s var(--ease) both; }
+}
+
+@keyframes fx-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fx-fade { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes fx-slide { from { transform: translate(var(--fx-dx, 0), var(--fx-dy, 0)) scaleX(var(--fx-sx, 1)); } }
+@keyframes fx-pop { 0% { transform: scale(.6); } 100% { transform: none; } }
+@keyframes fx-tick { from { opacity: 0; transform: scale(.3) rotate(-18deg); } }
+@keyframes fx-pop-up { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+@keyframes fx-drop { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+@keyframes fx-sheet { from { opacity: 0; transform: translateY(36px); } }
+@keyframes fx-dim { from { background-color: transparent; } }
+
+/* =====================================================================
+   07 오로라 — 천천히 흐르는 빛 위에 뜬 유리
+   ===================================================================== */
+html[data-skin="aurora"]:not(#_):not(#_):not(#_) {
+  --bg: var(--L, color-mix(in srgb, var(--blue) 5%, #f3f1f4)) var(--D, color-mix(in srgb, var(--blue) 7%, #121118));
+  --card: var(--L, #ffffff) var(--D, #1d1b25);
+  --soft: var(--L, color-mix(in srgb, var(--blue) 5%, #f1eef3)) var(--D, #26232f);
+  --soft2: var(--L, color-mix(in srgb, var(--blue) 9%, #e6e2ea)) var(--D, #322e3d);
+  --fg: var(--L, #2a2630) var(--D, #f2eef6);
+  --fg2: var(--L, #5a5463) var(--D, #c6c0d0);
+  --fg3: var(--L, #8a8493) var(--D, #918a9d);
+  --line: var(--L, rgba(60, 45, 80, .1)) var(--D, rgba(255, 255, 255, .1));
+  --tabbar: var(--v-float);
+
+  --v-r: 20px; --v-rs: 10px; --v-ck-r: 50%; --v-tag-r: 999px;
+  --v-title: "SUIT Variable", var(--font); --v-title-w: 750; --v-title-ls: -0.03em;
+  --v-card: var(--L, rgba(255, 255, 255, .62)) var(--D, rgba(255, 255, 255, .055));
+  --v-card-bd: 1px solid var(--L, rgba(255, 255, 255, .85)) var(--D, rgba(255, 255, 255, .09));
+  --v-shadow: var(--L, 0 1px 1px rgba(60, 40, 90, .04), 0 10px 34px rgba(60, 40, 90, .07)) var(--D, 0 10px 34px rgba(0, 0, 0, .28));
+  --v-inset: var(--L, rgba(255, 255, 255, .55)) var(--D, rgba(255, 255, 255, .045));
+  --v-rule: var(--L, rgba(60, 45, 80, .08)) var(--D, rgba(255, 255, 255, .07));
+  --v-ctl: var(--L, rgba(255, 255, 255, .6)) var(--D, rgba(255, 255, 255, .06));
+  --v-ctl-bd: var(--L, rgba(60, 45, 80, .09)) var(--D, rgba(255, 255, 255, .09));
+  --v-on: color-mix(in srgb, var(--blue) 16%, transparent);
+  --v-on-bd: color-mix(in srgb, var(--blue) 52%, transparent);
+  --v-on-ink: var(--L, color-mix(in srgb, var(--blue) 62%, #2a2630)) var(--D, color-mix(in srgb, var(--blue) 45%, #ffffff));
+  --v-on-shadow: 0 2px 10px color-mix(in srgb, var(--blue) 16%, transparent);
+  --v-seg: var(--L, rgba(60, 45, 80, .06)) var(--D, rgba(255, 255, 255, .06));
+  --v-pill: var(--L, rgba(255, 255, 255, .92)) var(--D, rgba(255, 255, 255, .14));
+  --v-box: var(--L, rgba(255, 255, 255, .4)) var(--D, rgba(255, 255, 255, .03));
+  --v-pill-shadow: var(--L, 0 1px 2px rgba(60, 40, 90, .1), 0 4px 12px color-mix(in srgb, var(--blue) 14%, transparent)) var(--D, 0 4px 14px rgba(0, 0, 0, .3));
+  --v-ck-bd: var(--L, rgba(60, 45, 80, .25)) var(--D, rgba(255, 255, 255, .28));
+  --v-float: var(--L, rgba(255, 255, 255, .8)) var(--D, rgba(30, 27, 40, .78));
+  --v-float-bd: 1px solid var(--L, rgba(255, 255, 255, .9)) var(--D, rgba(255, 255, 255, .11));
+  --v-float-shadow: var(--L, 0 6px 22px rgba(60, 40, 90, .14)) var(--D, 0 6px 22px rgba(0, 0, 0, .4));
+  --v-pop: var(--L, rgba(255, 255, 255, .8)) var(--D, rgba(32, 29, 43, .8));
+  --v-pop-shadow: var(--L, 0 18px 60px rgba(50, 30, 80, .2)) var(--D, 0 18px 60px rgba(0, 0, 0, .55));
+  --v-blur: saturate(1.6) blur(26px);
+
+  /* 빛 세 덩이: 강조색 + 더스티 라일락 + 안개 청록. 화면에 고정, 아주 천천히 떠다닌다 */
+  body { background: var(--bg); }
+  body::before, body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; inset: -30vmax; will-change: transform; }
+  body::before {
+    background:
+      radial-gradient(38vmax 38vmax at 28% 30%, color-mix(in srgb, var(--blue) var(--L, 34%) var(--D, 40%), transparent) 0%, transparent 70%),
+      radial-gradient(34vmax 34vmax at 74% 62%, var(--L, rgba(168, 196, 214, .5)) var(--D, rgba(40, 104, 122, .5)) 0%, transparent 70%);
+    animation: fx-drift-a 46s ease-in-out infinite alternate;
+  }
+  body::after {
+    background:
+      radial-gradient(36vmax 36vmax at 68% 26%, var(--L, rgba(206, 190, 232, .55)) var(--D, rgba(92, 68, 152, .52)) 0%, transparent 70%),
+      radial-gradient(30vmax 30vmax at 30% 72%, var(--L, rgba(244, 214, 196, .55)) var(--D, rgba(132, 62, 92, .4)) 0%, transparent 70%);
+    animation: fx-drift-b 58s ease-in-out infinite alternate;
+  }
+
+  /* 유리 윗선: 카드 위쪽에 빛이 걸린다 */
+  .card:not(.subnav) { background-image: linear-gradient(180deg, var(--L, rgba(255, 255, 255, .5)) var(--D, rgba(255, 255, 255, .05)), transparent 120px); }
+
+  /* 체크: 강조색이 번지는 고리 */
+  .ck.on { background: linear-gradient(135deg, color-mix(in srgb, var(--blue) 82%, #fff), var(--blue)); border-color: transparent; }
+  .ck.fx-in { animation: fx-pop .42s var(--fx-t, 0s) var(--spring) both, fx-ring .7s var(--fx-t, 0s) var(--ease) both; }
+
+  /* 아래 탭: 바닥에서 떨어진 유리 받침, 고른 탭 뒤에 빛나는 알약이 미끄러진다 */
+  @media (max-width: 739px) {
+    nav.tabs { left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); border: var(--v-float-bd); border-radius: 22px; box-shadow: var(--v-float-shadow); padding-bottom: 0; }
+    nav.tabs .in { padding: 4px; }
+    nav.tabs button { border-radius: 18px; padding: 5px 0 4px; }
+    .fab { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  }
+  nav.tabs button.on::after {
+    content: ""; display: block; position: absolute; inset: 0; top: 0; width: auto; height: auto; z-index: -1; border-radius: inherit;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 20%, transparent), color-mix(in srgb, var(--blue) 9%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 30%, transparent), 0 4px 16px color-mix(in srgb, var(--blue) 22%, transparent);
+  }
+  nav.tabs button { isolation: isolate; }
+  nav.tabs button.on .tic { transform: translateY(-1px); }
+
+  .fab button { border-radius: 50%; }
+  .seg.wide { padding: 3px; }
+  input.search { background: var(--v-ctl); }
+}
+@keyframes fx-drift-a { from { transform: translate3d(-4vmax, -3vmax, 0) rotate(0deg); } to { transform: translate3d(6vmax, 5vmax, 0) rotate(14deg); } }
+@keyframes fx-drift-b { from { transform: translate3d(5vmax, 4vmax, 0) rotate(0deg); } to { transform: translate3d(-6vmax, -4vmax, 0) rotate(-16deg); } }
+@keyframes fx-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 55%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]) body::before,
+  html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]) body::after { animation: none !important; }
+}
+
+/* =====================================================================
+   08 런웨이 — 패션 매거진 지면. 상자 대신 괘선, 명조 제목, 밑줄로 고르기
+   ===================================================================== */
+html[data-skin="runway"]:not(#_):not(#_):not(#_) {
+  --v-ink: var(--L, color-mix(in srgb, var(--blue) 22%, #26221f)) var(--D, color-mix(in srgb, var(--blue) 12%, #efe9df));
+  --bg: var(--L, color-mix(in srgb, var(--blue) 3%, #f5f2ec)) var(--D, #131211);
+  --card: var(--L, #fbf9f5) var(--D, #1c1a18);
+  --soft: var(--L, #efebe3) var(--D, #24221f);
+  --soft2: var(--L, #e3ddd2) var(--D, #33302b);
+  --fg: var(--L, #26221f) var(--D, #f0ebe2);
+  --fg2: var(--L, #5c554e) var(--D, #c4bcb0);
+  --fg3: var(--L, #8f877d) var(--D, #8e877c);
+  --line: var(--L, rgba(38, 34, 31, .13)) var(--D, rgba(240, 235, 226, .14));
+  --tabbar: var(--v-float);
+
+  --v-r: 0px; --v-rs: 2px; --v-ck-r: 0px; --v-tag-r: 0px;
+  --v-title: "Bodoni Moda", "Noto Serif KR", "Nanum Myeongjo", serif; --v-title-w: 800; --v-title-ls: -0.01em;
+  --v-card: transparent; --v-card-bd: 0 solid transparent; --v-shadow: none;
+  --v-inset: transparent;
+  --v-rule: var(--line);
+  --v-ctl: transparent; --v-ctl-bd: var(--L, rgba(38, 34, 31, .2)) var(--D, rgba(240, 235, 226, .22));
+  --v-on: color-mix(in srgb, var(--blue) 11%, transparent);
+  --v-on-bd: var(--v-ink);
+  --v-on-ink: var(--v-ink);
+  --v-seg: transparent; --v-pill: transparent;
+  --v-ck-bd: var(--v-ink);
+  --v-float: var(--L, rgba(245, 242, 236, .9)) var(--D, rgba(19, 18, 17, .9));
+  --v-float-bd: 0 solid transparent; --v-float-shadow: var(--L, 0 4px 18px rgba(38, 34, 31, .16)) var(--D, 0 4px 18px rgba(0, 0, 0, .5));
+  --v-pop: var(--card); --v-pop-shadow: var(--L, 0 24px 70px rgba(38, 34, 31, .28)) var(--D, 0 24px 70px rgba(0, 0, 0, .7));
+  --v-blur: blur(14px);
+  --v-scrim: var(--L, rgba(245, 242, 236, .72)) var(--D, rgba(10, 9, 8, .72));
+
+  /* 종이결: 아주 옅은 가로 결 */
+  body { background-image: repeating-linear-gradient(0deg, transparent 0 3px, var(--L, rgba(38, 34, 31, .012)) var(--D, rgba(255, 255, 255, .012)) 3px 4px); }
+
+  /* 카드 = 지면 한 단. 위에 굵은 괘선 한 줄(탭을 옮기면 왼쪽에서 그어진다) */
+  .card:not(.subnav) { position: relative; padding-top: 16px; }
+  .card:not(.subnav)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--v-ink); transform-origin: 0 50%; }
+  .fx-nav > .card:not(.subnav)::before { animation: fx-rule .7s var(--ease) both; animation-delay: inherit; }
+  .card.subnav { padding-top: 0; padding-bottom: 0; }
+
+  /* 머리줄: 작은 간판 글씨 위, 큰 명조 제목 아래 */
+  .brandbar .bn-top { display: flex; flex-direction: column; align-items: flex-start; gap: 0; font-size: 9.5px; font-weight: 600; letter-spacing: .14em; color: var(--fg3); font-family: var(--font) !important; line-height: 1.3; }
+  .brandbar .crumb { display: none; }
+  #ttl { font-size: 21px; line-height: 1.15; letter-spacing: -0.02em; color: var(--v-ink); font-weight: 900; }
+  #ttl.fx-in { animation: fx-title .6s var(--ease) both; }
+  .brandbar { border-bottom: 0; }
+  #sub { letter-spacing: .02em; }
+  .hbtn { border-radius: 50%; border-color: var(--v-ink); }
+
+  --v-box: transparent; --v-box-bd: 0 solid transparent; --v-box-r: 0px;
+  .filter-row, .needopt { border-top: 1px solid var(--line); padding-left: 0; padding-right: 0; }
+  .filter-grid > .filter-row:first-child { border-top: 0; }
+  /* 소제목: 명조 + 뒤로 이어지는 가는 선 */
+  .sublbl { font-size: calc(var(--t-sec) + 1px); color: var(--v-ink); }
+  .hint { letter-spacing: .01em; }
+
+  /* 칩: 각진 가는 테. 고르면 잉크 테 + 옅은 강조색 */
+  .chip { border-radius: 2px; }
+  .chip.on, .chip[aria-pressed="true"], .chip[aria-selected="true"] { font-weight: 700; }
+  .chip.sm { border-color: transparent; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--fg) 25%, transparent); text-underline-offset: 3px; }
+  .chip.sm.on, .chip.sm[aria-pressed="true"] { border-color: var(--v-ink); text-decoration: none; }
+
+  /* 버튼 묶음: 상자 없이 글자만, 고른 것 아래 굵은 밑줄이 미끄러진다 */
+  .seg, .pillseg { border-radius: 0; padding: 0; gap: 2px; box-shadow: inset 0 -1px 0 var(--line); }
+  .seg button, .pillseg button { border-radius: 0 !important; }
+  .seg button.on, .pillseg button.on { font-weight: 800; }
+  .seg button.on::before, .pillseg button.on::before { inset: auto 6px 0 6px; height: 2px; background: var(--v-ink); }
+
+  /* 목록: 가는 괘선, 번호는 Bodoni 숫자 */
+  .item-number, .rowvals, .fcnum, .request-stage, .numpad button, .chip b { font-family: "Bodoni Moda", var(--font); font-variant-numeric: lining-nums tabular-nums; }
+  .item-number { font-style: italic; font-size: calc(var(--t-meta) + 1px); }
+  .row .n { font-weight: 700; }
+
+  /* 체크: 각진 칸. 체크하면 잉크로 차고, 선이 그어지며, 이름에 줄이 지나간다 */
+  .ck { border-width: 1.25px; }
+  .ck.on { background: var(--v-ink); border-color: var(--v-ink); }
+  .ck.on svg, .ck.on .ui-icon { color: var(--bg); }
+  .ck.fx-in { animation: fx-ink .34s var(--fx-t, 0s) var(--ease) both; }
+  .ck.fx-in svg *, .ck.fx-in .ui-icon * { stroke-dasharray: 30; animation: fx-draw .42s calc(.12s + var(--fx-t, 0s)) var(--ease) both; }
+  .row.done .n, .row:has(.ck.on) .n { background: linear-gradient(currentColor, currentColor) no-repeat 0 56% / 100% 1px; }
+  .row:has(.ck.fx-in) .n { animation: fx-strike .5s calc(.1s + var(--fx-t, 0s)) var(--ease) both; }
+
+  /* 태그: 색 글씨 + 가는 테 */
+  .tag.cat { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, var(--fg3)) 50%, transparent); font-weight: 600; }
+  .pill { border-radius: 2px; }
+
+  /* 펼친 상세: 바탕 없이 왼쪽 괘선, 항목은 빗금으로 이어 쓴다 */
+  .list > div > .detail { background: transparent; box-shadow: inset 1px 0 0 var(--v-ink); border-radius: 0; padding: 2px 0 2px 12px; overflow: hidden; }
+  .detail .dv-sec h4 { letter-spacing: .1em; }
+  .detail .dv-line { display: block; line-height: 1.75; }
+  .detail .dvi { padding: 0; background: none; white-space: normal; }
+  .detail .dvsep { display: inline; color: var(--fg3); }
+
+  /* 사실 줄: 이름 ······ 값 */
+  .fccard { background: transparent; border: 0 !important; border-top: 1px solid var(--v-ink) !important; border-radius: 0; }
+  .fact-rows > div { border-bottom: 1px dotted var(--line); }
+  .numpad button { border-radius: 0; font-size: calc(var(--t-body) + 2px); }
+  .numpad button.on { background: var(--v-ink); color: var(--bg); border-color: var(--v-ink); }
+  .fcnum { background: var(--v-ink); color: var(--bg); }
+
+  /* 아래 탭: 지면 아래 색인. 고른 탭 위에 굵은 표시선이 미끄러진다 */
+  nav.tabs { border-top: 1.5px solid var(--v-ink); }
+  nav.tabs button { isolation: isolate; letter-spacing: .04em; }
+  nav.tabs button.on { color: var(--v-ink); font-weight: 800; }
+  nav.tabs button.on::after { content: ""; display: block; position: absolute; left: 22%; right: 22%; top: -1.5px; width: auto; height: 4px; border-radius: 0; background: var(--v-ink); }
+
+  .fab button { border-radius: 50%; border: 1.25px solid var(--v-ink); color: var(--v-ink); }
+  .fab button.on { background: var(--v-ink); color: var(--bg); }
+
+  /* 팝업: 위에 굵은 잉크 띠를 두른 종이 한 장 */
+  #quick, .comodal, .setpop { border-top: 3px solid var(--v-ink); border-radius: 0; }
+  .comodal .request-entry { border-top: 1px solid var(--v-ink); padding-left: 0; padding-right: 0; }
+  .comodal .req-text { font-family: "Noto Serif KR", serif; border-left: 0; padding-left: 0; font-size: calc(var(--t-body) + .5px); }
+  .toast { border-top: 3px solid var(--v-ink) !important; border-radius: 0 !important; }
+  input.search, .field { border-width: 0 0 1px; border-radius: 0; border-color: var(--v-ink); padding-left: 2px; }
+  .appearance-option, .appearance-preview { border-radius: 0; }
+  input.search:focus, .field:focus { box-shadow: 0 2px 0 var(--v-ink); border-color: var(--v-ink); }
+}
+@keyframes fx-rule { from { transform: scaleX(0); } }
+@keyframes fx-title { from { opacity: 0; transform: translateY(70%); clip-path: inset(0 0 100% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+@keyframes fx-ink { from { background-color: transparent; } }
+@keyframes fx-draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+@keyframes fx-strike { from { background-size: 0 1px; } }
+
+/* =====================================================================
+   09 스티치 — 린넨 바탕에 박음질한 패치. 단추 체크, 줄자 탭
+   ===================================================================== */
+html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
+  --v-thread: color-mix(in srgb, var(--blue) var(--L, 62%) var(--D, 70%), var(--L, #8a7f72) var(--D, #b9ad9c));
+  --bg: var(--L, color-mix(in srgb, var(--blue) 4%, #e9e3d6)) var(--D, #1f1c19);
+  --card: var(--L, #f8f4ea) var(--D, #2a2622);
+  --soft: var(--L, #efe9db) var(--D, #332e29);
+  --soft2: var(--L, #e2dac8) var(--D, #423c35);
+  --fg: var(--L, #3a332c) var(--D, #f1eadd);
+  --fg2: var(--L, #6a6055) var(--D, #c9bfaf);
+  --fg3: var(--L, #978c7e) var(--D, #958b7c);
+  --line: var(--L, #d9d0bd) var(--D, #463f37);
+  --tabbar: var(--v-float);
+
+  --v-r: 14px; --v-rs: 6px; --v-ck-r: 50%; --v-tag-r: 3px;
+  --v-title: "Gowun Dodum", var(--font); --v-title-w: 400; --v-title-ls: -0.01em;
+  --v-card: var(--card); --v-card-bd: 1px solid var(--line);
+  --v-shadow: var(--L, 0 1px 0 #fff inset, 0 2px 0 rgba(90, 70, 40, .06), 0 10px 22px rgba(90, 70, 40, .06)) var(--D, 0 10px 22px rgba(0, 0, 0, .25));
+  --v-inset: var(--L, #fffdf6) var(--D, #24211d);
+  --v-rule: var(--line);
+  --v-ctl: var(--L, #fffdf6) var(--D, #332e29); --v-ctl-bd: var(--line);
+  --v-on: color-mix(in srgb, var(--blue) 13%, var(--card));
+  --v-on-bd: var(--v-thread);
+  --v-on-ink: var(--L, color-mix(in srgb, var(--blue) 55%, #3a332c)) var(--D, color-mix(in srgb, var(--blue) 40%, #fff));
+  --v-seg: var(--L, rgba(90, 70, 40, .07)) var(--D, rgba(255, 255, 255, .05));
+  --v-pill: var(--v-inset);
+  --v-pill-shadow: 0 1px 2px var(--L, rgba(90, 70, 40, .16)) var(--D, rgba(0, 0, 0, .4));
+  --v-ck-bd: var(--L, #b9ad98) var(--D, #74695b);
+  --v-float: var(--L, #f8f4ea) var(--D, #2a2622);
+  --v-float-bd: 1px solid var(--line); --v-float-shadow: var(--L, 0 4px 14px rgba(90, 70, 40, .18)) var(--D, 0 4px 14px rgba(0, 0, 0, .45));
+  --v-pop: var(--card); --v-pop-shadow: var(--L, 0 18px 50px rgba(70, 50, 20, .26)) var(--D, 0 18px 50px rgba(0, 0, 0, .6));
+  --v-blur: none;
+
+  /* 린넨 짜임 */
+  body {
+    background-image:
+      repeating-linear-gradient(0deg, var(--L, rgba(120, 100, 70, .05)) var(--D, rgba(255, 255, 255, .022)) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, var(--L, rgba(120, 100, 70, .045)) var(--D, rgba(255, 255, 255, .02)) 0 1px, transparent 1px 3px);
+  }
+
+  /* 카드 = 패치: 가장자리 안쪽을 한 바퀴 박음질 */
+  .card:not(.subnav) { position: relative; }
+  .card:not(.subnav)::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, var(--v-thread) 55%, transparent); border-radius: calc(var(--v-r) - 5px); pointer-events: none; }
+  .fx-nav > * { animation-name: fx-patch; }
+
+  /* 소제목: 손글씨 느낌 고딕 + 실 한 땀 */
+  .sublbl { font-size: calc(var(--t-sec) + 1px); }
+  #ttl { font-size: 15px; }
+
+  /* 칩 = 라벨. 고르면 테두리가 박음질로 바뀐다 */
+  .chip.on, .chip[aria-pressed="true"], .chip[aria-selected="true"] { border-style: dashed; border-width: 1.5px; padding-left: calc(var(--chip-pl, 9px) - .5px); }
+  .chip.on:is([data-ccat], [data-cpat], [data-cmat], [data-copt]) { background: color-mix(in srgb, var(--rc, var(--blue)) 13%, var(--card)); }
+  .seg, .pillseg { border-radius: 8px; }
+  .seg button.on::before, .pillseg button.on::before { border: 1.5px dashed var(--v-thread); }
+
+  /* 체크 = 단추. 네 구멍이 있고, 채우면 실이 두 줄 걸린다 */
+  .ck { width: 22px; height: 22px; border-width: 1.5px; position: relative;
+    background: radial-gradient(circle at 37% 37%, var(--v-ck-bd) 1.3px, transparent 1.8px), radial-gradient(circle at 63% 37%, var(--v-ck-bd) 1.3px, transparent 1.8px),
+      radial-gradient(circle at 37% 63%, var(--v-ck-bd) 1.3px, transparent 1.8px), radial-gradient(circle at 63% 63%, var(--v-ck-bd) 1.3px, transparent 1.8px), var(--v-inset);
+    box-shadow: inset 0 0 0 2.5px var(--v-inset), inset 0 0 0 3.5px color-mix(in srgb, var(--v-ck-bd) 45%, transparent); }
+  .ck svg, .ck .ui-icon { display: none; }
+  .ck.part { background: var(--v-inset); box-shadow: none; }
+  .ck.on { background: var(--blue); border-color: color-mix(in srgb, var(--blue) 80%, #000); box-shadow: inset 0 0 0 2.5px var(--blue), inset 0 0 0 3.5px color-mix(in srgb, #fff 35%, transparent); }
+  .ck.on::before, .ck.on::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 9px; margin: -4.5px 0 0 -1px; border-radius: 1px; background: var(--on-accent, #fff); rotate: 45deg; }
+  .ck.on::after { rotate: -45deg; }
+  .ck.fx-in { animation: fx-button .5s var(--fx-t, 0s) var(--spring) both; }
+  .ck.fx-in::before, .ck.fx-in::after { animation: fx-thread .3s calc(.16s + var(--fx-t, 0s)) var(--ease) both; }
+
+  /* 태그: 직조 라벨 */
+  .tag.cat, .tag.sem { border-radius: 3px; }
+  .pill { border-radius: 6px; }
+  .pill[aria-pressed="true"] { border-style: dashed; }
+
+  /* 펼친 상세 = 케어 라벨: 위에 뜯는 선 */
+  .list > div > .detail { background: var(--v-inset); box-shadow: none; border: 1px solid var(--line); border-top: 1.5px dashed var(--v-thread); border-radius: 0 0 6px 6px; }
+  .detail .dvi { border-radius: 3px; background: var(--soft); }
+
+  .fccard { border-style: dashed !important; border-color: color-mix(in srgb, var(--v-thread) 55%, transparent) !important; border-width: 1.5px !important; }
+  .fact-rows > div { border-bottom: 1px dashed var(--line); }
+  .numpad button.on { border-style: dashed; border-width: 1.5px; }
+
+  /* 아래 탭 = 줄자: 윗변에 눈금, 고른 탭에 박음질 상자가 미끄러진다 */
+  nav.tabs { border-top: 0; box-shadow: 0 -1px 0 var(--line); }
+  nav.tabs::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; pointer-events: none; opacity: .55;
+    background: repeating-linear-gradient(90deg, var(--fg3) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, var(--fg2) 0 1px, transparent 1px 40px) 0 0 / 100% 7px no-repeat; }
+  nav.tabs button { isolation: isolate; }
+  nav.tabs button.on { color: var(--v-on-ink); }
+  nav.tabs button.on::after { content: ""; display: block; position: absolute; inset: 9px 8px 1px; top: 9px; width: auto; height: auto; z-index: -1; border-radius: 8px; background: var(--v-on); border: 1.5px dashed var(--v-thread); }
+
+  /* 둥근 버튼 = 큰 단추 */
+  .fab button { border-radius: 50%; box-shadow: var(--v-float-shadow), inset 0 0 0 3px var(--v-float), inset 0 0 0 4.5px color-mix(in srgb, var(--v-thread) 50%, transparent); }
+  .fab button.on { box-shadow: var(--v-float-shadow), inset 0 0 0 3px var(--blue), inset 0 0 0 4.5px color-mix(in srgb, #fff 45%, transparent); }
+
+  #quick, .comodal, .setpop { outline: 1.5px dashed color-mix(in srgb, var(--v-thread) 60%, transparent); outline-offset: -6px; }
+  .comodal .request-entry { border: 1px solid var(--line); }
+  .toast { outline: 1.5px dashed color-mix(in srgb, var(--v-thread) 60%, transparent); outline-offset: -5px; }
+  .hbtn { border-radius: 50%; }
+}
+@keyframes fx-patch { from { opacity: 0; transform: translateY(12px) rotate(-.8deg) scale(.985); } }
+@keyframes fx-button { 0% { transform: scale(.55) rotate(-120deg); } 100% { transform: none; } }
+@keyframes fx-thread { from { scale: 1 0; } }
+
+/* ---------- 디자인 고르기 미리보기(07~09) ---------- */
+.preview-aurora { border-color: #e6dfee; background: radial-gradient(70% 70% at 20% 20%, #e9c9d3 0%, transparent 70%), radial-gradient(70% 70% at 85% 30%, #cfc2ea 0%, transparent 70%), radial-gradient(70% 70% at 60% 95%, #bfdcdc 0%, transparent 70%), #f4f1f5; background-size: 140% 140%; animation: fx-preview-aurora 9s ease-in-out infinite alternate; }
+.preview-aurora .mini-rail { background: rgba(255,255,255,.55); border: 0; }
+.preview-aurora .mini-rail i { background: #cfc6d6; border-radius: 3px; }
+.preview-aurora .mini-rail i:first-child { background: #a86b7b; }
+.preview-aurora .mini-heading { background: #4a4253; border-radius: 4px; }
+.preview-aurora .mini-panel { background: rgba(255,255,255,.62); border-color: rgba(255,255,255,.9); border-radius: 10px; box-shadow: 0 4px 12px #5a3c7a1a; }
+.preview-aurora .mini-panel i { background: #e3c6d0; border-radius: 4px; }
+.preview-aurora .mini-lines i { background: #d9d2e0; }
+@keyframes fx-preview-aurora { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+.preview-runway { background: #f5f2ec; border-color: #ddd6ca; }
+.preview-runway .mini-rail { background: #f5f2ec; border-right: 1.5px solid #26221f; }
+.preview-runway .mini-rail i { background: #c9c1b4; border-radius: 0; height: 3px; }
+.preview-runway .mini-rail i:first-child { background: #26221f; }
+.preview-runway .mini-heading { width: 58%; height: 11px; background: #26221f; border-radius: 0; }
+.preview-runway .mini-panel { background: transparent; border: 0; border-top: 2px solid #26221f; border-bottom: 1px solid #cfc7ba; border-radius: 0; }
+.preview-runway .mini-panel i { background: transparent; border-bottom: 2px solid #26221f; border-radius: 0; height: 6px; }
+.preview-runway .mini-panel i + i { border-bottom-color: #cfc7ba; }
+.preview-runway .mini-lines i { background: #cfc7ba; height: 1px; }
+
+.preview-stitch { border-color: #d9d0bd; background-color: #e9e3d6; background-image: repeating-linear-gradient(0deg, #7864460f 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #7864460d 0 1px, transparent 1px 3px); }
+.preview-stitch .mini-rail { background: #f8f4ea; border-right: 1px dashed #b79a8f; }
+.preview-stitch .mini-rail i { background: #d9d0bd; }
+.preview-stitch .mini-rail i:first-child { background: #a86b7b; }
+.preview-stitch .mini-heading { background: #6a6055; }
+.preview-stitch .mini-panel { background: #f8f4ea; border: 1.5px dashed #b78a96; border-radius: 7px; }
+.preview-stitch .mini-panel i { background: #ead3d8; border-radius: 2px; }
+.preview-stitch .mini-lines i { height: 0; background: none; border-top: 1.5px dashed #cfc4b0; }
+@media (prefers-reduced-motion: reduce) { .preview-aurora { animation: none; } }

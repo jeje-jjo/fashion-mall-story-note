@@ -39,7 +39,7 @@ test("디자인 전환은 진행·필터·펼친 상세를 유지하고 기기�
   expect(errors).toEqual([]);
 });
 
-for (const skin of ["atelier", "paper", "night", "scandi", "arcade"]) {  // night·scandi·arcade 추가(2026-12-02)
+for (const skin of ["atelier", "paper", "night", "scandi", "arcade", "aurora", "runway", "stitch"]) {  // night·scandi·arcade 추가(2026-12-02), aurora·runway·stitch 추가(2026-12-03)
   for (const width of [320, 390, 768, 1440]) {
     test(`${skin} ${width}px에서 모든 주요 화면·상세·편집창이 동작한다`, async ({ page }) => {
       const errors: string[] = [];
