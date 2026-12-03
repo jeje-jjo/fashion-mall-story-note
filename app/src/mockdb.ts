@@ -3,6 +3,8 @@ type Snap = { exists: boolean; id: string; data: () => any };
 
 export function mockDb() {
   const docs = new Map<string, any>();
+  /* 화면 시험용: 시작 전에 window.__mockSeed = {"경로": 문서} 를 두면 그 문서를 미리 넣는다 */
+  for (const [k, v] of Object.entries((globalThis as any).__mockSeed || {})) docs.set(k, v);
   const subs = new Set<() => void>();
   const notify = () => setTimeout(() => subs.forEach((f) => f()), 0);
   const snap = (p: string): Snap => ({ exists: docs.has(p), id: p.split("/").pop()!, data: () => docs.get(p) });

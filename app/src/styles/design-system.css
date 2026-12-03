@@ -684,6 +684,30 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 :root:root .pg-r { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 :root:root .pg-r li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 8px; font-size: var(--t-body); }
 :root:root .pg-r li span { color: var(--fg2); }
+:root:root .pgc-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 10px; font-size: var(--t-meta); color: var(--fg2); }
+:root:root .pgc-leg span { display: inline-flex; align-items: center; gap: 6px; }
+:root:root .pgc-leg i { width: 16px; height: 0; border-top: 2px solid var(--blue); }
+:root:root .pgc-leg i.prev { border-top: 2px dashed var(--fg3); }
+:root:root .pgc-leg .pgc-tip { margin-left: auto; color: var(--fg3); }
+:root:root .pgc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 16px; }
+:root:root .pgc-h { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; white-space: nowrap; }
+:root:root .pgc-k { font-size: var(--t-meta); color: var(--fg2); }
+:root:root .pgc-v { font-size: var(--t-sec); font-weight: 700; font-variant-numeric: tabular-nums; }
+:root:root .pgc-p { margin-left: auto; font-size: var(--t-meta); color: var(--fg3); font-variant-numeric: tabular-nums; }
+:root:root .pgc-plot { position: relative; height: 60px; touch-action: pan-y; cursor: crosshair; }
+:root:root .pgc-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+:root:root .pgc-plot path { fill: none; vector-effect: non-scaling-stroke; }
+:root:root .pgc-g { stroke: var(--line); stroke-width: 1; opacity: .7; }
+:root:root .pgc-b { stroke: var(--line); stroke-width: 1; }
+:root:root .pgc-l { stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+:root:root .pgc-l.prev { stroke: var(--fg3); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .8; }
+:root:root .pgc-dot { stroke: var(--blue); stroke-width: 7; stroke-linecap: round; }
+:root:root .pgc-top { position: absolute; left: 0; top: -1px; font-size: 9px; line-height: 1; color: var(--fg3); font-variant-numeric: tabular-nums; pointer-events: none; }
+:root:root .pgc-x { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fg2); opacity: 0; pointer-events: none; }
+:root:root .pgc-x.on { opacity: .55; }
+:root:root .pgc-ax { position: relative; height: 14px; margin-top: 3px; font-size: 9px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+:root:root .pgc-ax span { position: absolute; top: 0; white-space: nowrap; }
+@media (max-width: 739px) { :root:root .pgc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } :root:root .pgc-leg .pgc-tip { display: none; } }
 @media (max-width: 739px) { :root:root .pg-cmp { gap: 6px; } :root:root .pg-c { padding: 8px 10px; } :root:root .pg-c > b { font-size: var(--t-sec); } :root:root .pg-t th, :root:root .pg-t td { padding: 6px 3px; } }
 /* 코디 요청 단계 완료(제제 2026-11-24) */
 :root:root .codone.costep b { font-weight: 700; margin-left: 2px; font-variant-numeric: tabular-nums; }

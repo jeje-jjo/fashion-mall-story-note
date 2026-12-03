@@ -48,3 +48,29 @@ for (const width of [320, 390, 768, 1440]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚으면 그 달 값으로 바뀐다", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => {
+    const mk = (n: number, k: number) => { const m: Record<string, object> = {};
+      for (let i = 0; i < n; i++) m[`${Math.floor((i + 3) / 12) + 1}-${(i + 3) % 12 + 1}`] = { rank: i * k, fc: i, bt: 0, fac: i, clo: i, co: i, cq: i };
+      return m; };
+    (window as any).__mockSeed = { "meta/round": { run: "runs/r3", n: 3, prevRun: "runs/r2" }, "runs/r3/ui/months": { m: mk(20, 2) }, "runs/r2/ui/months": { m: mk(40, 1) } };
+  });
+  await page.goto("./");
+  await page.locator('[data-tab="tool"]').click();
+  await page.locator('[data-rsub="prog"]').click();
+  await expect(page.locator(".pgc")).toHaveCount(7);
+  await expect(page.locator(".pgc-when")).toHaveText("2년 11월까지");  // 20번째 달(1년 4월부터)
+  const rank = page.locator('.pgc[data-pgc="rank"]');
+  await expect(rank.locator(".pgc-v")).toHaveText("38");
+  await expect(rank.locator(".pgc-l")).toHaveCount(2);  // 이번 회차 + 지난 회차
+  const box = (await rank.locator(".pgc-plot").boundingBox())!;
+  await page.mouse.move(box.x + 1, box.y + 10);
+  await expect(page.locator(".pgc-when")).toHaveText("1년 4월");
+  await expect(rank.locator(".pgc-v")).toHaveText("0");
+  await page.mouse.move(box.x + box.width / 2, box.y - 60);
+  await expect(page.locator(".pgc-when")).toHaveText("2년 11월까지");
+  expect(errors).toEqual([]);
+});
