@@ -13,6 +13,26 @@ export const SKINS = [
 /** 한쪽 모드 전용 디자인(제제 2026-12-02): 고르면 라이트·다크 설정과 상관없이 이 모드로 */
 export const SKIN_MODE: Record<string, "light" | "dark"> = { night: "dark", scandi: "light" };
 
+/** 글꼴(도구 > 화면 > 글꼴). auto = 디자인 기본, pixel = 제목·탭만 픽셀, 나머지는 화면 전체에 적용.
+ *  css가 있는 글꼴은 골랐을 때만 스타일시트를 붙여 받는다(전부 OFL). */
+export const FONTS: { id: string; name: string; css?: string }[] = [
+  { id: "auto", name: "기본" },
+  { id: "noto", name: "노토 산스" },
+  { id: "pretendard", name: "프리텐다드" },
+  { id: "suit", name: "SUIT" },
+  { id: "wanted", name: "원티드 산스", css: "https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css" },
+  { id: "plex", name: "IBM 플렉스", css: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" },
+  { id: "gothic", name: "고딕 A1", css: "https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800&display=swap" },
+  { id: "pixel", name: "Neo둥근모" },
+];
+export function validFont(value: unknown): string {
+  return FONTS.some(f => f.id === value) ? String(value) : "auto";
+}
+export function loadFontCss(id: string) {
+  const css = FONTS.find(f => f.id === id)?.css; if (!css || document.querySelector(`link[data-fontcss="${id}"]`)) return;
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = css; l.dataset.fontcss = id; document.head.appendChild(l);
+}
+
 export function validSkin(value: unknown): string {
   return SKINS.some(skin => skin.id === value) ? String(value) : "classic";
 }
@@ -29,7 +49,7 @@ export function restoreAppearance() {
   try {
     const pref = JSON.parse(localStorage.getItem("fms-theme") || "{}");
     document.documentElement.dataset.skin = validSkin(pref.skin);
-    document.documentElement.dataset.font = ["pixel", "pretendard", "suit"].includes(pref.font) ? pref.font : "auto";
+    document.documentElement.dataset.font = validFont(pref.font); loadFontCss(validFont(pref.font));
     const forced = SKIN_MODE[validSkin(pref.skin)];
     if (forced) document.documentElement.dataset.theme = forced;
     else if (pref.mode === "light" || pref.mode === "dark") document.documentElement.dataset.theme = pref.mode;

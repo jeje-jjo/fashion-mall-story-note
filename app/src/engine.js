@@ -1,4 +1,5 @@
-import { appearancePicker, validSkin } from "./ui/appearance.ts";
+import { appearancePicker, validSkin, validFont, loadFontCss, FONTS } from "./ui/appearance.ts";
+const FONT_OPTS = FONTS.map(f => [f.id, f.name]);
 import { metricStrip, factRows, infoSection, textList, usageRow, referenceBlock, installReferenceState } from "./ui/information.js";
 installReferenceState();
 /* 패션몰스토리 노트 화면 엔진 — legacy/app/post.html에서 옮겨 옴(2026-11-06). 이제 이 파일이 원본이다. */
@@ -753,7 +754,8 @@ function toggleClo(id, silent){
   if (!silent) toast(`${cloName(c)} ${to?"완료":"미완료"}`, () => toggleClo(id, true));
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
-  if (!silent && to && o && o !== "없음" && (S.cloOpt || []).includes(o))
+  /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
+  if (!silent && to && o && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
     toastAct("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`${SP_OPTS.includes(o) ? "★ " : ""}${o} 옵션 선택 해제`); });
 }
 function renameFac(id, nn){
@@ -1700,7 +1702,9 @@ function viewClo(){
     const nor = ks, sp = [];
     const total = ks.reduce((a, k) => a + cnt[k], 0);
     const pill = k => `<span class="npill ${sel.includes(k) ? "on" : ""}">${esc(k)}<b>${cnt[k]}</b></span>`;
-    cntBox = `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nm === "next" ? `+${esc(nextG)} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px">${nextG ? seg(["전체","다음"], nm === "next" ? "다음" : "전체", "needmode") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
+    /* 특수옵션을 뺀 옷을 전부 만들면 상자를 숨김(제제 2026-12-03). [다음]으로 좁혀서 0이 된 것과 구분하려고 전체 기준으로 셈 */
+    const anyLeft = DATA.clo.some(c => !cloDone(c) && (accOn || !isAcc(c)) && c.o && c.o !== "없음" && c.o !== "???" && !SP_OPTS.includes(c.o));
+    cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nm === "next" ? `+${esc(nextG)} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px">${nextG ? seg(["전체","다음"], nm === "next" ? "다음" : "전체", "needmode") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
       ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>
         <div class="hint" style="margin-top:8px">${nm === "next" ? `고른 장르 + 다음 장르 ${esc(nextG)} · ` : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
         : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
@@ -1974,7 +1978,6 @@ function viewSets(){
     const facts = [["옷본", c.p], ["재료", c.m], ["옵션", c.o], ["계절", c.s], ["품질", st.q], ["인기", st.pop], ["가격", st.price], ["Tier", st.tier]].filter(([,v]) => v!=null && v!=="");
     /* 팝업 대신 카드 안에 펼침(제제 2026-12-02 다시): 그림·이름·완료 버튼 한 줄 + 정보 두 칸씩 */
     return `<div class="setinl"><div class="setinl-h">${cloImgTag(c)}<span class="setpop-t"><b>${esc(cloName(c))}</b><small>${esc(c.c || "")}</small></span><span class="fc-gap" aria-hidden="true"></span>
-        <button type="button" class="chip sm ${d ? "" : "on"}" data-setdone="${c.id}">${d ? "완료 취소" : `${ICON.ok}완료 체크`}</button>
         <button type="button" class="iconbtn" data-act="setpop-x" aria-label="접기">${ICON.x}</button></div>
       <dl class="setpop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? nf0(v) : v)}</dd>`).join("")}</dl></div>`; };
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
@@ -1999,7 +2002,7 @@ function viewSets(){
       : `<button type="button" class="chip sm" data-act="starclr">★ ${S.setStar.length} 초기화</button>`) : ""}</span></div>${newBox()}
     ${chips(gChips, S.setG, "setg")}
     <div class="tools toolsgap">${seg(["★ 즐겨찾기","전체 세트","⚔ 전투 세트"], view === "bt" ? "⚔ 전투 세트" : favOnly ? "★ 즐겨찾기" : "전체 세트", "setall")}${seg(["전체","1벌 남음","미완성","완성"], S.setF, "setf")}<input class="search" id="setQ" placeholder="옷 이름, 세부 장르 검색" value="${esc(q)}" aria-label="코디 세트 검색"></div>
-    <div class="hint" style="margin-top:8px">구성 옷을 모두 완료하면 세트 완성 · 옷을 누르면 정보와 완료 체크 · 출처: KairoHistory 코디 세트</div>
+    <div class="hint" style="margin-top:8px">구성 옷을 모두 완료하면 세트 완성 · 옷을 누르면 정보 · 출처: KairoHistory 코디 세트</div>
   </section>
   ${keys.length ? keys.map(k => `<section class="card"><div class="fhead rowhead"><span class="sublbl" style="margin:0">${esc(k)}</span><span class="hint">${groups[k].filter(x=>!x.left).length}/${groups[k].length}</span></div><div class="cardgrid">${groups[k].map(x => x.bn ? bcard(x) : card(x)).join("")}</div></section>`).join("")
     : `<section class="card"><div class="empty">${q?"검색 결과가 없어요":view === "bt" && !BT.length ? "전투 세트가 없어요 · 위 [＋ 전투 세트]로 즐겨찾기 옷을 묶어 만들어요" : favOnly && !(S.setStar || []).length ? "즐겨찾기한 세트가 없어요 · [전체 세트]에서 ☆를 눌러 추가해요" : "조건에 맞는 세트가 없어요"}</div></section>`}`;
@@ -3373,7 +3376,7 @@ function viewSet(){
     ${appearancePicker()}
     ${row("기기", segB("device", [["auto","자동"],["phone","핸드폰"],["desk","PC·패드"]]))}
     ${row("테마", segB("mode", [["system","시스템"],["light","라이트"],["dark","다크"]]))}
-    ${row("글꼴", segB("font", [["auto","기본"],["pixel","Neo둥근모"],["pretendard","프리텐다드"],["suit","SUIT"]]))}
+    ${row("글꼴", segB("font", FONT_OPTS))}
     ${row("화면 글씨", segB("lang", [["ko","한글"],["en","English"]]))}
     ${row("메인 색상", `<div class="pals">${[["rose","#955F64","빈티지 로즈"],["red","#994F53","뮤트 레드"],["taupe","#8E706E","로즈 토프"],["green","#3D6E53","세이지 그린"],["dracula","#BD93F9","드라큘라"],["mauve","#86708F","모브 라벤더"],["clay","#A06B58","테라코타"],["olive","#6F7048","올리브"],["charcoal","#5F5B5E","차콜"],["blue","#3182F6","기존 블루"]].map(([k,c,l]) => `<button type="button" class="pal" data-pal="${k}" style="--p:${c}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>`)}
   </section><section class="card prefs-card"><div class="sec-h"><h2>현재 랭크</h2><span>오른쪽 아래 빠른 보기의 랭크 탭과 같아요</span></div>${rankPanel()}</section>${homeLegend()}`;
@@ -4099,7 +4102,7 @@ const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive",
     pref.skin = validSkin(pref.skin);
     root.setAttribute("data-lang", pref.lang === "en" ? "en" : "ko");
     /* 글꼴(제제 2026-12-02): auto=디자인 기본, pixel=제목·탭만 Neo둥근모 Pro, pretendard·suit=화면 전체 */
-    const fk = ["pixel","pretendard","suit"].includes(pref.font) ? pref.font : "auto"; root.setAttribute("data-font", fk);
+    const fk = validFont(pref.font); root.setAttribute("data-font", fk); loadFontCss(fk);
     document.querySelectorAll("button[data-font]").forEach(b => { const on = b.dataset.font === fk; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     document.querySelectorAll("button[data-lang]").forEach(b => { const on = b.dataset.lang === (pref.lang === "en" ? "en" : "ko"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     root.setAttribute("data-skin", pref.skin);
