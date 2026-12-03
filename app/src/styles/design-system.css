@@ -1405,3 +1405,13 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root .biicons .bi { width: 18px; height: 18px; border-radius: 6px; background: color-mix(in srgb, currentColor 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
 :root:root:root .biicons .bi svg { width: 12px; height: 12px; stroke-width: 2.4; display: block; }
 :root:root:root .bilegend .bi svg { stroke-width: 2.3; }
+
+/* 넓은 화면 반반 창(제제 2026-12-03): 일반 옷을 다 만든 뒤 목표치 | 개량 옵션을 나란히 */
+html.dock-on .fab { display: none; }
+:root:root:root #quick.dock { right: 14px; left: auto; bottom: 14px; width: min(1080px, calc(100vw - 72px - 28px)); max-height: none; height: min(64vh, 620px); overflow: hidden; padding: 0; }
+:root:root:root #quick.dock .qdock { display: flex; flex-direction: column; height: 100%; padding: 0; margin: 0; }
+:root:root .qdock-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: var(--t-body); flex: none; }
+:root:root .qdock-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; flex: 1; min-height: 0; }
+:root:root .qdock-c { min-width: 0; overflow: auto; padding: 12px 14px; overscroll-behavior: contain; scrollbar-width: thin; }
+:root:root .qdock-c + .qdock-c { border-left: 1px solid var(--line); }
+html.dock-on body { padding-bottom: calc(min(64vh, 620px) + 28px); }

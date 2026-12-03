@@ -88,3 +88,47 @@ test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚�
   await expect(page.locator('.pgc[data-pgc="rank"] .pgc-v')).toHaveText("22");
   expect(errors).toEqual([]);
 });
+
+test("넓은 화면에서 일반 옷을 다 만들면 목표치·개량 옵션 반반 창이 버튼 대신 나온다", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.addInitScript(() => {
+    const seed: Record<string, object> = {};
+    for (let i = 1; i <= 500; i++) seed[`runs/r3/clo/c${i}`] = { done: true };
+    (window as any).__mockSeed = seed;
+  });
+  await page.goto("./");
+  await expect(page.locator("#quick .qdock")).toBeVisible();
+  await expect(page.locator("#quick .qdock-c")).toHaveCount(2);
+  await expect(page.locator("#fab")).toBeHidden();
+  await expect(page.locator("#quick [data-gutab]")).toHaveCount(0);  // 날짜 탭 없음
+  await page.locator('[data-act="dockmin"]').click();
+  await expect(page.locator("#quick .qdock")).toHaveCount(0);
+  await expect(page.locator('#fab [data-q="goal"]')).toBeVisible();
+  await page.locator('#fab [data-q="goal"]').click();
+  await expect(page.locator("#quick .qdock")).toBeVisible();
+  // 좁은 화면에서는 전처럼 버튼
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("#quick .qdock")).toHaveCount(0);
+  await expect(page.locator('#fab [data-q="goal"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("전투 세트를 다 채우면 안내가 눈에 띄게 뜨고 [코디로 이동]으로 전투 세트 보기에 간다", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("./");
+  await page.waitForSelector("#clothesList [data-tclo]");
+  const id = await page.locator("#clothesList [data-tclo]").first().getAttribute("data-tclo");
+  await page.addInitScript(i => { (window as any).__mockSeed = { "ui/btsets": { list: [{ n: 1, g: "캐주얼", clothes: [Number(i)] }] } }; }, id);
+  await page.reload();
+  await page.locator(`#clothesList [data-tclo="${id}"]`).first().click();
+  await expect(page.locator("#toast")).toHaveClass(/cheer/);
+  await expect(page.locator("#toastMsg")).toContainText("[캐주얼] 전투 세트 1 완료");
+  await expect(page.locator("#toastGo")).toHaveText("코디로 이동");
+  await page.locator("#toastGo").click({ force: true });  // 동동 움직여서 '멈춤' 기다림을 건너뜀
+  await expect(page.locator('nav.tabs button.on')).toContainText("코디");
+  await expect(page.locator('[data-setall].on')).toHaveText("⚔ 전투 세트");
+  expect(errors).toEqual([]);
+});

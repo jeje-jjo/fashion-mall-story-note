@@ -626,3 +626,11 @@ html:not(#_):not(#_):not(#_) .rowhead .sublbl + .chip.fold { margin-left: 6px; }
 @media (min-width: 740px) {
   html:not(#_):not(#_):not(#_) #clothesList .row > .row-acts { order: 3; margin-right: 8px; }
 }
+
+/* 전투 세트 완료 안내: 동동 뜨고 테두리가 반짝(제제 2026-12-03). 위치는 transform이 쓰므로 translate로 움직임 */
+@keyframes toastBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes toastRing { 0%, 100% { opacity: .25; inset: -3px; } 50% { opacity: 1; inset: -6px; } }
+html:not(#_):not(#_):not(#_) .toast.cheer.show { animation: toastBob .9s ease-in-out infinite; }
+html:not(#_):not(#_):not(#_) .toast.cheer::after { content: ""; position: absolute; inset: -3px; border: 2px solid var(--blue); border-radius: inherit; pointer-events: none; animation: toastRing .9s ease-in-out infinite; }
+html:not(#_):not(#_):not(#_) .toast.cheer #toastGo { background: var(--blue); color: #fff !important; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#_):not(#_) .toast.cheer.show, html:not(#_):not(#_):not(#_) .toast.cheer::after { animation: none; opacity: 1; } }

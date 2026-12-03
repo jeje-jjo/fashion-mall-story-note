@@ -408,7 +408,7 @@ function setSync(on, txt){ if (window.__FMS_PREVIEW__) txt = "미리보기"; con
 let undoFn = null, toastT = null;
 function toast(msg, undo){
   if (S.sheet && S.sheet.kind!=="fc" && S.sheet.kind!=="clo" && S.sheet.kind!=="coord"){ S.sheet = null; render(); }
-  $("#toastMsg").textContent = msg; undoFn = undo;
+  $("#toastMsg").textContent = msg; undoFn = undo; $("#toast").classList.remove("cheer");
   $("#toastUndo").hidden = !undo; goFn = null; $("#toastGo").hidden = true;
   const t=$("#toast"); t.classList.toggle("solo", !undo); t.classList.add("show");  /* 되돌리기 없는 안내는 글 길이에 맞춘 작은 알약(제제 2026-11-25) */
   /* 되돌리기가 있는 안내는 10초(제제 2026-11-19). 새 안내가 오면 앞 것은 바로 바뀜 */
@@ -761,7 +761,10 @@ function toggleClo(id, silent){
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
-  if (!silent && to && o && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
+  /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
+  if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
+    toastAct("코디로 이동", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); }); }
+  else if (!silent && to && o && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
     toastAct("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`${SP_OPTS.includes(o) ? "★ " : ""}${o} 옵션 선택 해제`); });
 }
 function renameFac(id, nn){
@@ -1698,16 +1701,16 @@ function viewClo(){
     const o = S.optCntOpen === true, sel = S.cloOpt || [], accOn = kinds.includes("액세서리");
     /* [전체 | 현재 | 다음](제제 2026-12-03 다시): 랭크 기준.
        현재 = 지금 열려 있는 것(장르·옷본·재료 줄에서 고른 것) + 현재 랭크까지 열 수 있는 것(랭크 계획의 장르·옷본·재료)으로 만들 수 있는 옷 중 아직 안 만든 옷.
-       다음 = 현재 + 다음 랭크에서 열 수 있는 것. 옵션 줄은 거르는 데 쓰지 않는다(이 상자가 세는 대상이라, 고른 옵션은 색 칸으로만 표시).
+       다음 = 현재 + 다음 랭크에서 열 수 있는 것. 장르·옷본·재료·옵션 네 줄 모두 같은 규칙(제제 2026-12-03): 옵션도 열린 것(고른 것)·열릴 것만 센다.
        줄에서 아무것도 안 골랐으면 그 줄은 '전부 열림'으로 본다(목록 필터와 같은 규칙) */
     const R = curRank(), steps = (DATA.rankPlan || []).filter(p => p.rank != null);
-    const tgtOf = L => { const t = {cat: [], pat: [], mat: []}; L.forEach(st => { const x = nextTargets(st, S.rowAvail); for (const k of ["cat", "pat", "mat"]) t[k].push(...x[k]); }); return t; };
+    const tgtOf = L => { const t = {cat: [], pat: [], mat: [], opt: []}; L.forEach(st => { const x = nextTargets(st, S.rowAvail); for (const k of ["cat", "pat", "mat", "opt"]) t[k].push(...x[k]); }); return t; };
     const curT = tgtOf(R != null ? steps.filter(p => gRank(p.rank) <= R) : []), nextT = tgtOf(rankStep ? [rankStep] : []);
-    const hasCur = R != null || (S.cloCat || []).length > 0 || (S.cloPat || []).length > 0 || (S.cloMat || []).length > 0, nextG = rankStep ? rankStep.genre : null;
+    const hasCur = R != null || (S.cloCat || []).length > 0 || (S.cloPat || []).length > 0 || (S.cloMat || []).length > 0 || sel.length > 0, nextG = rankStep ? rankStep.genre : null;
     const nm = S.needMode === "next" && rankStep ? "next" : S.needMode === "cur" && hasCur ? "cur" : "all";
     const openSet = (key, sel) => { if (!(sel || []).length) return null; return new Set([...sel, ...curT[key], ...(nm === "next" ? nextT[key] : [])]); };
-    const oc = openSet("cat", S.cloCat), op = openSet("pat", S.cloPat), om = openSet("mat", S.cloMat);
-    const canMake = c => (!oc || oc.has(c.c)) && (!op || op.has(c.p || "없음") || isAcc(c)) && (!om || om.has(c.m || "없음"));
+    const oc = openSet("cat", S.cloCat), op = openSet("pat", S.cloPat), om = openSet("mat", S.cloMat), oo = openSet("opt", sel);
+    const canMake = c => (!oc || oc.has(c.c)) && (!op || op.has(c.p || "없음") || isAcc(c)) && (!om || om.has(c.m || "없음")) && (!oo || oo.has(c.o || "없음"));
     const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)) && (nm === "all" || canMake(c)));
     const nmHint = nm === "next" ? `다음 랭크${rankStep?.rank != null ? ` ${gRank(rankStep.rank)}` : ""}까지` : nm === "cur" ? (R != null ? `현재 ${R}랭크까지` : "지금 열린 것") : "";
     const cnt = {}; todo.forEach(c => { const k = c.o; if (!k || k === "없음" || k === "???") return; cnt[k] = (cnt[k] || 0) + 1; });
@@ -3652,7 +3655,17 @@ function render(){
   document.querySelectorAll('#fab [data-q="memo"], #fab [data-q="rank"]').forEach(b => { b.hidden = true; });
   if (S.guTab === "exam" && examAllDone()) S.guTab = "goal";
   const guTabs = () => `<div class="gutabs-wrap"><div class="seg wide gutabs">${[["date","날짜"],["goal","목표치"],["up","개량<span class=\"ph-x\"> 옵션</span>"], ...(examAllDone() ? [] : [["exam","자격<span class=\"ph-x\">시험</span>"]])].map(([k, l]) => `<button type="button" class="${(S.guTab || "goal") === k ? "on" : ""}" data-gutab="${k}" aria-pressed="${(S.guTab || "goal") === k}">${l}</button>`).join("")}</div></div>`;
-  if (qk){ qk.innerHTML = S.quick ? `<div class="qpanel">${S.quick==="rank" ? rankPanel() : guTabs() + (S.guTab === "rank" ? rankPanel() : S.guTab === "date" ? gameDatePanel() + homeMemo(true) : S.guTab === "exam" ? examPanel() : (S.guTab || "goal") === "up" ? upFinder(true, true) : goalPanel())}</div>` : ""; qk.hidden = !S.quick; }
+  /* 넓은 화면 + 일반 옷(특수옵션·액세서리 제외) 100% 완료(제제 2026-12-03): 이 시점엔 개량하며 목표치를 계속 견줘 보므로,
+     오른쪽 아래 버튼 대신 목표치 | 개량 옵션을 반반 나눈 창을 늘 띄운다(날짜 탭 없음). [접기]로 줄이면 버튼이 다시 나오고, 버튼을 누르면 다시 펼친다.
+     아래 탭의 날짜·랭크를 누르면 그동안만 원래 팝업이 대신 보인다 */
+  const dock = dockOk() && !S.dockMin && !(S.quick === "rank" || (S.quick === "gu" && ["date", "exam"].includes(S.guTab)));
+  document.documentElement.classList.toggle("dock-on", dock);
+  if (qk) qk.classList.toggle("dock", dock);
+  if (qk && dock){ const keep = [...qk.querySelectorAll(".qdock-c")].map(e => e.scrollTop);
+    qk.innerHTML = `<div class="qpanel qdock"><div class="qdock-h"><b>목표치 · 개량 옵션</b><button type="button" class="chip sm" data-act="dockmin">접기</button></div>
+      <div class="qdock-b"><section class="qdock-c" aria-label="목표치">${goalPanel()}</section><section class="qdock-c" aria-label="개량 옵션">${upFinder(true, true)}</section></div></div>`;
+    qk.hidden = false; qk.querySelectorAll(".qdock-c").forEach((e, i) => { e.scrollTop = keep[i] || 0; }); }
+  else if (qk){ qk.innerHTML = S.quick ? `<div class="qpanel">${S.quick==="rank" ? rankPanel() : guTabs() + (S.guTab === "rank" ? rankPanel() : S.guTab === "date" ? gameDatePanel() + homeMemo(true) : S.guTab === "exam" ? examPanel() : (S.guTab || "goal") === "up" ? upFinder(true, true) : goalPanel())}</div>` : ""; qk.hidden = !S.quick; }
   document.querySelectorAll("#fab [data-q]").forEach(b => { const q = b.dataset.q, on = S.quick==="gu" ? q==="goal" : S.quick===q; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); });
   const rp = $("#recentPanel"); if (rp){ rp.innerHTML = S.recentOpen ? recentPanel() : ""; rp.hidden = !S.recentOpen; }
   $("#recentBtn")?.classList.toggle("on", !!S.recentOpen); $("#recentBtn")?.setAttribute("aria-expanded", !!S.recentOpen);
@@ -3699,9 +3712,16 @@ function sumHtml(){
 function renderSum(){ const el = $("#sumBar"); if (!el) return; const h = sumHtml(); el.innerHTML = h; el.dataset.on = h ? "1" : ""; sumVis(); }
 function sumVis(){ const el = $("#sumBar"); if (!el) return; const list = document.querySelector("#view .list"); const top = list ? list.getBoundingClientRect().top : 1e9; el.classList.toggle("show", !!el.dataset.on && top < 40 && !S.sheet); }
 addEventListener("scroll", sumVis, {passive:true});
+/* 반반 창을 띄울 조건: 넓은 화면(900px 이상) + 특수옵션·액세서리를 뺀 옷을 전부 완료 */
+const dockWide = typeof matchMedia === "function" ? matchMedia("(min-width: 900px)") : null;
+const dockOk = () => !!dockWide?.matches && DATA.clo.length > 0 && DATA.clo.every(c => isSp(c) || isAcc(c) || cloDone(c));
+try{ S.dockMin = localStorage.getItem("fms-dockmin") === "1"; }catch(e){}
+dockWide?.addEventListener?.("change", () => render());
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
 document.addEventListener("click", e => {
   if (!S.quick || e.target.closest("#quick,#fab")) return;
+  if (document.documentElement.classList.contains("dock-on")) return;
+  if (dockOk() && !S.dockMin){ S.quick = null; render(); return; }  /* 날짜·랭크 팝업을 닫으면 반반 창으로 돌아간다 */
   S.quick = null; const qk = $("#quick"); if (qk) qk.hidden = true;
   document.querySelectorAll("#fab [data-q]").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); });
 }, true);
@@ -3782,7 +3802,7 @@ document.addEventListener("click", e => {
   if (d.reqopen){ S.reqOpen = {...(S.reqOpen||{}), [d.reqopen]: !S.reqOpen?.[d.reqopen]}; render(); return; }
   if (d.btdone !== undefined){ const k = /^\d+$/.test(d.btdone) ? +d.btdone : d.btdone, inGoal = !!b.closest(".goalpanel"); toggleBtDone(k);
     /* 빠른 보기 목표치에서 점원 챌린지 승리를 체크하면 0.3초 뒤 '전체'로(제제 2026-11-27). 취소할 땐 그대로 */
-    if (inGoal && S.goalSt != null && btDone(k)){ const g = S.goalSt; setTimeout(() => { if (S.goalSt === g && S.quick){ S.goalSt = null; remember(); render(); } }, 300); }
+    if (inGoal && S.goalSt != null && btDone(k)){ const g = S.goalSt; setTimeout(() => { if (S.goalSt === g && (S.quick || document.documentElement.classList.contains("dock-on"))){ S.goalSt = null; remember(); render(); } }, 300); }
     return; }
   if (d.fcrec){ S.fcRecOpen = S.fcRecOpen===+d.fcrec ? null : +d.fcrec; render(); return; }
   if (d.act==="btextra"){ S.btExtra = !S.btExtra; render(); return; }
@@ -3940,6 +3960,8 @@ document.addEventListener("click", e => {
   /* 맨 위·맨 아래로(제제 2026-11-24): 오른쪽 아래 버튼 */
   if (d.act==="scrolltop"){ scrollTo({top:0, behavior:"smooth"}); return; }
   if (d.act==="scrollbot"){ scrollTo({top:document.documentElement.scrollHeight, behavior:"smooth"}); return; }
+  if (d.act==="dockmin"){ S.dockMin = true; S.quick = null; try{ localStorage.setItem("fms-dockmin", "1"); }catch(e){} render(); return; }
+  if (d.act==="quick" && d.q==="goal" && dockOk()){ S.dockMin = false; S.quick = null; try{ localStorage.removeItem("fms-dockmin"); }catch(e){} render(); return; }
   if (d.act==="quick"){
     if (d.q==="memo" || d.q==="goal"){ const tgt = d.q==="memo" ? "date" : (S.guLast && S.guLast !== "rank" ? S.guLast : "goal");
       if (S.quick==="gu" && (d.q==="goal" || S.guTab===tgt)) S.quick = null; else { S.quick = "gu"; S.guTab = tgt; }
