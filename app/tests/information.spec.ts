@@ -101,7 +101,7 @@ test("넓은 화면에서 일반 옷을 다 만들면 목표치·개량 옵션 �
   await page.goto("./");
   await expect(page.locator("#quick .qdock")).toBeVisible();
   await expect(page.locator("#quick .qdock-c")).toHaveCount(2);
-  await expect(page.locator("#fab")).toBeHidden();
+  await expect(page.locator('#fab [data-q="goal"]')).toHaveAttribute("title", "닫기");  // 과녁 버튼이 그 자리에서 ×로
   await expect(page.locator('#quick [data-gutab="date"]')).toHaveCount(0);  // 날짜 탭 없음
   // 자격시험은 창 안에 그대로: 왼쪽 칸 위 [목표치 | 자격시험]
   await page.locator('#quick [data-gutab="exam"]').click();
@@ -109,7 +109,7 @@ test("넓은 화면에서 일반 옷을 다 만들면 목표치·개량 옵션 �
   await expect(page.locator('#quick .qdock-c').first()).toHaveAttribute("aria-label", "자격시험");
   await page.locator('#quick [data-gutab="goal"]').click();
   await expect(page.locator('#quick .qdock-c').first()).toHaveAttribute("aria-label", "목표치");
-  await page.locator('[data-act="dockmin"]').click();
+  await page.locator('#fab [data-q="goal"]').click();
   await expect(page.locator("#quick .qdock")).toHaveCount(0);
   await expect(page.locator('#fab [data-q="goal"]')).toBeVisible();
   await page.locator('#fab [data-q="goal"]').click();

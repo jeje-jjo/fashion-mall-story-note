@@ -1407,8 +1407,15 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root .bilegend .bi svg { stroke-width: 2.3; }
 
 /* 넓은 화면 반반 창(제제 2026-12-03): 일반 옷을 다 만든 뒤 목표치 | 개량 옵션을 나란히 */
-html.dock-on .fab { display: none; }
-:root:root:root #quick.dock { right: 14px; left: auto; bottom: 14px; width: min(1080px, calc(100vw - 72px - 28px)); max-height: none; height: min(64vh, 620px); overflow: hidden; padding: 0; }
+/* 열려 있으면 과녁 버튼(×)이 팝업 위에 보임: 닫기와 열기가 같은 자리(제제 2026-12-04). 위치(right·bottom)는 engine.js placeQuick이 버튼에 맞춰 넣음 */
+html:has(#quick:not([hidden])) #fab { z-index: 27; }
+:root:root #quick:not(.dock) .qpanel { padding-bottom: 54px; }
+:root:root .qdock-c:last-child { padding-bottom: 60px; }
+@media (max-width: 739px) { :root:root:root #quick:not(.dock) { max-height: calc(100dvh - 84px - 90px - env(safe-area-inset-bottom, 0px)); } }
+/* 팝업 안 직원·재료 고르기 칩을 자격시험 중급·상급 버튼과 같은 크기·글씨로 */
+:root:root:root #quick .qup .chips .chip.sm { padding: 0 8px; font-size: var(--t-meta); }
+:root:root:root #quick .qup .chips .chip b { font-size: inherit; }
+:root:root:root #quick.dock { right: 14px; left: auto; bottom: 14px; width: min(1080px, calc(100vw - 72px - 20px)); max-height: none; height: min(64vh, 620px); overflow: hidden; padding: 0; }
 :root:root:root #quick.dock .qdock { display: flex; flex-direction: column; height: 100%; padding: 0; margin: 0; }
 :root:root .qdock-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: var(--t-body); flex: none; }
 :root:root .qdock-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; flex: 1; min-height: 0; }

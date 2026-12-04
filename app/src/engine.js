@@ -2328,12 +2328,12 @@ function upFinder(bare, staffOnly){
     const si = S.upStaff ?? 0;
     const sel = multi ? (S.upStaffs.length ? S.upStaffs : [si]) : [si];
     const block = i => { const items = opts.map(o => ({label:o, v:val(o,i)})); return `<div class="upblk">${multi?`<div class="upname"><b>${esc(staff[i].name)}</b><span>${esc(staff[i].g)}</span></div>`:""}${groupLine(items)}<div class="hint" style="margin-top:4px">나머지 ${items.filter(x => x.v<=1).length}개 옵션은 +1</div></div>`; };
-    body = `<div class="chips" style="margin-top:10px">${staff.map((x,i) => `<button class="chip ${sel.includes(i)?"on":""}" data-upstaff="${i}" aria-pressed="${sel.includes(i)}">${esc(x.g)}<b>${esc(x.name)}</b></button>`).join("")}</div>
+    body = `<div class="chips" style="margin-top:10px">${staff.map((x,i) => `<button class="chip ${staffOnly?"sm":""} ${sel.includes(i)?"on":""}" data-upstaff="${i}" aria-pressed="${sel.includes(i)}">${esc(x.g)}<b>${esc(x.name)}</b></button>`).join("")}</div>
       <div style="margin-top:12px;display:flex;flex-direction:column;gap:${multi?14:0}px">${sel.map(block).join("")}</div>`;
   } else {
     const o = S.upOpt && DATA.up.rows[S.upOpt] ? S.upOpt : opts[0];
     const items = staff.map((x,i) => ({label:`${x.name} (${x.g})`, v:val(o,i)}));
-    body = `<div class="chips" style="margin-top:10px">${opts.map(k => `<button class="chip ${k===o?"on":""}" data-upopt="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+    body = `<div class="chips" style="margin-top:10px">${opts.map(k => `<button class="chip ${staffOnly?"sm":""} ${k===o?"on":""}" data-upopt="${esc(k)}">${esc(k)}</button>`).join("")}</div>
       <div style="margin-top:12px">${groupLine(items) || `<div class="hint">모든 직원이 +1이에요</div>`}<div class="hint" style="margin-top:6px">나머지 직원 ${items.filter(x => x.v<=1).length}명은 +1</div></div>`;
   }
   if (staffOnly) return `<div class="qup"><div class="fhead" style="margin:0;gap:8px"><span class="hint">${mode==="직원별" ? "직원을 골라요" : "재료를 골라요"}</span>${seg(["직원","재료"], mode==="직원별" ? "직원" : "재료", "upqmode")}</div>${body}</div>`;
@@ -3666,11 +3666,12 @@ function render(){
   document.documentElement.classList.toggle("dock-on", dock);
   if (qk) qk.classList.toggle("dock", dock);
   if (qk && dock){ const keep = [...qk.querySelectorAll(".qdock-c")].map(e => e.scrollTop);
-    qk.innerHTML = `<div class="qpanel qdock"><div class="qdock-h"><b>목표치 · 개량 옵션</b><button type="button" class="chip sm" data-act="dockmin">접기</button></div>
+    qk.innerHTML = `<div class="qpanel qdock">
       <div class="qdock-b"><section class="qdock-c" aria-label="${dkLeft === "exam" ? "자격시험" : "목표치"}">${dkExam ? `<div class="seg qdock-tabs">${[["goal","목표치"],["exam","자격시험"]].map(([k, l]) => `<button type="button" class="${dkLeft===k?"on":""}" data-gutab="${k}" aria-pressed="${dkLeft===k}">${l}</button>`).join("")}</div>` : ""}${dkLeft === "exam" ? examPanel() : goalPanel()}</section><section class="qdock-c" aria-label="개량 옵션">${upFinder(true, true)}</section></div></div>`;
     qk.hidden = false; qk.querySelectorAll(".qdock-c").forEach((e, i) => { e.scrollTop = keep[i] || 0; }); }
   else if (qk){ qk.innerHTML = S.quick ? `<div class="qpanel">${S.quick==="rank" ? rankPanel() : guTabs() + (S.guTab === "rank" ? rankPanel() : S.guTab === "date" ? gameDatePanel() + homeMemo(true) : S.guTab === "exam" ? examPanel() : (S.guTab || "goal") === "up" ? upFinder(true, true) : goalPanel())}</div>` : ""; qk.hidden = !S.quick; }
   document.querySelectorAll("#fab [data-q]").forEach(b => { const q = b.dataset.q, on = S.quick==="gu" ? q==="goal" : S.quick===q; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); });
+  fabSync(); placeQuick();
   const rp = $("#recentPanel"); if (rp){ rp.innerHTML = S.recentOpen ? recentPanel() : ""; rp.hidden = !S.recentOpen; }
   $("#recentBtn")?.classList.toggle("on", !!S.recentOpen); $("#recentBtn")?.setAttribute("aria-expanded", !!S.recentOpen);
   window.__prefsApply?.();
@@ -3721,6 +3722,18 @@ const dockWide = typeof matchMedia === "function" ? matchMedia("(min-width: 740p
 const dockOk = () => !!dockWide?.matches && DATA.clo.length > 0 && DATA.clo.every(c => isSp(c) || isAcc(c) || cloDone(c));
 try{ S.dockMin = localStorage.getItem("fms-dockmin") === "1"; }catch(e){}
 dockWide?.addEventListener?.("change", () => render());
+/* 팝업·반반 창의 닫기 = 과녁 버튼 그 자리(제제 2026-12-04): 열려 있으면 과녁 버튼이 ×로 바뀌고(같은 버튼이라 위치가 똑같음),
+   팝업은 그 버튼을 조금 넉넉히(8px) 감싸는 자리에 오른쪽 아래 모퉁이를 둔다. 버튼 위치는 디자인·기기마다 달라서 재서 맞춤 */
+const FAB_GOAL = document.querySelector('#fab [data-q="goal"]'), FAB_GOAL_IC = FAB_GOAL ? FAB_GOAL.innerHTML : "";
+const FAB_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+function fabSync(){ if (!FAB_GOAL) return; const qk = $("#quick"), open = !!qk && !qk.hidden;
+  if ((FAB_GOAL.dataset.x === "1") !== open){ FAB_GOAL.dataset.x = open ? "1" : ""; FAB_GOAL.innerHTML = open ? FAB_X : FAB_GOAL_IC; }
+  FAB_GOAL.classList.toggle("on", open); FAB_GOAL.setAttribute("aria-expanded", open); FAB_GOAL.title = open ? "닫기" : "날짜 · 랭크 · 목표치 · 개량 옵션"; }
+function placeQuick(){ const qk = $("#quick"); if (!qk || qk.hidden || !FAB_GOAL) return;
+  const r = FAB_GOAL.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight; if (!r.width) return;
+  qk.style.right = Math.max(4, Math.round(W - (r.left + FAB_GOAL.offsetWidth) - 8)) + "px"; qk.style.bottom = Math.max(4, Math.round(H - (r.top + FAB_GOAL.offsetHeight) - 8)) + "px";
+  qk.style.left = W < 740 ? qk.style.right : ""; }  /* 휴대폰은 좌우 여백을 같게 */
+addEventListener("resize", placeQuick);
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
 document.addEventListener("click", e => {
   if (!S.quick || e.target.closest("#quick,#fab")) return;
@@ -3728,6 +3741,7 @@ document.addEventListener("click", e => {
   if (dockOk() && !S.dockMin){ S.quick = null; render(); return; }  /* 날짜·랭크 팝업을 닫으면 반반 창으로 돌아간다 */
   S.quick = null; const qk = $("#quick"); if (qk) qk.hidden = true;
   document.querySelectorAll("#fab [data-q]").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); });
+  fabSync();
 }, true);
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
@@ -3966,6 +3980,9 @@ document.addEventListener("click", e => {
   if (d.act==="scrolltop"){ scrollTo({top:0, behavior:"smooth"}); return; }
   if (d.act==="scrollbot"){ scrollTo({top:document.documentElement.scrollHeight, behavior:"smooth"}); return; }
   if (d.act==="dockmin"){ S.dockMin = true; S.quick = null; try{ localStorage.setItem("fms-dockmin", "1"); }catch(e){} render(); return; }
+  /* 열려 있을 때 과녁 버튼(×) = 닫기. 반반 창이면 접기, 팝업이면 닫기 */
+  if (d.act==="quick" && d.q==="goal" && document.documentElement.classList.contains("dock-on")){ S.dockMin = true; S.quick = null; try{ localStorage.setItem("fms-dockmin", "1"); }catch(e){} render(); return; }
+  if (d.act==="quick" && d.q==="goal" && S.quick){ S.quick = null; render(); return; }
   if (d.act==="quick" && d.q==="goal" && dockOk()){ S.dockMin = false; S.quick = null; try{ localStorage.removeItem("fms-dockmin"); }catch(e){} render(); return; }
   if (d.act==="quick"){
     if (d.q==="memo" || d.q==="goal"){ const tgt = d.q==="memo" ? "date" : (S.guLast && S.guLast !== "rank" ? S.guLast : "goal");
