@@ -1676,12 +1676,14 @@ function viewClo(){
   /* 정렬: 신규 손님 있는 옷 먼저 > 장르 순서 > 원래 순서 */
   const catOrder = Object.fromEntries(cats.map((k,i) => [k,i]));
   /* 특수옵션 옷은 언제나 일반 옷보다 위(제제 2026-11-19). 특수옵션 안에서는 매장·신규 손님·챌린지·손님 요청이 붙은 옷 먼저(많은 순), 그다음 특수옵션별 */
-  const spPrio = new Map(rows.filter(isSp).map(c => { const o = optOf(c); return [c.id, (o.guest?1:0) + (o.likeType==="신규 매장"?1:0) + (battleOf(c) >= 0 ? 1 : 0) + (DATA.coord.some(r => coordHasClo(r, c)) ? 1 : 0)]; }));
   /* 묶음 순서(제제 2026-12-02): 추가옵션 → 손님 요청 → 코디 세트 즐겨찾기(★) → 전투 추천 → 일반. 보기 버튼은 보일지 말지만 정함 */
   const tier = c => isOptKind(c) ? 0 : isReqKind(c) ? 1 : isFavKind(c) ? 2 : 3;
+/* 묶음 안 순서(제제 2026-12-04): 아이콘 순서 그대로 신규 손님 → 시설 잠금 해제 → 손님 요청 → 전투 마네킹 → 일반.
+     특수옵션을 여러 개 골라도 이 순서가 먼저고(전에는 붙은 표시 '개수'가 많은 순이라 어긋났음), 그다음 특수옵션별 → 장르 → 번호 */
+  const bRank = new Map(rows.map(c => { const ks = cloBadgeData(c).map(x => x[0]); return [c.id, ks.includes("guest") ? 0 : ks.includes("unlock") ? 1 : ks.includes("req") ? 2 : ks.includes("mq") ? 3 : 4]; }));
   rows = [...rows].sort((a,b) => (tier(a) - tier(b)) || (isSp(b) - isSp(a))
-    || (isSp(a) ? (spPrio.get(b.id) - spPrio.get(a.id)) || (SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o))
-               : ((optOf(b).guest?1:0) - (optOf(a).guest?1:0)) || (catOrder[a.c]-catOrder[b.c]))
+    || (bRank.get(a.id) - bRank.get(b.id))
+    || (isSp(a) ? (SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o)) : (catOrder[a.c]-catOrder[b.c]))
     || a.id-b.id);
   /* 전투 리스트: 다른 조건은 그대로 두고 목록만 바꿔 보여 줌. 장르가 같은 옷 + 이 전투로 추천한 옷, 추천 → 맞는 조건 많은 순 */
   const btOn = false;  /* 전투는 도구 > 자료 > 전투로 옮김(제제 2026-11-19) */
