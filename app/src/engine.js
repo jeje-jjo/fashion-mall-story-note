@@ -3671,11 +3671,11 @@ function render(){
   { const ub = document.querySelector('#fab [data-q="up"]'); if (ub) ub.hidden = true; if (S.quick === "up"){ S.quick = "goal"; S.guTab = "up"; } }
   /* 날짜·목표치·개량 옵션을 한 창의 탭으로(제제 2026-11-19: 달 바꾸고 바로 목표치·개량 옵션을 봄). 달력 버튼 = 날짜 탭, 과녁 버튼 = 목표치/개량 옵션 */
   /* 오른쪽 아래 버튼은 하나만(제제 2026-11-24): 날짜·랭크·목표치·개량 옵션을 한 창의 탭으로 */
-  if (S.quick === "memo"){ S.quick = "gu"; S.guTab = "date"; } else if (S.quick === "rank"){ S.quick = "rank"; } else if (S.quick === "goal"){ S.quick = "gu"; S.guTab = S.guTab || S.guLast || "goal"; }
-  if (S.guTab === "rank") S.guTab = "goal";
+  if (S.quick === "memo"){ S.quick = null; S.datePop = true; } else if (S.quick === "rank"){ S.quick = "rank"; } else if (S.quick === "goal"){ S.quick = "gu"; S.guTab = S.guTab || S.guLast || "goal"; }
+  if (S.guTab === "rank" || S.guTab === "date") S.guTab = "goal";  /* 날짜는 팝업에서 빼고 달력 탭 길게 누르기로(제제 2026-12-04) */
   document.querySelectorAll('#fab [data-q="memo"], #fab [data-q="rank"]').forEach(b => { b.hidden = true; });
   if (S.guTab === "exam" && examAllDone()) S.guTab = "goal";
-  const guTabs = () => `<div class="gutabs-wrap"><div class="seg wide gutabs">${[["date","날짜"],["goal","목표치"],["up","개량<span class=\"ph-x\"> 옵션</span>"], ...(examAllDone() ? [] : [["exam","자격<span class=\"ph-x\">시험</span>"]])].map(([k, l]) => `<button type="button" class="${(S.guTab || "goal") === k ? "on" : ""}" data-gutab="${k}" aria-pressed="${(S.guTab || "goal") === k}">${l}</button>`).join("")}</div></div>`;
+  const guTabs = () => `<div class="gutabs-wrap"><div class="seg wide gutabs">${[["goal","목표치"],["up","개량<span class=\"ph-x\"> 옵션</span>"], ...(examAllDone() ? [] : [["exam","자격<span class=\"ph-x\">시험</span>"]])].map(([k, l]) => `<button type="button" class="${(S.guTab || "goal") === k ? "on" : ""}" data-gutab="${k}" aria-pressed="${(S.guTab || "goal") === k}">${l}</button>`).join("")}</div></div>`;
   /* 넓은 화면 + 일반 옷(특수옵션·액세서리 제외) 100% 완료(제제 2026-12-03): 이 시점엔 개량하며 목표치를 계속 견줘 보므로,
      오른쪽 아래 버튼 대신 목표치 | 개량 옵션을 반반 나눈 창을 늘 띄운다(날짜 탭 없음). [접기]로 줄이면 버튼이 다시 나오고, 버튼을 누르면 다시 펼친다.
      아래 탭의 날짜·랭크를 누르면 그동안만 원래 팝업이 대신 보인다 */
@@ -3691,7 +3691,7 @@ function render(){
     qk.hidden = false; qk.querySelectorAll(".qdock-c").forEach((e, i) => { e.scrollTop = keep[i] || 0; }); }
   else if (qk){ qk.innerHTML = S.quick ? `<div class="qpanel">${S.quick==="rank" ? rankPanel() : guTabs() + (S.guTab === "rank" ? rankPanel() : S.guTab === "date" ? gameDatePanel() + homeMemo(true) : S.guTab === "exam" ? examPanel() : (S.guTab || "goal") === "up" ? upFinder(true, true) : goalPanel())}</div>` : ""; qk.hidden = !S.quick; }
   document.querySelectorAll("#fab [data-q]").forEach(b => { const q = b.dataset.q, on = S.quick==="gu" ? q==="goal" : S.quick===q; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); });
-  fabSync(); placeQuick();
+  fabSync(); placeQuick(); datePopSync();
   const rp = $("#recentPanel"); if (rp){ rp.innerHTML = S.recentOpen ? recentPanel() : ""; rp.hidden = !S.recentOpen; }
   $("#recentBtn")?.classList.toggle("on", !!S.recentOpen); $("#recentBtn")?.setAttribute("aria-expanded", !!S.recentOpen);
   window.__prefsApply?.();
@@ -3704,7 +3704,7 @@ function render(){
         /* 탭 줄 '다음 랭크'(제제 2026-11-24): 누르면 랭크 +1(그 랭크 옷본도 자동 선택), 10이 되면 사라짐 */
         const nx = Rk == null ? 0 : Rk + 1;
         return `<button type="button" class="tab-month tab-rank" data-rankset="${nx}" aria-label="지금 랭크 ${Rk ?? "안 정함"}, 누르면 랭크 ${nx}로"><span class="tic tm-ic"><b class="tr-k">R</b></span><span class="tm-l">${Rk == null ? "랭크" : `랭크 ${Rk}`} <b>▸</b></span></button>`; })()
-      + `<button type="button" class="tab-month" data-act="gdnext" aria-label="${esc(mLab)}, 누르면 다음 달로"><span class="tic tm-ic">${ICON.cal}</span><span class="tm-l">${esc(gd ? `${gd.m || 4}월` : "날짜")} <b>▸</b></span></button>`; }
+      + `<button type="button" class="tab-month" data-act="gdnext" aria-label="${esc(mLab)}, 누르면 다음 달로, 길게 누르면 날짜·메모"><span class="tic tm-ic">${ICON.cal}</span><span class="tm-l">${esc(gd ? `${gd.m || 4}월` : "날짜")} <b>▸</b></span></button>`; }
   /* 검색칸 오른쪽 끝 ×: 화면(#view) 밖의 검색칸만 여기서 감쌈(안은 위 html에서 이미 감쌈). 글씨가 있을 때만 보임 */
   document.querySelectorAll("input.search").forEach(el => { if (el.parentElement.classList.contains("swrap") || document.activeElement === el) return;
     const w = document.createElement("span"); w.className = "swrap"; el.replaceWith(w); w.appendChild(el);
@@ -3758,6 +3758,37 @@ function placeQuick(){ const qk = $("#quick"); if (!qk || !FAB_GOAL) return;
   qk.style.bottom = Math.max(4, Math.round(H - (r.top + FAB_GOAL.offsetHeight) - 8)) + "px";
   qk.style.right = Math.max(4, Math.round(W - (r.left + FAB_GOAL.offsetWidth) - 8)) + "px"; qk.style.left = qk.style.right; }  /* 휴대폰은 좌우 여백을 같게 */
 addEventListener("resize", () => { fabSync(); placeQuick(); });
+/* 날짜 말풍선(제제 2026-12-04): 날짜·메모는 팝업에서 빼고, 메인 탭의 달력 버튼을 1초 이상 길게 누르면 그 버튼 옆에 말풍선으로 뜬다.
+   짧게 누르면 전처럼 다음 달로. 내용은 예전 팝업의 날짜 탭 그대로(gameDatePanel + homeMemo). 바깥을 누르면 닫힘 */
+const DATE_POP = (() => { const e = document.createElement("div"); e.id = "datepop"; e.hidden = true; document.body.appendChild(e); return e; })();
+const dateBtn = () => document.querySelector('nav.tabs .tab-month[data-act="gdnext"]');
+function datePopSync(){
+  if (!S.datePop){ DATE_POP.hidden = true; DATE_POP.innerHTML = ""; return; }
+  const ae = document.activeElement, typing = ae && DATE_POP.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
+  if (!typing) DATE_POP.innerHTML = triIc(`<div class="qpanel">${gameDatePanel()}${homeMemo(true)}</div>`);  /* 적는 중에는 다시 그리지 않음 */
+  DATE_POP.hidden = false; datePopPlace(); }
+function datePopPlace(){ const b = dateBtn(); if (DATE_POP.hidden || !b) return;
+  const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, st = DATE_POP.style;
+  st.left = st.right = st.top = st.bottom = "";
+  if (W >= 740){ DATE_POP.dataset.side = "left"; st.left = Math.round(r.right + 14) + "px";
+    const h = DATE_POP.offsetHeight, top = Math.max(12, Math.min(H - h - 12, r.top + r.height / 2 - h / 2)); st.top = Math.round(top) + "px";
+    st.setProperty("--ar", Math.round(r.top + r.height / 2 - top) + "px"); }
+  else { DATE_POP.dataset.side = "bottom"; st.left = "8px"; st.right = "8px"; st.bottom = Math.round(H - r.top + 12) + "px";
+    st.setProperty("--ar", Math.round(r.left + r.width / 2 - 8) + "px"); } }
+addEventListener("resize", datePopPlace);
+{ let t = null, x0 = 0, y0 = 0, held = false;
+  const stop = () => { clearTimeout(t); t = null; };
+  document.addEventListener("pointerdown", e => { const b = e.target.closest?.('.tab-month[data-act="gdnext"]'); stop(); held = false; if (!b) return;
+    x0 = e.clientX; y0 = e.clientY;
+    t = setTimeout(() => { t = null; held = true; S.datePop = true; S.quick = null; try{ navigator.vibrate?.(12); }catch(_){ } render(); }, 1000); }, true);
+  document.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) stop(); }, true);
+  ["pointerup", "pointercancel"].forEach(k => document.addEventListener(k, stop, true));
+  /* 길게 눌러 말풍선을 띄운 손을 뗄 때 따라오는 클릭은 삼킨다(다음 달로 넘어가지 않게). 말풍선 바깥 클릭은 닫기 */
+  document.addEventListener("click", e => {
+    if (held){ held = false; if (e.target.closest?.('.tab-month[data-act="gdnext"]')){ e.stopPropagation(); e.preventDefault(); return; } }
+    if (S.datePop && !e.target.closest?.("#datepop")){ S.datePop = false; datePopSync(); }
+  }, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest?.('.tab-month[data-act="gdnext"]')) e.preventDefault(); }, true); }
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
 document.addEventListener("click", e => {
   if (!S.quick || e.target.closest("#quick,#fab")) return;

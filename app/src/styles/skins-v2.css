@@ -675,3 +675,13 @@ html:not(#_):not(#_):not(#_) :is(.ctools, .filter-toolbar) { --v-seg-h: 32px; }
   html:not(#_):not(#_):not(#_) :is(.ctools, .filter-toolbar) { --v-seg-h: 30px; }
   html:not(#_):not(#_):not(#_) .bilegend { font-size: 10.5px; gap: 4px 10px; }
 }
+
+/* 날짜 말풍선: 달력 탭을 길게 누르면 그 옆에(넓은 화면 = 오른쪽, 휴대폰 = 위) */
+html:not(#_):not(#_):not(#_) #datepop { position: fixed; z-index: 45; width: auto; max-width: 440px; overflow: visible; background: var(--v-pop-solid, var(--card)); color: var(--fg); border: 1px solid color-mix(in srgb, var(--blue) 40%, var(--line)); border-radius: 14px; box-shadow: 0 12px 34px rgba(40, 20, 25, .2); padding: 14px 16px; }
+html:not(#_):not(#_):not(#_) #datepop[hidden] { display: none; }
+html:not(#_):not(#_):not(#_) #datepop[data-side="left"] { width: 400px; }
+html:not(#_):not(#_):not(#_) #datepop .qpanel { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; max-height: min(66vh, 540px); overflow: auto; overscroll-behavior: contain; }  /* 꼬리가 잘리지 않게 스크롤은 안쪽에서 */
+html:not(#_):not(#_):not(#_) #datepop::after { content: ""; position: fixed; width: 12px; height: 12px; background: inherit; border: inherit; border-width: 0 1px 1px 0; }
+html:not(#_):not(#_):not(#_) #datepop[data-side="bottom"]::after { position: absolute; left: calc(var(--ar, 50%) - 6px); bottom: -7px; transform: rotate(45deg); }
+html:not(#_):not(#_):not(#_) #datepop[data-side="left"]::after { position: absolute; left: -7px; top: calc(var(--ar, 50%) - 6px); transform: rotate(135deg); }
+html:not(#_):not(#_):not(#_) nav.tabs .tab-month { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
