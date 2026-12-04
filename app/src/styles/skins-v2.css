@@ -685,3 +685,6 @@ html:not(#_):not(#_):not(#_) #datepop::after { content: ""; position: fixed; wid
 html:not(#_):not(#_):not(#_) #datepop[data-side="bottom"]::after { position: absolute; left: calc(var(--ar, 50%) - 6px); bottom: -7px; transform: rotate(45deg); }
 html:not(#_):not(#_):not(#_) #datepop[data-side="left"]::after { position: absolute; left: -7px; top: calc(var(--ar, 50%) - 6px); transform: rotate(135deg); }
 html:not(#_):not(#_):not(#_) nav.tabs .tab-month { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+
+/* 버튼 팝업(목표치·개량 옵션·자격시험)이 열리면 뒤 화면을 흐리게(제제 2026-12-04: 뒤 창과 비슷해 구분이 안 됨). 누르기는 그대로 통과(바깥 누르면 닫힘) */
+html:has(#quick:not([hidden])) body::after { content: ""; position: fixed; inset: 0; z-index: 25; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); background: color-mix(in srgb, var(--bg) 35%, transparent); }
