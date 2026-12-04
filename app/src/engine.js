@@ -3731,8 +3731,10 @@ function fabSync(){ if (!FAB_GOAL) return; const qk = $("#quick"), open = !!qk &
   FAB_GOAL.classList.toggle("on", open); FAB_GOAL.setAttribute("aria-expanded", open); FAB_GOAL.title = open ? "닫기" : "날짜 · 랭크 · 목표치 · 개량 옵션"; }
 function placeQuick(){ const qk = $("#quick"); if (!qk || qk.hidden || !FAB_GOAL) return;
   const r = FAB_GOAL.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight; if (!r.width) return;
-  qk.style.right = Math.max(4, Math.round(W - (r.left + FAB_GOAL.offsetWidth) - 8)) + "px"; qk.style.bottom = Math.max(4, Math.round(H - (r.top + FAB_GOAL.offsetHeight) - 8)) + "px";
-  qk.style.left = W < 740 ? qk.style.right : ""; }  /* 휴대폰은 좌우 여백을 같게 */
+  qk.style.bottom = Math.max(4, Math.round(H - (r.top + FAB_GOAL.offsetHeight) - 8)) + "px";
+  /* 왼쪽 메뉴 바가 있는 화면(740px 이상)은 버튼이 왼쪽 아래(제제 2026-12-04, 왼손잡이 + 아래 공간이 비어서): 팝업도 왼쪽 아래 모퉁이를 버튼에 맞춤 */
+  if (r.left + r.width / 2 < W / 2){ qk.style.left = Math.max(4, Math.round(r.left - 8)) + "px"; qk.style.right = "auto"; }
+  else { qk.style.right = Math.max(4, Math.round(W - (r.left + FAB_GOAL.offsetWidth) - 8)) + "px"; qk.style.left = W < 740 ? qk.style.right : ""; } }  /* 휴대폰은 좌우 여백을 같게 */
 addEventListener("resize", placeQuick);
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
 document.addEventListener("click", e => {
