@@ -865,9 +865,9 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root .filter-row.sp-row .optsp { margin-top: 0; border-top: 0; padding-top: 0; }
 
 /* 패션 체크 번호판: 지금 할 차례(완료한 것 다음 번호). 고른 칸(채움)과 겹치지 않게 강조색 테두리 + 점 */
-:root:root .numpad button.fcnext { box-shadow: inset 0 0 0 2px var(--blue); color: var(--blue-ink); font-weight: 800; position: relative; }
+:root:root .numpad button.fcnext { color: var(--blue-ink); font-weight: 800; position: relative; }  /* 테두리는 고른 표시 하나만, 지금 할 차례는 점으로(제제 2026-12-04) */
 :root:root .numpad button.fcnext::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
-:root:root .numpad button.fcnext.on { box-shadow: inset 0 0 0 2px var(--blue-ink); }
+
 
 /* 빠른 보기 > 자격시험: 장르 이름 + 중급·상급 체크만 */
 :root:root .exgrid { display: grid; grid-template-columns: 1fr; gap: 4px 16px; }
@@ -1339,9 +1339,9 @@ html:has(#quick:not([hidden])) #fab .fab-sc { visibility: hidden; }
 :root:root:root .fccard .check-overview .fact-rows dd { margin: 0; font-size: 13px; font-weight: 600; }
 
 /* 옷 줄 아이콘(제제 2026-12-02): 신규 손님·시설 잠금 해제·손님 요청·전투 마네킹. 채도 낮은 색 */
-:root:root { --bi-guest: #5677B0; --bi-unlock: #4E8A6B; --bi-req: #B65A80; --bi-mq: #A2753A; }
-:root:root[data-theme="dark"] { --bi-guest: #8EA8D6; --bi-unlock: #86BC9E; --bi-req: #DE93B2; --bi-mq: #D4A867; }
-@media (prefers-color-scheme: dark) { :root:root:not([data-theme="light"]) { --bi-guest: #8EA8D6; --bi-unlock: #86BC9E; --bi-req: #DE93B2; --bi-mq: #D4A867; } }
+:root:root { --bi-guest: #5677B0; --bi-unlock: #4E8A6B; --bi-req: #B65A80; --bi-mq: #A2753A; --bi-sp: #7A62B8; }
+:root:root[data-theme="dark"] { --bi-guest: #8EA8D6; --bi-unlock: #86BC9E; --bi-req: #DE93B2; --bi-mq: #D4A867; --bi-sp: #B7A4E6; }
+@media (prefers-color-scheme: dark) { :root:root:not([data-theme="light"]) { --bi-guest: #8EA8D6; --bi-unlock: #86BC9E; --bi-req: #DE93B2; --bi-mq: #D4A867; --bi-sp: #B7A4E6; } }
 :root:root .bi { display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; font-style: normal; }
 :root:root .bi svg { width: 15px; height: 15px; }
 :root:root .biicons { display: inline-flex; gap: 7px; align-items: center; margin-left: 8px; vertical-align: -3px; }

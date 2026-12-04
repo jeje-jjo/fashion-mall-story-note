@@ -417,8 +417,12 @@ function toast(msg, undo){
 /* 보상(옷본·재료·옵션·특수옵션)을 얻는 완료·승리를 체크하면 1초 뒤 의류 탭으로(제제 2026-11-19). 그 사이 취소하면 안 감 */
 let goCloT = null;
 /* 넘어가면 의류 목록이 보이게 목록 위치로 내림(제제 2026-11-27). 랭크를 올릴 때도 같은 동작 */
-function scrollCloList(){ const el = document.getElementById("clothesList"); if (!el) return;
-  const top = el.getBoundingClientRect().top + scrollY - 70; scrollTo({top: Math.max(0, top), behavior: "smooth"}); }
+function scrollCloList(){
+  const go = smooth => { const el = document.querySelector(".cloview-below") || document.getElementById("clothesList"); if (!el || S.tab !== "clo") return;
+    /* 움직임(위치 옮김 애니메이션) 도중에는 화면상 위치가 어긋나므로 문서 기준 위치(offsetTop)로 잰다 */
+    let top = -10; for (let e = el; e; e = e.offsetParent) top += e.offsetTop;
+    scrollTo({top: Math.max(0, top), behavior: smooth ? "smooth" : "instant"}); };
+  go(true); setTimeout(() => go(false), 600); }
 /* 바로 넘어가지 않고, 방금 뜬 안내에 [이동] 버튼을 붙임 → 누르면 의류 목록으로(제제 2026-11-27). 안내는 10초 동안 보임 */
 let goFn = null;
 function goCloSoon(still){ clearTimeout(goCloT);
@@ -521,7 +525,7 @@ const chipBtn = ([k,label,meta], cur, attr, key) => `<button class="chip ${isOn(
 const spBlock = (list, cur) => { const sp = list.filter(([k]) => SP_OPTS.includes(k)); if (!sp.length) return "";
   const all = sp.every(([k]) => cur.includes(k)), n = sp.filter(([k]) => cur.includes(k)).length;
   const fo = !!S.spFold;
-  return `<div class="optsp ${fo?"is-folded":""}"><div class="optsp-h"><span class="sublbl" style="margin:0">★ 특수옵션</span><span class="hint">${n}/${sp.length} 선택</span><button class="chip sm fold" data-act="spfold" aria-expanded="${!fo}">${fo?`<span class="ph-x">펼치기 </span>▾`:`<span class="ph-x">접기 </span>▴`}</button><button class="chip sm" data-act="spnone" ${n ? "" : "disabled"}>해제</button><button class="chip sm spchip ${all?"on":""}" data-act="spall" aria-pressed="${all}">전체</button></div>${fo ? "" : `<div class="chips cfoldchips is-expanded" aria-label="특수옵션 선택">${sp.map(x => chipBtn(x, cur, "copt", "opt")).join("")}</div>`}</div>`; };
+  return `<div class="optsp ${fo?"is-folded":""}"><div class="optsp-h"><span class="sublbl" style="margin:0">${biIcon("sp")}특수옵션</span><span class="hint">${n}/${sp.length} 선택</span><button class="chip sm fold" data-act="spfold" aria-expanded="${!fo}">${fo?`<span class="ph-x">펼치기 </span>▾`:`<span class="ph-x">접기 </span>▴`}</button><button class="chip sm" data-act="spnone" ${n ? "" : "disabled"}>해제</button><button class="chip sm spchip ${all?"on":""}" data-act="spall" aria-pressed="${all}">전체</button></div>${fo ? "" : `<div class="chips cfoldchips is-expanded" aria-label="특수옵션 선택">${sp.map(x => chipBtn(x, cur, "copt", "opt")).join("")}</div>`}</div>`; };
 
 const cloName = c => S.names.clo[c.id] || c.n;
 const cloRenamed = () => { const m = {}; DATA.clo.forEach(c => { const nn = S.names.clo[c.id]; if (nn && nn !== c.n) m[c.n] = nn; }); return m; };
@@ -684,10 +688,12 @@ const BI = {
   unlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 6.9-.9"/><path d="M12 15v2"/></svg>`,
   req: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg>`,
   mq: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l1.2 4.5L14.5 14h-5L7.8 8z"/><path d="M12 14v6M8.5 20.5h7"/></svg>`,
+  /* 특수옵션(제제 2026-12-04): 칩의 ★ 글자 대신, 옷 줄에 다른 표시들과 나란히 붙는 반짝이 아이콘 */
+  sp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15.5v5M16 18h5"/></svg>`,
 };
-const BI_C = {guest:"var(--bi-guest)", unlock:"var(--bi-unlock)", req:"var(--bi-req)", mq:"var(--bi-mq)"};
+const BI_C = {guest:"var(--bi-guest)", unlock:"var(--bi-unlock)", req:"var(--bi-req)", mq:"var(--bi-mq)", sp:"var(--bi-sp)"};
 const biIcon = k => `<i class="bi bi-${k}" style="color:${BI_C[k]}">${BI[k]}</i>`;
-const LEGEND = `<div class="legend bilegend"><span>${biIcon("guest")}신규 손님</span><span>${biIcon("unlock")}시설 잠금 해제</span><span>${biIcon("req")}손님 요청</span><span>${biIcon("mq")}전투 마네킹</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+const LEGEND = `<div class="legend bilegend"><span>${biIcon("guest")}신규 손님</span><span>${biIcon("unlock")}시설 잠금 해제</span><span>${biIcon("req")}손님 요청</span><span>${biIcon("mq")}전투 마네킹</span><span>${biIcon("sp")}특수옵션</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
 /* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
 function cloBadgeData(c){
   const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;
@@ -699,6 +705,7 @@ function cloBadgeData(c){
   /* 전투 마네킹 아이콘 = 내가 저장한 전투 세트(코디 → 코디 세트 → ⚔ 전투 세트, ui/btsets)에 넣은 옷만(제제 12-03). 추천 마네킹 [만듦]은 세지 않는다 */
   const mqs = (S.btSets || []).filter(b => (b.clothes || []).some(id => String(id) === String(c.id))).map(b => `전투 ${b.n} · ${b.g}`);
   if (mqs.length) out.push(["mq", "전투 마네킹", mqs.map(m => semTag("mq", esc(m))).join("")]);
+  if (isSp(c)) out.push(["sp", "특수옵션", semTag("sp", esc(c.o))]);
   return out;
 }
 const cloIcons = L => L.length ? `<span class="biicons">${L.map(([k, l]) => `<span title="${l}" aria-label="${l}">${biIcon(k)}</span>`).join("")}</span>` : "";
@@ -1673,7 +1680,7 @@ function viewClo(){
   /* 전부 골랐는지: 장르 전부, 옷본은 액세서리 빼고, 재료, 옵션은 특수옵션 빼고('없음'은 안 골라도 됨) */
   const needAll = (key, cur, skip) => { const av = (S.rowAvail[key] || []).filter(k => k!=="없음" && !skip(k)); return av.length > 0 && av.every(k => cur.includes(k)); };
   const allPicked = needAll("cat", S.cloCat, () => false) && needAll("pat", S.cloPat, k => k==="액세서리") && needAll("mat", S.cloMat, () => false) && needAll("opt", S.cloOpt, k => SP_OPTS.includes(k));
-  const optChips = [["전체","전체 옵션",rows.length], ...opts.map(([k,v]) => [k, SP_OPTS.includes(k) ? "★ "+k : k, v])];
+  const optChips = [["전체","전체 옵션",rows.length], ...opts.map(([k,v]) => [k, k, v])];
   if (S.cloOpt.length) rows = rows.filter(c => S.cloOpt.includes(optName(c)));
   if (S.cloSt==="미완료") rows = rows.filter(c => !cloDone(c));
   if (S.cloSt==="완료") rows = rows.filter(c => cloDone(c));
@@ -3626,6 +3633,10 @@ function mqNotify(){
   if (undoFn && t.classList.contains("show")){ const el = $("#toastMsg"); if (!el.textContent.includes("마네킹 완성")) el.textContent += " · 마네킹 완성"; }
   else toast("마네킹 완성");
 }
+/* 접기·펼치기 표시(제제 2026-12-04): 작은 삼각형 글자(▴▾) 대신 또렷한 화살괄호 아이콘. 글자는 코드에 그대로 두고 그릴 때 바꿈 */
+const TRI_UP = '<svg class="tri-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+const TRI_DN = '<svg class="tri-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const triIc = h => h.replace(/▴/g, TRI_UP).replace(/▾/g, TRI_DN);
 let _mqNT = null;
 function render(){
   _optAll = null;
@@ -3633,7 +3644,7 @@ function render(){
   counts();
   const ae = document.activeElement;
   /* 검색칸 ×는 그릴 때 HTML에 같이 넣음(제제 2026-12-02): 그린 뒤 DOM에서 감싸면 입력 중인 칸이 옮겨져 키보드가 내려가던 문제 */
-  const html = `<div class="stack">${({fac:viewFac,clo:viewClo,coord:viewCoord,tool:viewTool})[S.tab]()}</div>`
+  const html = triIc(`<div class="stack">${({fac:viewFac,clo:viewClo,coord:viewCoord,tool:viewTool})[S.tab]()}</div>`)
     .replace(/<input class="search"[^>]*>/g, m => `<span class="swrap">${m}<button type="button" class="sclear" data-act="sclear" aria-label="검색어 지우기">×</button></span>`);
   const view = $("#view");
   window.__fx?.before();  /* v2 디자인 움직임: 다시 그리기 전 상태 기억(ui/motion.ts) */
@@ -3708,7 +3719,7 @@ function sumHtml(){
   /* 의류는 위에 붙는 요약줄 안 띄움(제제 2026-11-19: 정신없음) */
   if (S.tab==="clo" || S.tab==="fac") return "";  /* 시설도(제제 2026-11-19) */
   if (false){
-    const cs = [...S.cloCat.map(v => chip("ccat", v, v)), ...S.cloPat.map(v => chip("cpat", v, v)), ...S.cloMat.map(v => chip("cmat", v, v)), ...S.cloOpt.map(v => chip("copt", v, (SP_OPTS.includes(v)?"★ ":"")+v))];
+    const cs = [...S.cloCat.map(v => chip("ccat", v, v)), ...S.cloPat.map(v => chip("cpat", v, v)), ...S.cloMat.map(v => chip("cmat", v, v)), ...S.cloOpt.map(v => chip("copt", v, v))];
     const bt = S.cloBt != null && DATA.battles[S.cloBt] ? `<button class="chip sm on" data-cbt="${S.cloBt}">${esc(bShort(S.cloBt))} ×</button>` : "";
     if (!cs.length && !bt) return "";
     return `<div class="sum-chips">${cs.join("")}${bt}</div><button class="chip sm" data-act="sumtop">조건 ▴</button>`;
@@ -4053,8 +4064,9 @@ document.addEventListener("click", e => {
   if (d.ofac){ S.facOpen = S.facOpen===+d.ofac ? null : +d.ofac; render(); return; }
   if (d.cpat){ S.cloPat = pickChip(S.cloPat, d.cpat, "pat"); remember(); render(); return; }
   if (d.ccat){ S.cloCat = pickChip(S.cloCat, d.ccat, "cat"); remember(); render(); return; }
-  if (d.cmat){ S.cloMat = pickChip(S.cloMat, d.cmat, "mat"); remember(); render(); return; }
-  if (d.copt){ S.cloOpt = pickChip(S.cloOpt, d.copt, "opt"); remember(); render(); return; }
+  /* 재료·옵션을 고르면 목록 맨 위(특수옵션 아래)로 내려감(제제 2026-12-04). 끌 때와 [전체]는 그대로 */
+  if (d.cmat){ const n0 = S.cloMat.length; S.cloMat = pickChip(S.cloMat, d.cmat, "mat"); remember(); render(); if (d.cmat !== "전체" && S.cloMat.length > n0) scrollCloList(); return; }
+  if (d.copt){ const n0 = S.cloOpt.length; S.cloOpt = pickChip(S.cloOpt, d.copt, "opt"); remember(); render(); if (d.copt !== "전체" && S.cloOpt.length > n0) scrollCloList(); return; }
   if (d.slot){ const [act, key] = d.slot.split("|");
     if (act==="save"){
       if (key==="all"){ const all = Object.fromEntries(Object.entries(ROWF).map(([k,f]) => [k, [...S[f]]])); S.cloSlot = {...S.cloSlot, all, ...all}; toast("전체 선택을 저장했어요 · 줄마다 따로 불러올 수 있어요"); }
