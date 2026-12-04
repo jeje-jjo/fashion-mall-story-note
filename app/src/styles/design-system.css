@@ -1423,3 +1423,12 @@ html:has(#quick:not([hidden])) #fab { z-index: 27; }
 :root:root .qdock-c + .qdock-c { border-left: 1px solid var(--line); }
 
 :root:root .qdock-tabs { margin: 0 0 10px; }
+/* 자격시험 기준 점수 주석(줄 아래 작은 글씨): 중 파라미터/품질 · 상 파라미터/품질 */
+:root:root .exrow { border-bottom: 0; }
+:root:root .excell { border-bottom: 1px dashed var(--line); padding-bottom: 4px; }
+:root:root .exrow .exg { cursor: default; }
+:root:root .exnote { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: var(--t-meta); color: var(--fg2); font-variant-numeric: tabular-nums; line-height: 1.35; }
+:root:root .exnote .exn i { font-style: normal; font-weight: 700; color: var(--blue-ink); margin-right: 4px; }
+:root:root .exnote .exn em { font-style: normal; color: var(--fg3); margin: 0 2px; }
+:root:root .exnote .exn.done { color: var(--fg3); }
+:root:root .exnote .exn.done i { color: var(--fg3); }

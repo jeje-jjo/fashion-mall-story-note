@@ -1491,12 +1491,14 @@ function examPanel(){
       const last = r.p || r.q ? `지난 값 · 파라미터 ${esc(fmtN(r.p))} · 품질 ${esc(fmtN(r.q))}${r.t ? ` · ${new Date(r.t).toLocaleDateString("ko-KR", {month:"numeric", day:"numeric"})}` : ""}` : "아직 적은 값 없음";
       return `<div class="exin"><span class="exlv">${lv}급</span><label>파라미터<input class="field sm num exf" id="${id}-p" data-exreq="${esc(k)}" data-exf="p" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="next" value="${esc(D.p || "")}"></label><span class="exsep">/</span><label>품질<input class="field sm num exf" id="${id}-q" data-exreq="${esc(k)}" data-exf="q" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="done" value="${esc(D.q || "")}"></label></div><div class="exlast">${last}</div>`; };
     return `<div class="exdet">${line("중")}${line("상")}<div class="exsave"><button type="button" class="chip sm on" data-exsave="${esc(g)}">저장</button></div></div>`; };
-  const cell = g => { const o = S.examOpen === g;
-    return `<div class="excell ${o ? "open" : ""}"><div class="exrow ${examDone(g, "중") && examDone(g, "상") ? "done" : ""}"><button type="button" class="exg" data-exopen="${esc(g)}" aria-expanded="${o}">${esc(g)}</button>${btn(g, "중")}${btn(g, "상")}</div>${o ? det(g) : ""}</div>`; };
+  /* 기준 점수는 줄마다 주석처럼 늘 보이게(제제 2026-12-04): 거의 다 적어서 입력칸(장르 이름 눌러 펼치기)은 화면에서 뺌. 값은 ui/examreq 그대로 */
+  const note = g => { const R = S.examReq || {}, one = lv => { const r = R[examKey(g, lv)] || {}; return `<span class="exn ${examDone(g, lv) ? "done" : ""}"><i>${lv}</i>${r.p || r.q ? `${esc(fmtN(r.p))}<em>/</em>${esc(fmtN(r.q))}` : "-"}</span>`; };
+    return `<div class="exnote">${one("중")}${one("상")}</div>`; };
+  const cell = g => `<div class="excell"><div class="exrow ${examDone(g, "중") && examDone(g, "상") ? "done" : ""}"><span class="exg">${esc(g)}</span>${btn(g, "중")}${btn(g, "상")}</div>${note(g)}</div>`;
   /* 왼쪽 칸·오른쪽 칸을 따로 쌓아서, 한쪽을 펼쳐도 다른 쪽 줄이 벌어지지 않게. 휴대폰은 두 칸이 위아래로 이어짐 */
   const grid = (L, cls = "") => { if (!L.length) return ""; const h = Math.ceil(L.length / 2);
     return `<div class="exgrid ${cls}"><div class="excol">${L.slice(0, h).map(cell).join("")}</div><div class="excol">${L.slice(h).map(cell).join("")}</div></div>`; };
-  return `<div class="exampanel"><div class="fhead" style="margin:0 0 8px"><span class="sublbl" style="margin:0">자격시험</span><span class="hint">${n} / ${G.length * 2}</span></div>
+  return `<div class="exampanel"><div class="fhead" style="margin:0 0 8px"><span class="sublbl" style="margin:0">자격시험</span><span class="hint">${n} / ${G.length * 2} · 기준 = 파라미터 / 품질</span></div>
     ${grid(open)}${shut.length ? `<div class="exshut-h">아직 안 열린 장르 · 의류 장르에서 고르면 위로 올라가요</div>${grid(shut, "shut")}` : ""}${done.length ? `<div class="exshut-h">완료 ${done.length}</div>${grid(done, "fin")}` : ""}</div>`;
 }
 function setExam(k, on){ const cur = S.exams || []; if (on === cur.includes(k)) return; S.exams = on ? [...cur, k] : cur.filter(x => x !== k);
