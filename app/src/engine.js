@@ -3661,7 +3661,8 @@ function render(){
      오른쪽 아래 버튼 대신 목표치 | 개량 옵션을 반반 나눈 창을 늘 띄운다(날짜 탭 없음). [접기]로 줄이면 버튼이 다시 나오고, 버튼을 누르면 다시 펼친다.
      아래 탭의 날짜·랭크를 누르면 그동안만 원래 팝업이 대신 보인다 */
   /* 자격시험은 반반 창 안에 그대로 둔다(제제 2026-12-03): 다 체크하기 전까지 왼쪽 칸 위에 [목표치 | 자격시험] */
-  const dock = dockOk() && !S.dockMin && !(S.quick === "rank" || (S.quick === "gu" && S.guTab === "date"));
+  /* 12-04 다시: 늘 떠 있지 않고, 넓은 화면의 가운데 팝업 내용이 반반으로 바뀜(버튼으로 열고 닫음) */
+  const dock = dockOk() && S.quick === "gu" && S.guTab !== "date";
   const dkExam = dock && !examAllDone(), dkLeft = dkExam && S.guTab === "exam" ? "exam" : "goal";
   document.documentElement.classList.toggle("dock-on", dock);
   if (qk) qk.classList.toggle("dock", dock);
@@ -3726,21 +3727,22 @@ dockWide?.addEventListener?.("change", () => render());
    팝업은 그 버튼을 조금 넉넉히(8px) 감싸는 자리에 오른쪽 아래 모퉁이를 둔다. 버튼 위치는 디자인·기기마다 달라서 재서 맞춤 */
 const FAB_GOAL = document.querySelector('#fab [data-q="goal"]'), FAB_GOAL_IC = FAB_GOAL ? FAB_GOAL.innerHTML : "";
 const FAB_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>';
-function fabSync(){ if (!FAB_GOAL) return; const qk = $("#quick"), open = !!qk && !qk.hidden;
-  if ((FAB_GOAL.dataset.x === "1") !== open){ FAB_GOAL.dataset.x = open ? "1" : ""; FAB_GOAL.innerHTML = open ? FAB_X : FAB_GOAL_IC; }
+const fabWide = () => document.documentElement.clientWidth >= 740;
+function fabSync(){ if (!FAB_GOAL) return; const qk = $("#quick"), open = !!qk && !qk.hidden, x = open && !fabWide();
+  if ((FAB_GOAL.dataset.x === "1") !== x){ FAB_GOAL.dataset.x = x ? "1" : ""; FAB_GOAL.innerHTML = x ? FAB_X : FAB_GOAL_IC; }
   FAB_GOAL.classList.toggle("on", open); FAB_GOAL.setAttribute("aria-expanded", open); FAB_GOAL.title = open ? "닫기" : "날짜 · 랭크 · 목표치 · 개량 옵션"; }
-function placeQuick(){ const qk = $("#quick"); if (!qk || qk.hidden || !FAB_GOAL) return;
+function placeQuick(){ const qk = $("#quick"); if (!qk || !FAB_GOAL) return;
+  /* 넓은 화면(왼쪽 메뉴 바)은 가운데 팝업이라 CSS가 자리를 잡음 */
+  if (fabWide()){ qk.style.left = qk.style.right = qk.style.bottom = ""; return; }
+  if (qk.hidden) return;
   const r = FAB_GOAL.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight; if (!r.width) return;
   qk.style.bottom = Math.max(4, Math.round(H - (r.top + FAB_GOAL.offsetHeight) - 8)) + "px";
-  /* 왼쪽 메뉴 바가 있는 화면(740px 이상)은 버튼이 왼쪽 아래(제제 2026-12-04, 왼손잡이 + 아래 공간이 비어서): 팝업도 왼쪽 아래 모퉁이를 버튼에 맞춤 */
-  if (r.left + r.width / 2 < W / 2){ qk.style.left = Math.max(4, Math.round(r.left - 8)) + "px"; qk.style.right = "auto"; }
-  else { qk.style.right = Math.max(4, Math.round(W - (r.left + FAB_GOAL.offsetWidth) - 8)) + "px"; qk.style.left = W < 740 ? qk.style.right : ""; } }  /* 휴대폰은 좌우 여백을 같게 */
-addEventListener("resize", placeQuick);
+  qk.style.right = Math.max(4, Math.round(W - (r.left + FAB_GOAL.offsetWidth) - 8)) + "px"; qk.style.left = qk.style.right; }  /* 휴대폰은 좌우 여백을 같게 */
+addEventListener("resize", () => { fabSync(); placeQuick(); });
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
 document.addEventListener("click", e => {
   if (!S.quick || e.target.closest("#quick,#fab")) return;
-  if (document.documentElement.classList.contains("dock-on")) return;
-  if (dockOk() && !S.dockMin){ S.quick = null; render(); return; }  /* 날짜·랭크 팝업을 닫으면 반반 창으로 돌아간다 */
+  document.documentElement.classList.remove("dock-on");
   S.quick = null; const qk = $("#quick"); if (qk) qk.hidden = true;
   document.querySelectorAll("#fab [data-q]").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); });
   fabSync();
@@ -3983,9 +3985,7 @@ document.addEventListener("click", e => {
   if (d.act==="scrollbot"){ scrollTo({top:document.documentElement.scrollHeight, behavior:"smooth"}); return; }
   if (d.act==="dockmin"){ S.dockMin = true; S.quick = null; try{ localStorage.setItem("fms-dockmin", "1"); }catch(e){} render(); return; }
   /* 열려 있을 때 과녁 버튼(×) = 닫기. 반반 창이면 접기, 팝업이면 닫기 */
-  if (d.act==="quick" && d.q==="goal" && document.documentElement.classList.contains("dock-on")){ S.dockMin = true; S.quick = null; try{ localStorage.setItem("fms-dockmin", "1"); }catch(e){} render(); return; }
   if (d.act==="quick" && d.q==="goal" && S.quick){ S.quick = null; render(); return; }
-  if (d.act==="quick" && d.q==="goal" && dockOk()){ S.dockMin = false; S.quick = null; try{ localStorage.removeItem("fms-dockmin"); }catch(e){} render(); return; }
   if (d.act==="quick"){
     if (d.q==="memo" || d.q==="goal"){ const tgt = d.q==="memo" ? "date" : (S.guLast && S.guLast !== "rank" ? S.guLast : "goal");
       if (S.quick==="gu" && (d.q==="goal" || S.guTab===tgt)) S.quick = null; else { S.quick = "gu"; S.guTab = tgt; }

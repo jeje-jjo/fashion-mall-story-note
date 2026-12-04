@@ -89,7 +89,7 @@ test("도구 진행: 달 기록이 있으면 흐름 그래프가 나오고, 짚�
   expect(errors).toEqual([]);
 });
 
-test("넓은 화면에서 일반 옷을 다 만들면 목표치·개량 옵션 반반 창이 버튼 대신 나온다", async ({ page }) => {
+test("넓은 화면에서 일반 옷을 다 만들면 가운데 팝업이 목표치·개량 옵션 반반으로 나온다", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.setViewportSize({ width: 1280, height: 820 });
@@ -99,25 +99,30 @@ test("넓은 화면에서 일반 옷을 다 만들면 목표치·개량 옵션 �
     (window as any).__mockSeed = seed;
   });
   await page.goto("./");
+  const goal = page.locator('#fab [data-q="goal"]');
+  await expect(page.locator("#quick .qdock")).toHaveCount(0);  // 늘 떠 있지 않고 버튼으로 엶
+  await goal.click();
   await expect(page.locator("#quick .qdock")).toBeVisible();
   await expect(page.locator("#quick .qdock-c")).toHaveCount(2);
-  await expect(page.locator('#fab [data-q="goal"]')).toHaveAttribute("title", "닫기");  // 과녁 버튼이 그 자리에서 ×로
+  await expect(goal).toHaveClass(/on/);  // 열려 있으면 고른 색
   await expect(page.locator('#quick [data-gutab="date"]')).toHaveCount(0);  // 날짜 탭 없음
   // 자격시험은 창 안에 그대로: 왼쪽 칸 위 [목표치 | 자격시험]
   await page.locator('#quick [data-gutab="exam"]').click();
-  await expect(page.locator("#quick .qdock")).toBeVisible();
   await expect(page.locator('#quick .qdock-c').first()).toHaveAttribute("aria-label", "자격시험");
   await page.locator('#quick [data-gutab="goal"]').click();
   await expect(page.locator('#quick .qdock-c').first()).toHaveAttribute("aria-label", "목표치");
-  await page.locator('#fab [data-q="goal"]').click();
-  await expect(page.locator("#quick .qdock")).toHaveCount(0);
-  await expect(page.locator('#fab [data-q="goal"]')).toBeVisible();
-  await page.locator('#fab [data-q="goal"]').click();
+  // 버튼을 다시 누르면 닫힘, 바깥을 눌러도 닫힘
+  await goal.click();
+  await expect(page.locator("#quick")).toBeHidden();
+  await goal.click();
   await expect(page.locator("#quick .qdock")).toBeVisible();
-  // 좁은 화면에서는 전처럼 버튼
+  await page.mouse.click(1270, 10);
+  await expect(page.locator("#quick")).toBeHidden();
+  // 좁은 화면에서는 전처럼 탭이 있는 팝업
   await page.setViewportSize({ width: 390, height: 844 });
+  await goal.click();
   await expect(page.locator("#quick .qdock")).toHaveCount(0);
-  await expect(page.locator('#fab [data-q="goal"]')).toBeVisible();
+  await expect(page.locator("#quick .gutabs")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -646,8 +646,12 @@ html:not(#_):not(#_):not(#_) .cfoldchips .chip[data-next]:not(.on)::before { con
 /* 시설 줄의 넣은 아이템(✓)이 너무 옅어서 색만 진하게(제제 2026-12-03). 메인 색과 무관한 초록(--green)이라 모든 디자인·메인 색에서 같았음 */
 html:not(#_):not(#_):not(#_) .rowpills button.pill.need { background: color-mix(in srgb, var(--green) 26%, var(--card)); border-color: color-mix(in srgb, var(--green) 75%, var(--line)); color: color-mix(in srgb, var(--green) 70%, var(--fg)); }
 
-/* 왼쪽 메뉴 바가 있는 화면에서는 떠 있는 버튼(위·아래·과녁)도 왼쪽 아래로(제제 2026-12-04: 왼손잡이, 메뉴가 왼쪽이라 아래가 빔). 휴대폰은 그대로 오른쪽 */
+/* 왼쪽 메뉴 바가 있는 화면(제제 2026-12-04): 떠 있는 버튼(위·아래·과녁)을 메뉴 바 맨 아래에 붙이고(모양은 그대로),
+   팝업은 화면 가운데에 띄운다. 닫기 = 바깥 누르기 또는 고른 색이 된 과녁 버튼 다시 누르기. 휴대폰은 그대로(오른쪽 아래 + ×) */
 @media (min-width: 740px) {
-  html:not(#_):not(#_):not(#_) .fab { left: calc(72px + 14px); right: auto; }
-  html:not(#_):not(#_):not(#_) #quick { transform-origin: 0 100%; }
+  html:not(#_):not(#_):not(#_) .fab { left: 16px; right: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 41; }
+  html:not(#_):not(#_):not(#_) #quick { inset: 0 0 0 72px; margin: auto; width: min(560px, calc(100vw - 72px - 48px)); height: fit-content; max-height: min(80vh, 760px); transform-origin: 50% 50%; }
+  html:not(#_):not(#_):not(#_) #quick.dock { width: min(1080px, calc(100vw - 72px - 48px)); height: min(76vh, 680px); max-height: none; }
+  html:not(#_):not(#_):not(#_) #quick .qpanel, html:not(#_):not(#_):not(#_) #quick .qdock-c { padding-bottom: 16px; }
+  html:not(#_):not(#_):not(#_):has(#quick:not([hidden])) #fab .fab-sc { visibility: visible; }
 }
