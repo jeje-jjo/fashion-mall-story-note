@@ -655,3 +655,7 @@ html:not(#_):not(#_):not(#_) .rowpills button.pill.need { background: color-mix(
   html:not(#_):not(#_):not(#_) #quick .qpanel, html:not(#_):not(#_):not(#_) #quick .qdock-c { padding-bottom: 16px; }
   html:not(#_):not(#_):not(#_):has(#quick:not([hidden])) #fab .fab-sc { visibility: visible; }
 }
+
+/* 안내에 버튼이 셋(옵션 해제·코디로 이동·되돌리기)이면 글을 윗줄에, 버튼을 아랫줄에(제제 2026-12-04) */
+html:not(#_):not(#_):not(#_) .toast.tri { flex-wrap: wrap; row-gap: 8px; justify-content: flex-end; }
+html:not(#_):not(#_):not(#_) .toast.tri #toastMsg { flex: 1 0 100%; }

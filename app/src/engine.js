@@ -408,8 +408,8 @@ function setSync(on, txt){ if (window.__FMS_PREVIEW__) txt = "미리보기"; con
 let undoFn = null, toastT = null;
 function toast(msg, undo){
   if (S.sheet && S.sheet.kind!=="fc" && S.sheet.kind!=="clo" && S.sheet.kind!=="coord"){ S.sheet = null; render(); }
-  $("#toastMsg").textContent = msg; undoFn = undo; $("#toast").classList.remove("cheer");
-  $("#toastUndo").hidden = !undo; goFn = null; $("#toastGo").hidden = true;
+  $("#toastMsg").textContent = msg; undoFn = undo; $("#toast").classList.remove("cheer", "tri");
+  $("#toastUndo").hidden = !undo; goFn = null; $("#toastGo").hidden = true; altFn = null; $("#toastAlt").hidden = true;
   const t=$("#toast"); t.classList.toggle("solo", !undo); t.classList.add("show");  /* 되돌리기 없는 안내는 글 길이에 맞춘 작은 알약(제제 2026-11-25) */
   /* 되돌리기가 있는 안내는 10초(제제 2026-11-19). 새 안내가 오면 앞 것은 바로 바뀜 */
   clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), undo ? 10000 : 3200);
@@ -428,6 +428,11 @@ function goCloSoon(still){ clearTimeout(goCloT);
 /* 안내창 오른쪽 버튼 하나(이동·옵션 해제 등). 방금 뜬 안내에 붙이고 10초 보임 */
 function toastAct(label, fn){ goFn = fn; const g = $("#toastGo"); g.textContent = label; g.hidden = false;
   const t = $("#toast"); t.classList.remove("solo"); t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 10000); }
+/* 둘째 버튼(제제 2026-12-04): 전투 세트 완료 + 특수옵션일 때 [옵션 해제]를 [코디로 이동] 옆에 같이. 눌러도 안내는 남아서 이어서 이동할 수 있음 */
+let altFn = null;
+function toastAlt(label, fn){ altFn = fn; const g = $("#toastAlt"); g.textContent = label; g.hidden = false; $("#toast").classList.add("tri"); }
+$("#toastAlt").onclick = () => { const f = altFn; altFn = null; $("#toastAlt").hidden = true; f && f();
+  clearTimeout(toastT); toastT = setTimeout(() => $("#toast").classList.remove("show"), 10000); };
 $("#toastGo").onclick = () => { $("#toast").classList.remove("show"); const f = goFn; goFn = null; f && f(); };
 $("#toastUndo").onclick = () => { $("#toast").classList.remove("show"); undoFn && undoFn(); };
 
@@ -763,7 +768,8 @@ function toggleClo(id, silent){
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
   /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
   if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
-    toastAct("코디로 이동", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); }); }
+    toastAct("코디로 이동", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); });
+    if (to && o && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
   else if (!silent && to && o && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
     toastAct("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`${SP_OPTS.includes(o) ? "★ " : ""}${o} 옵션 선택 해제`); });
 }
