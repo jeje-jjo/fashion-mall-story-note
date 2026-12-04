@@ -1721,6 +1721,12 @@ function viewClo(){
     const R = curRank(), steps = (DATA.rankPlan || []).filter(p => p.rank != null);
     const tgtOf = L => { const t = {cat: [], pat: [], mat: [], opt: []}; L.forEach(st => { const x = nextTargets(st, S.rowAvail); for (const k of ["cat", "pat", "mat", "opt"]) t[k].push(...x[k]); }); return t; };
     const curT = tgtOf(R != null ? steps.filter(p => gRank(p.rank) <= R) : []), nextT = tgtOf(rankStep ? [rankStep] : []);
+    /* 옷본·재료·옵션은 '칩 순서 = 열리는 순서'라서(랭크 사이에 패션 체크 보상으로 열리는 스키니 같은 것이 끼어 있음),
+       현재 = 다음 랭크에서 처음 열리는 것 바로 앞까지 전부, 다음 = 그다음 랭크에서 처음 열리는 것 바로 앞까지 전부(제제 2026-12-04) */
+    { const sorted = [...steps].sort((a, b) => a.rank - b.rank), after = rankStep ? sorted.find(p => p.rank > rankStep.rank) : null;
+      const prefix = (key, st) => { const av = (S.rowAvail[key] || []).filter(k => !(key === "opt" && SP_OPTS.includes(k))); if (!st) return av;
+        const ix = nextTargets(st, S.rowAvail)[key].map(k => av.indexOf(k)).filter(i => i >= 0); return ix.length ? av.slice(0, Math.min(...ix)) : []; };
+      if (R != null) for (const key of ["pat", "mat", "opt"]){ curT[key].push(...prefix(key, rankStep)); if (rankStep) nextT[key].push(...prefix(key, after)); } }
     const hasCur = R != null || (S.cloCat || []).length > 0 || (S.cloPat || []).length > 0 || (S.cloMat || []).length > 0 || sel.length > 0, nextG = rankStep ? rankStep.genre : null;
     const nm = S.needMode === "next" && rankStep ? "next" : S.needMode === "cur" && hasCur ? "cur" : "all";
     const openSet = (key, sel) => { if (!(sel || []).length) return null; return new Set([...sel, ...curT[key], ...(nm === "next" ? nextT[key] : [])]); };
