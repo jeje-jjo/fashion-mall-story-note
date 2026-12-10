@@ -3258,6 +3258,9 @@ const moneyG = v => { let t = String(v ?? "").replace(/¥\s?([\d,]+)/g, "$1G"); 
 const REF_GROUPS = [["옷", ["x_clothes","x_recipes","x_sales_avg","x_sales_guests","site_grades","site_formulas"]], ["코디·요청", ["x_outfit_sets","x_coord_requests","x_fashion_checks","x_battles","x_codes"]],
   ["진행", ["x_unlock","site_exams","site_studies","site_skills","x_trophies","x_missions","site_clear_points","site_carryover_choices","site_fever","x_faq"]], ["가게·사람", ["x_chars","site_celebrities","site_uniforms","site_investments","site_sales_trips","site_items","site_goods","site_comment_replies","site_activities"]]];
 /* 시설 해금 흐름(제제 2026-11-17): 장르별 섹션 정할 때 보는 요약. 비율 = 크기(가로×세로) 지분, 소파·의자·인테리어 제외 */
+/* 해금 필요 포인트(제제 2026-12-10): 첫 시설 2P, 그다음부터 시설마다 1P씩 늘어남 → n번째 시설 = (n+1)P.
+   uflPts(a, b) = a번째까지 연 뒤 b번째까지 여는 데 드는 포인트 */
+const uflPts = (a, b) => b > a ? (b * (b + 3) - a * (a + 3)) / 2 : 0;
 function unlockFlowCard(F){
   const dot = g => `<i class="ufl-dot" style="background:${TYPE_COLOR[g] || "var(--fg3)"}"></i>`;
   const open = !!S.unlockRaw;
@@ -3274,12 +3277,12 @@ function unlockFlowCard(F){
   return `<section class="card ufl">
     <div class="sec-h"><h2>해금 흐름</h2><span>9회차 기록 · ${F.count}곳 ${F.total}칸</span></div>
     <p class="hint" style="margin:0 0 8px">옷을 만들면 손님이 여는 시설 순서예요. 비율은 크기 지분(1×1 = 1칸, 2×1 = 2칸, 2×2 = 4칸)이고, 소파·의자·인테리어는 뺐어요. 흐름은 5%씩 묶어 가장 많이 열린 장르로 이었어요.</p>
-    <div class="ufl-me"><div class="ufl-me-h"><b>지금 ${myPct}%</b><span class="hint">이번 회차 열린 시설 ${gotN}/${F.count}곳 · 크기 기준${curDec >= 0 ? ` · 지금 ${curDec * 10}~${curDec * 10 + 10}% 구간` : " · 다 열림"}${behind ? ` · 앞 구간에 아직 안 열린 시설 ${behind}곳` : ""}</span></div>
+    <div class="ufl-me"><div class="ufl-me-h"><b>지금 ${myPct}%</b><span class="hint">이번 회차 열린 시설 ${gotN}/${F.count}곳 · 크기 기준${curDec >= 0 ? ` · 지금 ${curDec * 10}~${curDec * 10 + 10}% 구간` : " · 다 열림"}${behind ? ` · 앞 구간에 아직 안 열린 시설 ${behind}곳` : ""}${gotN < F.count ? ` · 다음 시설 <b>${gotN + 2}P</b>(지금까지 ${nf0(uflPts(0, gotN))}P)` : ""}</span></div>
       <div class="ufl-me-bar"><span style="width:${myPct}%"></span></div>
       <div class="ufl-me-g">${Object.keys(TYPE_COLOR).filter(g => byG[g]).map(g => `<span>${dot(g)}${esc(g)} ${Math.round(byG[g][0] / byG[g][1] * 100)}%</span>`).join("")}</div></div>
     <div class="ufl-flow">${F.flow.map(([g, p], i) => `${i ? `<span class="ufl-arr">→</span>` : ""}<span class="ufl-step">${dot(g)}${esc(g)} <b>${p}%</b></span>`).join("")}</div>
     <div class="sublbl" style="margin:12px 0 6px">10% 구간별 장르 비중</div>
-    <div class="ufl-dec">${F.deciles.map((d, k) => `<div class="ufl-row ${k === curDec ? "cur" : ""} ${decDone[k][0] === decDone[k][1] ? "done" : ""}"><span class="ufl-k">${k * 10}~${k * 10 + 10}%<small>${decDone[k][0]}/${decDone[k][1]}</small></span><span class="ufl-bar">${d.map(([g, p]) => `<span style="flex:${p};background:${TYPE_COLOR[g] || "var(--fg3)"}" title="${esc(g)} ${p}%"></span>`).join("")}</span><span class="ufl-v">${d.map(([g, p]) => { const key = `${k}|${g}`, on = S.uflOpen === key; return `<button type="button" class="ufl-g ${on?"on":""}" data-ufl="${esc(key)}" aria-expanded="${on}">${esc(g)} ${p}% <span class="ufl-tri" aria-hidden="true">${on ? "▴" : "▾"}</span></button>`; }).join("")}</span>${(() => { const hit = d.find(([g]) => S.uflOpen === `${k}|${g}`); return hit ? `<div class="ufl-names">${dot(hit[0])}${(hit[2] || []).map(([n, id]) => `<span class="${isOpen(id) ? "op" : ""}">${isOpen(id) ? ICON.ok : ""}${esc(n)}</span>`).join("")}</div>` : ""; })()}</div>`).join("")}</div>
+    <div class="ufl-dec">${F.deciles.map((d, k) => `<div class="ufl-row ${k === curDec ? "cur" : ""} ${decDone[k][0] === decDone[k][1] ? "done" : ""}"><span class="ufl-k">${k * 10}~${k * 10 + 10}%<small>${decDone[k][0]}/${decDone[k][1]}</small>${(() => { const c0 = decDone.slice(0, k).reduce((a, x) => a + x[1], 0), c1 = c0 + decDone[k][1]; return `<small class="ufl-p" title="이 구간 시설 ${decDone[k][1]}곳을 여는 데 드는 포인트 · 여기까지 누적">+${nf0(uflPts(c0, c1))}P<i>누적 ${nf0(uflPts(0, c1))}</i></small>`; })()}</span><span class="ufl-bar">${d.map(([g, p]) => `<span style="flex:${p};background:${TYPE_COLOR[g] || "var(--fg3)"}" title="${esc(g)} ${p}%"></span>`).join("")}</span><span class="ufl-v">${d.map(([g, p]) => { const key = `${k}|${g}`, on = S.uflOpen === key; return `<button type="button" class="ufl-g ${on?"on":""}" data-ufl="${esc(key)}" aria-expanded="${on}">${esc(g)} ${p}% <span class="ufl-tri" aria-hidden="true">${on ? "▴" : "▾"}</span></button>`; }).join("")}</span>${(() => { const hit = d.find(([g]) => S.uflOpen === `${k}|${g}`); return hit ? `<div class="ufl-names">${dot(hit[0])}${(hit[2] || []).map(([n, id]) => `<span class="${isOpen(id) ? "op" : ""}">${isOpen(id) ? ICON.ok : ""}${esc(n)}</span>`).join("")}</div>` : ""; })()}</div>`).join("")}</div>
     ${F.rankGrid ? uflRankGrid(F.rankGrid, dot, isOpen) : ""}
     <button type="button" class="linkbtn" data-act="unlockraw" style="margin-top:10px" aria-expanded="${open}">${open ? "자세한 순서 접기" : "자세한 순서(묶지 않은 그대로) 보기"}</button>
     ${open ? `<div class="ufl-flow ufl-raw">${F.raw.map(([g, p], i) => `${i ? `<span class="ufl-arr">→</span>` : ""}<span class="ufl-step">${esc(g)} ${p}%</span>`).join("")}</div>` : ""}
@@ -3295,13 +3298,16 @@ function uflRankGrid(G, dot, isOpen){
     return has ? `<button type="button" class="ufr-c ${on?"on":""} ${p>=100?"full":""}" data-uflrk="${key}" aria-expanded="${on}" aria-label="랭크 ${k} ${esc(G.genres[i])} ${p}%, 새로 열린 시설 ${names.length}곳">${p}<i class="ufr-new" aria-hidden="true"></i></button>`
       : `<span class="ufr-c ${p?"":"zero"} ${p>=100?"full":""}">${p}</span>`; };
   const hit = op ? (() => { const [k, i] = op.split("|").map(Number); const c = G.rows[k]?.[1]?.[i]; return c && c[1].length ? [k, i, c[1]] : null; })() : null;
-  return `<div class="sublbl" style="margin:14px 0 6px">랭크별 장르 해금률 <span class="hint" style="margin:0">누적 %</span></div>
-    <div class="ufr" style="--n:${n}">
-      <div class="ufr-r ufr-h"><span class="ufr-k">랭크</span>${G.genres.map(g => `<span class="ufr-c">${dot(g)}<span class="ufr-g">${esc(UFL_SHORT[g] || g)}</span></span>`).join("")}</div>
-      ${G.rows.map(([k, cs]) => `<div class="ufr-r"><span class="ufr-k">${k}</span>${cs.map((c, i) => cell(k, i, c)).join("")}</div>${hit && hit[0] === k ? `<div class="ufl-names ufr-names">${dot(G.genres[hit[1]])}<b>랭크 ${k} · ${esc(G.genres[hit[1]])}</b>${hit[2].map(([nm, id]) => `<span class="${isOpen(id) ? "op" : ""}">${isOpen(id) ? ICON.ok : ""}${esc(nm)}</span>`).join("")}</div>` : ""}`).join("")}
-      <div class="ufr-r ufr-f"><span class="ufr-k">완성</span>${G.genres.map(g => `<span class="ufr-c">${G.full[g] ?? "—"}</span>`).join("")}</div>
+  /* 랭크마다 새로 열리는 시설 수 → 그 랭크에 드는 포인트와 누적 */
+  const cnt = G.rows.map(([, cs]) => cs.reduce((a, c) => a + c[1].length, 0)), cum = cnt.map((_, i) => cnt.slice(0, i + 1).reduce((a, b) => a + b, 0));
+  const pcell = i => `<span class="ufr-c ufr-p" title="새로 열리는 시설 ${cnt[i]}곳">${cnt[i] ? `+${nf0(uflPts(cum[i] - cnt[i], cum[i]))}` : "—"}<small>${nf0(uflPts(0, cum[i]))}</small></span>`;
+  return `<div class="sublbl" style="margin:14px 0 6px">랭크별 장르 해금률 <span class="hint" style="margin:0">누적 % · 포인트 = 그 랭크에 필요 / 누적</span></div>
+    <div class="ufr has-p" style="--n:${n}">
+      <div class="ufr-r ufr-h"><span class="ufr-k">랭크</span>${G.genres.map(g => `<span class="ufr-c">${dot(g)}<span class="ufr-g">${esc(UFL_SHORT[g] || g)}</span></span>`).join("")}<span class="ufr-c ufr-p">포인트</span></div>
+      ${G.rows.map(([k, cs], ri) => `<div class="ufr-r"><span class="ufr-k">${k}</span>${cs.map((c, i) => cell(k, i, c)).join("")}${pcell(ri)}</div>${hit && hit[0] === k ? `<div class="ufl-names ufr-names">${dot(G.genres[hit[1]])}<b>랭크 ${k} · ${esc(G.genres[hit[1]])}</b>${hit[2].map(([nm, id]) => `<span class="${isOpen(id) ? "op" : ""}">${isOpen(id) ? ICON.ok : ""}${esc(nm)}</span>`).join("")}</div>` : ""}`).join("")}
+      <div class="ufr-r ufr-f"><span class="ufr-k">완성</span>${G.genres.map(g => `<span class="ufr-c">${G.full[g] ?? "—"}</span>`).join("")}<span class="ufr-c ufr-p">${nf0(uflPts(0, cum[cum.length - 1] || 0))}</span></div>
     </div>
-    <p class="hint" style="margin:6px 0 0">9회차 기록 기준 추정이에요. 옷 레시피가 풀리는 랭크로 계산했고, 패션 체크 보상 옵션은 만든 옷 수로 대략 맞췄어요. 일찍 만들 수 있는 옷을 늦게 만들면 그 랭크로 잡혀요.${G.miss?.length ? ` 풀리는 랭크를 못 찾은 값(${G.miss.map(esc).join(", ")})은 계산에서 뺐어요.` : ""} 점 찍힌 칸을 누르면 그 랭크에 새로 열린 시설이 나와요.</p>`;
+    <p class="hint" style="margin:6px 0 0">9회차 기록 기준 추정이에요. 옷 레시피가 풀리는 랭크로 계산했고, 패션 체크 보상 옵션은 만든 옷 수로 대략 맞췄어요. 일찍 만들 수 있는 옷을 늦게 만들면 그 랭크로 잡혀요.${G.miss?.length ? ` 풀리는 랭크를 못 찾은 값(${G.miss.map(esc).join(", ")})은 계산에서 뺐어요.` : ""} 점 찍힌 칸을 누르면 그 랭크에 새로 열린 시설이 나와요. 포인트는 첫 시설 2P에서 시설마다 1P씩 늘어나는 것으로 계산했어요(이 기록의 순서대로 열 때).</p>`;
 }
 function viewRef(){
   const all = DATA.refTables || [];

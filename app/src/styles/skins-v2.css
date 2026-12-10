@@ -764,3 +764,12 @@ html:not(#_):not(#_):not(#_) #subpop[data-side="left"]::after { left: -7px; top:
   html:not(#_):not(#_):not(#_) .needopt.optcnt .seg { --v-seg-h: 28px; height: 28px; min-height: 0; box-sizing: border-box; align-items: stretch; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .seg button { height: auto; min-height: 0; padding-block: 0; }
 }
+/* 해금 흐름의 필요 포인트(제제 2026-12-10) */
+html:not(#_):not(#_):not(#_) .ufl-k small.ufl-p { color: var(--fg2); font-weight: 600; white-space: nowrap; }
+html:not(#_):not(#_):not(#_) .ufl-k small.ufl-p i { display: block; font-style: normal; font-weight: 400; opacity: .7; font-size: .92em; }
+html:not(#_):not(#_):not(#_) .ufr.has-p .ufr-r { grid-template-columns: 2.6em repeat(var(--n), minmax(0, 1fr)) 3.9em; }
+html:not(#_):not(#_):not(#_) .ufr.has-p { max-width: 720px; }
+html:not(#_):not(#_):not(#_) .ufr-c.ufr-p { flex-direction: column; background: transparent; font-size: 10.5px; line-height: 1.15; font-weight: 600; white-space: nowrap; }
+html:not(#_):not(#_):not(#_) .ufr-c.ufr-p small { font-size: 9px; font-weight: 400; opacity: .65; }
+html:not(#_):not(#_):not(#_) .ufr-h .ufr-c.ufr-p { justify-content: flex-end; font-weight: 400; }
+@media (max-width: 739px) { html:not(#_):not(#_):not(#_) .ufl-row { grid-template-columns: 5.6em minmax(0, 1fr); } }
