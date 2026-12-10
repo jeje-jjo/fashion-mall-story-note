@@ -749,12 +749,18 @@ html:not(#_):not(#_):not(#_) #subpop[data-side="left"]::after { left: -7px; top:
   html:not(#_):not(#_):not(#_) .needopt.optcnt .sublbl { font-size: 12px; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .hint { font-size: 10px; line-height: 1.35; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .fh-act { gap: 4px; }
-  html:not(#_):not(#_):not(#_) .needopt.optcnt .fh-act .chip.sm { min-height: 22px; height: 22px; padding: 0 7px; font-size: 10px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .fh-act .chip.sm { min-height: 0 !important; height: 22px !important; padding: 0 7px !important; font-size: 10px; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .seg { --v-seg-h: 22px; min-height: 22px; padding: 1px; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .seg button { min-height: 20px; height: 20px; padding: 0 7px; font-size: 10px; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .npills { gap: 3px; margin-top: 6px; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .npill { padding: 1px 6px; font-size: 10.5px; line-height: 1.45; gap: 3px; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk { gap: 2px; margin-top: 6px; }
-  html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk .chip.sm { min-height: 22px; height: 22px; font-size: 10px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk .chip.sm { min-height: 0 !important; height: 22px !important; font-size: 10px; }
   html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk .chip.sm.needrk-clr { padding-inline: 6px; }
+}
+/* 필요한 옵션 머리줄의 [랭크]·[접기]는 옆 스위치와 같은 높이로(제제 2026-12-10: 새 디자인에서만 커 보이던 것) */
+@media (min-width: 740px) {
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .fh-act .chip.sm, html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk .chip.sm { min-height: 0 !important; height: 28px !important; padding-block: 0 !important; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .seg { --v-seg-h: 28px; height: 28px; min-height: 0; box-sizing: border-box; align-items: stretch; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .seg button { height: auto; min-height: 0; padding-block: 0; }
 }
