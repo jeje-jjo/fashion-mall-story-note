@@ -688,3 +688,9 @@ html:not(#_):not(#_):not(#_) nav.tabs .tab-month { -webkit-touch-callout: none; 
 
 /* 버튼 팝업(목표치·개량 옵션·자격시험)이 열리면 뒤 화면을 흐리게(제제 2026-12-04: 뒤 창과 비슷해 구분이 안 됨). 누르기는 그대로 통과(바깥 누르면 닫힘) */
 html:has(#quick:not([hidden])) body::after { content: ""; position: fixed; inset: 0; z-index: 25; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); background: color-mix(in srgb, var(--bg) 35%, transparent); }
+
+/* 필요한 옵션 [랭크] 0~10 여러 개 고르기(제제 2026-12-10) */
+html:not(#_):not(#_):not(#_) .needrk { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; align-items: center; }
+html:not(#_):not(#_):not(#_) .needrk .chip.sm { min-width: 28px; justify-content: center; padding-inline: 6px; }
+html:not(#_):not(#_):not(#_) .needrk .needrk-clr { margin-left: auto; padding-inline: 10px; }
+html:not(#_):not(#_):not(#_) .needrk .needrk-clr:disabled { opacity: .45; }
