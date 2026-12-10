@@ -742,3 +742,19 @@ html:not(#_):not(#_):not(#_) #subpop::after { content: ""; position: absolute; w
 html:not(#_):not(#_):not(#_) #subpop[data-side="bottom"]::after { left: calc(var(--ar, 50%) - 6px); bottom: -7px; transform: rotate(45deg); }
 html:not(#_):not(#_):not(#_) #subpop[data-side="left"]::after { left: -7px; top: calc(var(--ar, 50%) - 6px); transform: rotate(135deg); }
 @keyframes subpopIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* 휴대폰에서 필요한 옵션 상자 안을 목록 크기에 맞춰 작게(제제 2026-12-10) */
+@media (max-width: 739px) {
+  html:not(#_):not(#_):not(#_) .needopt.optcnt { padding: 9px 10px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .fhead { margin-bottom: 4px; gap: 4px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .sublbl { font-size: 12px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .hint { font-size: 10px; line-height: 1.35; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .fh-act { gap: 4px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .fh-act .chip.sm { min-height: 22px; height: 22px; padding: 0 7px; font-size: 10px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .seg { --v-seg-h: 22px; min-height: 22px; padding: 1px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .seg button { min-height: 20px; height: 20px; padding: 0 7px; font-size: 10px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .npills { gap: 3px; margin-top: 6px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .npill { padding: 1px 6px; font-size: 10.5px; line-height: 1.45; gap: 3px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk { gap: 2px; margin-top: 6px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk .chip.sm { min-height: 22px; height: 22px; font-size: 10px; }
+  html:not(#_):not(#_):not(#_) .needopt.optcnt .needrk .chip.sm.needrk-clr { padding-inline: 6px; }
+}
