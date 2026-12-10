@@ -717,3 +717,6 @@ html:not(#_):not(#_):not(#_) .tc-row { display: flex; align-items: center; gap: 
 html:not(#_):not(#_):not(#_) .tc-row.on { background: color-mix(in srgb, currentColor 7%, transparent); }
 html:not(#_):not(#_):not(#_) .tc-d { min-width: 62px; opacity: .7; font-variant-numeric: tabular-nums; }
 html:not(#_):not(#_):not(#_) .tc-evtag { font-size: 10px; }
+/* 탭 줄 '유행' 버튼과 말풍선 안의 유행색 기록(제제 2026-12-10) */
+html:not(#_):not(#_):not(#_) .tab-trend .tt-dot { width: 15px; height: 15px; }
+html:not(#_):not(#_):not(#_) #datepop .seasoncol-card .sec-h { margin-top: 0; }

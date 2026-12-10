@@ -3335,14 +3335,14 @@ const tcOrd = (y, m) => (y - 1) * 12 + (m - 4), tcOk = (y, m) => { const o = tcO
 const tcList = () => Object.entries(S.trendCol || {}).map(([k, v]) => { const [y, m] = k.split("-").map(Number); return {k, y, m, o: tcOrd(y, m), ...v}; }).filter(e => e.c && tcOk(e.y, e.m)).sort((a, b) => a.o - b.o);
 /* 그 달에 유행인 색 = 그 달이나 그 전에 적은 것 중 가장 가까운 것 */
 const tcAt = (y, m, L = tcList()) => { const o = tcOrd(y, m); let r = null; for (const e of L){ if (e.o <= o) r = e; else break; } return r; };
-function seasonColCard(){
+function seasonColCard(pop){
   const M = S.trendCol || {}, L = tcList(), g = gameDate();
   const y = S.tcY || g?.y || 1, ms = Array.from({length: 12}, (_, i) => i + 1).filter(m => tcOk(y, m));
   const m = ms.includes(S.tcM) ? S.tcM : (g && g.y === y && ms.includes(g.m) ? g.m : ms[0]);
   const key = `${y}-${m}`, own = M[key]?.c ? M[key] : null, eff = tcAt(y, m, L);
   const dot = (c, cls = "") => `<i class="sc-dot ${cls}" style="background:${SC_HEX[c] || "transparent"}"></i>`;
   const now = g ? tcAt(g.y, g.m || 4, L) : null;
-  return `<section class="card seasoncol-card">
+  return `<section class="${pop ? "" : "card "}seasoncol-card">
     <div class="sec-h"><h2>유행색 기록</h2><span>${now ? `지금 ${esc(now.c)}` : `${L.length}번 바뀜`}</span></div>
     <div class="gd-row"><span class="gd-k">년</span><div class="numpad gd-pad">${Array.from({length: 10}, (_, i) => i + 1).map(n => `<button type="button" class="${y === n ? "on" : ""} ${L.some(e => e.y === n) ? "tc-has" : ""}" data-tcy="${n}" aria-pressed="${y === n}">${n}</button>`).join("")}</div></div>
     <div class="gd-row"><span class="gd-k">월</span><div class="tc-months">${ms.map(n => { const e = tcAt(y, n, L), set = !!M[`${y}-${n}`]?.c;
@@ -3753,11 +3753,14 @@ function render(){
   const pc = pendingList().length;
   /* 탭 줄 맨 끝 '다음 달'(제제 2026-11-24): 탭을 바꾸지 않고 누르면 게임 달만 한 칸 넘김. 지금 달을 같이 보여 줌 */
   { const gd = gameDate(), mLab = gd ? `${gd.y}년 ${gd.m || 4}월` : "날짜";
-    $("#tabs").style.setProperty("--tabn", TABS.length + 1 + (curRank() != null && curRank() >= RANK_MAX ? 0 : 1)); $("#tabs").innerHTML = TABS.map(([k,l,ic]) => `<button class="${S.tab===k?"on":""}" data-tab="${k}" aria-current="${S.tab===k?"page":"false"}"><span class="tic">${ic}</span><span>${l}</span></button>`).join("")
+    $("#tabs").style.setProperty("--tabn", TABS.length + 2 + (curRank() != null && curRank() >= RANK_MAX ? 0 : 1)); $("#tabs").innerHTML = TABS.map(([k,l,ic]) => `<button class="${S.tab===k?"on":""}" data-tab="${k}" aria-current="${S.tab===k?"page":"false"}"><span class="tic">${ic}</span><span>${l}</span></button>`).join("")
       + (() => { const Rk = curRank(); if (Rk != null && Rk >= RANK_MAX) return "";
         /* 탭 줄 '다음 랭크'(제제 2026-11-24): 누르면 랭크 +1(그 랭크 옷본도 자동 선택), 10이 되면 사라짐 */
         const nx = Rk == null ? 0 : Rk + 1;
         return `<button type="button" class="tab-month tab-rank" data-rankset="${nx}" aria-label="지금 랭크 ${Rk ?? "안 정함"}, 누르면 랭크 ${nx}로"><span class="tic tm-ic"><b class="tr-k">R</b></span><span class="tm-l">${Rk == null ? "랭크" : `랭크 ${Rk}`} <b>▸</b></span></button>`; })()
+      /* 탭 줄 '유행'(제제 2026-12-10): 누르면 유행색 기록 말풍선(도구 > 진행의 카드와 같은 것). 지금 유행색을 점으로 보여 줌 */
+      + (() => { const e = gd ? tcAt(gd.y, gd.m || 4) : null, on = S.datePop === "trend";
+        return `<button type="button" class="tab-month tab-trend ${on ? "on" : ""}" data-act="tcpop" aria-expanded="${on}" aria-label="유행색 기록${e ? `, 지금 ${esc(e.c)}` : ""}"><span class="tic tm-ic"><i class="sc-dot tt-dot ${e ? "" : "none"}" style="background:${e ? SC_HEX[e.c] : "transparent"}"></i></span><span class="tm-l">유행</span></button>`; })()
       + `<button type="button" class="tab-month" data-act="gdnext" aria-label="${esc(mLab)}, 누르면 다음 달로, 길게 누르면 날짜·메모"><span class="tic tm-ic">${ICON.cal}</span><span class="tm-l">${esc(gd ? `${gd.m || 4}월` : "날짜")} <b>▸</b></span></button>`; }
   /* 검색칸 오른쪽 끝 ×: 화면(#view) 밖의 검색칸만 여기서 감쌈(안은 위 html에서 이미 감쌈). 글씨가 있을 때만 보임 */
   document.querySelectorAll("input.search").forEach(el => { if (el.parentElement.classList.contains("swrap") || document.activeElement === el) return;
@@ -3815,11 +3818,11 @@ addEventListener("resize", () => { fabSync(); placeQuick(); });
 /* 날짜 말풍선(제제 2026-12-04): 날짜·메모는 팝업에서 빼고, 메인 탭의 달력 버튼을 1초 이상 길게 누르면 그 버튼 옆에 말풍선으로 뜬다.
    짧게 누르면 전처럼 다음 달로. 내용은 예전 팝업의 날짜 탭 그대로(gameDatePanel + homeMemo). 바깥을 누르면 닫힘 */
 const DATE_POP = (() => { const e = document.createElement("div"); e.id = "datepop"; e.hidden = true; document.body.appendChild(e); return e; })();
-const dateBtn = () => document.querySelector('nav.tabs .tab-month[data-act="gdnext"]');
+const dateBtn = () => document.querySelector(S.datePop === "trend" ? 'nav.tabs .tab-trend' : 'nav.tabs .tab-month[data-act="gdnext"]');
 function datePopSync(){
   if (!S.datePop){ DATE_POP.hidden = true; DATE_POP.innerHTML = ""; return; }
   const ae = document.activeElement, typing = ae && DATE_POP.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
-  if (!typing) DATE_POP.innerHTML = triIc(`<div class="qpanel">${gameDatePanel()}${homeMemo(true)}</div>`);  /* 적는 중에는 다시 그리지 않음 */
+  if (!typing) DATE_POP.innerHTML = triIc(`<div class="qpanel">${S.datePop === "trend" ? seasonColCard(true) : gameDatePanel() + homeMemo(true)}</div>`);  /* 적는 중에는 다시 그리지 않음 */
   DATE_POP.hidden = false; datePopPlace(); }
 function datePopPlace(){ const b = dateBtn(); if (DATE_POP.hidden || !b) return;
   const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, st = DATE_POP.style;
@@ -3840,7 +3843,8 @@ addEventListener("resize", datePopPlace);
   /* 길게 눌러 말풍선을 띄운 손을 뗄 때 따라오는 클릭은 삼킨다(다음 달로 넘어가지 않게). 말풍선 바깥 클릭은 닫기 */
   document.addEventListener("click", e => {
     if (held){ held = false; if (e.target.closest?.('.tab-month[data-act="gdnext"]')){ e.stopPropagation(); e.preventDefault(); return; } }
-    if (S.datePop && !e.target.closest?.("#datepop")){ S.datePop = false; datePopSync(); }
+    if (S.datePop && !e.target.closest?.("#datepop")){ const wasTrend = S.datePop === "trend"; S.datePop = false; datePopSync();
+      const tb = e.target.closest?.(".tab-trend"); if (tb){ tb.classList.remove("on"); if (wasTrend){ e.stopPropagation(); e.preventDefault(); } } else document.querySelector(".tab-trend")?.classList.remove("on"); }
   }, true);
   document.addEventListener("contextmenu", e => { if (e.target.closest?.('.tab-month[data-act="gdnext"]')) e.preventDefault(); }, true); }
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
@@ -4006,6 +4010,7 @@ document.addEventListener("click", e => {
   if (d.act==="ocsel"){ const cnt = {...(S.optCnt||{})}; (S.cloOpt||[]).forEach(k => delete cnt[k]); saveOptCnt(cnt, (S.optPicks||[]).filter(id => !(S.cloOpt||[]).includes(CLO_BY_ID.get(id)?.o || "없음"))); toast("고른 옵션의 개수를 0으로 했어요"); return; }
   if (d.act==="ocall"){ saveOptCnt({}, []); S.ocPick = null; toast("필요한 옵션 개수와 고른 옷을 모두 지웠어요"); return; }
   if (d.needsort){ S.needSort = d.needsort === "수량" ? "cnt" : "def"; remember(); render(); return; }
+  if (d.act === "tcpop"){ S.datePop = "trend"; S.quick = null; S.tcY = null; S.tcM = null; render(); return; }
   if (d.tcy){ S.tcY = +d.tcy; render(); return; }
   if (d.tcm){ S.tcM = +d.tcm; render(); return; }
   if (d.tcgo){ const [y, m] = d.tcgo.split("-").map(Number); S.tcY = y; S.tcM = m; render(); return; }
