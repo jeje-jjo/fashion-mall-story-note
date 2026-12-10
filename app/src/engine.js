@@ -3864,8 +3864,8 @@ addEventListener("resize", datePopPlace);
   }, true);
   document.addEventListener("contextmenu", e => { if (e.target.closest?.('.tab-month[data-act="gdnext"]')) e.preventDefault(); }, true); }
 /* 탭 2차 메뉴 말풍선(제제 2026-12-10): 아래(왼쪽) 탭의 시설·코디·도구를 누르면 평소처럼 바로 들어가고,
-   동시에 그 탭 옆에 하위 메뉴가 4초 떠서 한 번 더 누르면 바로 그 화면으로. 화면 안의 메뉴는 그대로.
-   바깥 클릭·스크롤(손가락 밀기·휠)·4초 뒤에 닫힘. 안의 버튼은 기존 data-facmode / data-csub / data-rsub 를 그대로 씀 */
+   동시에 그 탭 옆에 하위 메뉴가 2초 떠서 한 번 더 누르면 바로 그 화면으로. 화면 안의 메뉴는 그대로.
+   바깥 클릭·스크롤(손가락 밀기·휠)·2초 뒤에 닫힘. 안의 버튼은 기존 data-facmode / data-csub / data-rsub 를 그대로 씀 */
 const SUB_POP = (() => { const e = document.createElement("div"); e.id = "subpop"; e.hidden = true; document.body.appendChild(e); return e; })();
 let subPopT = null;
 const subPopItems = t => t === "fac" ? [["all","전체"],["genre","장르"],["fc","패션 체크"],["item","아이템"],["p40","우선개량"]].map(([k, l]) => ["facmode", k, l, facModeOf() === k])
@@ -3888,7 +3888,7 @@ const subPopClose = () => { clearTimeout(subPopT); if (S.subPop){ S.subPop = nul
 document.addEventListener("click", e => {
   const tb = e.target.closest?.("nav.tabs [data-tab]"), inPop = e.target.closest?.("#subpop");
   if (tb && ["fac","coord","tool"].includes(tb.dataset.tab)){ const t = tb.dataset.tab; clearTimeout(subPopT);
-    setTimeout(() => { S.subPop = t; subPopSync(); subPopT = setTimeout(subPopClose, 4000); }, 0); return; }
+    setTimeout(() => { S.subPop = t; subPopSync(); subPopT = setTimeout(subPopClose, 2000); }, 0); return; }
   if (inPop){ clearTimeout(subPopT); setTimeout(subPopClose, 0); return; }
   subPopClose();
 }, true);
