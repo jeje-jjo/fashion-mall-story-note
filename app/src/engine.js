@@ -2077,7 +2077,7 @@ const MQ_SEASONS = ["봄·가을","여름","겨울"];
 const MQ_SLOTS = [["t","상의"],["b","하의"],["o","아우터"],["a","액세서리"]];
 const MQ_KIND = {"상의":"t","셋업":"t","하의":"b","아우터":"o","액세서리":"a"};
 const SUB_GENRE = (() => { const m = {}; DATA.clo.forEach(c => { if (c.site?.sub) m[c.site.sub.replace(/\s/g,"")] = c.site.genre; }); return m; })();
-const MQ_COLORS = (() => { const n = {}; DATA.clo.forEach(c => (c.site?.cols||[]).forEach(x => { if (x !== "다색") n[x] = (n[x]||0) + 1; })); return Object.keys(n).sort((a,b) => n[b]-n[a]); })();
+const MQ_COLORS = (() => { const n = {}; DATA.clo.forEach(c => (c.site?.cols||[]).forEach(x => { if (x !== "혼합색") n[x] = (n[x]||0) + 1; })); return Object.keys(n).sort((a,b) => n[b]-n[a]); })();
 const MQ_PAIR = (() => { const m = new Map(); const put = (a, b, v) => { m.set(a+":"+b, v); m.set(b+":"+a, v); };
   DATA.clo.forEach(c => { (c.site?.goodIds||[]).forEach(x => put(c.id, x, 1)); (c.site?.badIds||[]).forEach(x => put(c.id, x, -1)); }); return m; })();
 const mqPair = (a, b) => MQ_PAIR.get(a.id+":"+b.id) ?? 0;

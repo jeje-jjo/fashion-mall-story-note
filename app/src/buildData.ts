@@ -52,7 +52,9 @@ export function buildData(t: Tables) {
   const cut = (s: unknown) => /\+\d+\s*$/.test(String(s ?? ""));
   // 색 표기 흔들림(검은·하얀 등)은 계산용 cols에서만 맞춘다. 화면 표기(col)는 그대로.
   const COL_FIX: Record<string, string> = { "검은": "검정", "하얀": "흰색", "파란": "파랑", "노란": "노랑", "노란색": "노랑", "갈": "갈색" };
-  const cols = (s: unknown) => String(s ?? "").split("·").map((x) => x.trim()).filter(Boolean).map((x) => COL_FIX[x] ?? x);
+  // 게임 화면 표기는 "혼합색"(제제 2026-12-10 확인). 기준 데이터의 "다색"은 화면·계산 모두 혼합색으로 바꿔 쓴다.
+  const colName = (s: unknown) => (s == null ? s : String(s).replace(/다색/g, "혼합색")) as any;
+  const cols = (s: unknown) => String(s ?? "").split("·").map((x) => x.trim()).filter(Boolean).map((x) => (x === "다색" ? "혼합색" : COL_FIX[x] ?? x));
 
   const cloByLegacy = new Map<number, Row>(t.clothes.filter((r) => r.legacyId != null).map((r) => [r.legacyId, r]));
   const cloMap = new Map<number, number>();
@@ -63,7 +65,7 @@ export function buildData(t: Tables) {
     return {
       ...c,
       id: r.id, legacyId: c.id,
-      p: r.pattern ?? c.p, m: r.material ?? c.m, o: r.option ?? c.o ?? "", col: r.color ?? c.col, s: r.season ?? c.s,
+      p: r.pattern ?? c.p, m: r.material ?? c.m, o: r.option ?? c.o ?? "", col: colName(r.color ?? c.col), s: r.season ?? c.s,
       site: {
         name: r.siteName, kind: r.kind, genre: r.genre, sub: r.sub, gender: r.gender,
         q: r.siteQuality, pop: r.sitePop, price: r.sitePrice, stock: r.siteStock, tier: r.tier,
