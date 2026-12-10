@@ -173,7 +173,7 @@ export function buildData(t: Tables) {
     const ranks = [...t.site_ranks].sort((a, b) => (+a.c0) - (+b.c0));
     const plan: any[] = ranks.filter((r) => pick(String(r.c2 ?? ""), "배틀")).map((r) => {
       const s = String(r.c2 ?? ""), study = pick(s, "새 스터디");
-      return step(+r.c0, pick(s, "배틀"), { base: pick(s, "새 옷 베이스"), study, studyItems: studyBy.get(study) || [] });
+      return step(+r.c0, pick(s, "배틀"), { base: pick(s, "새 옷 베이스"), study, studyItems: studyBy.get(study) || [], cond: String(r.c1 ?? "").replace(/\*/g, "").trim() });
     });
     // 랭크 밖에서 열리는 장르(챌린지 배틀 조건 등)
     const inPlan = new Set(plan.map((p) => p.battle));
