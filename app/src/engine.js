@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -975,7 +975,7 @@ function itemRow(){
   const need = {}, needO = {};
   openF.forEach(f => needOf(f).filter(i => !putOf(f).includes(i)).forEach(i => { need[i] = (need[i]||0) + 1; if (!ns(f)) needO[i] = (needO[i]||0) + 1; }));
   /* [전체 | 체크](제제 2026-12-02): 체크 = 미완료 패션 체크의 필요 시설(열린 매장만) 기준. 숫자는 남은 필요 수 / 그 시설들 전체 필요 수 */
-  const im = S.itemCnt === "fc" ? "fc" : "all";
+  const im = S.itemCnt === "fc" ? "fc" : "all", isAll = im === "all" && S.itemSort === "all";
   const fcF = new Set(); DATA.checks.forEach((_, oi) => { if (!fcDone(oi)) checkMain(oi).forEach(f => fcF.add(f.id)); });
   const cF = DATA.fac.filter(f => fcF.has(f.id) && !ns(f));
   const cLeft = {}, cAll = {};
@@ -984,14 +984,16 @@ function itemRow(){
   const keys = [...new Set([...Object.keys(need), ...ITEMS])];
   const sorted = im === "fc"
     ? keys.sort((a,b) => (cLeft[b]||0) - (cLeft[a]||0) || (cAll[b]||0) - (cAll[a]||0) || ITEMS.indexOf(a) - ITEMS.indexOf(b))
+    /* 순서 [열림 | 전체](제제 2026-12-10): 열림 = 열린 매장에서 많이 필요한 순, 전체 = 안 연 매장까지 합쳐 많이 필요한 순 */
+    : isAll ? keys.sort((a,b) => (need[b]||0) - (need[a]||0) || (needO[b]||0) - (needO[a]||0) || ITEMS.indexOf(a) - ITEMS.indexOf(b))
     : keys.sort((a,b) => (needO[b]||0) - (needO[a]||0) || (need[b]||0) - (need[a]||0) || ITEMS.indexOf(a) - ITEMS.indexOf(b));
-  const top = new Set(sorted.filter(k => im === "fc" ? cLeft[k] : needO[k]).slice(0, 3));
+  const top = new Set(sorted.filter(k => im === "fc" ? cLeft[k] : isAll ? need[k] : needO[k]).slice(0, 3));
   const it = S.itemPick, o = !!S.facExp.item, rel = S.itemAlt || "좋음";
   const openN = openF.filter(f => !ns(f)).length;
   const pill = k => { const s2 = st(k), cls = k===it ? "need" : s2==="todo" ? (top.has(k) ? "must" : "") : s2;
     return `<button class="pill ip-${s2} ${cls}" data-pick="${esc(k)}" aria-pressed="${k===it}" title="${im === "fc" ? `패션 체크 시설 남은 ${(cLeft[k]||0)*2} / 전체 ${(cAll[k]||0)*2}` : `열린 매장 ${(needO[k]||0)*2} / 전체 ${(need[k]||0)*2}`}">${s2==="alldone" ? `<span class="ip-ok" aria-hidden="true">✓</span>` : ""}${esc(k)}<b>${im === "fc" ? `${(cLeft[k]||0)*2}<small>/${(cAll[k]||0)*2}</small>` : `${(needO[k]||0)*2}<small>/${(need[k]||0)*2}</small>`}</b></button>`; };
   return `<div class="fhead rowhead"><span class="fh-l"><span class="sublbl" style="margin:0">아이템</span><button class="chip sm fold" data-fexp="item" aria-expanded="${o}">${o?"접기 ▴":"펼치기 ▾"}</button></span>
-    <span class="fh-act" style="gap:6px">${o || it ? `<span class="seg mini">${[["all","전체"],["fc","체크"]].map(([k,l])=>`<button class="${im===k?"on":""}" data-icnt="${k}" aria-pressed="${im===k}">${l}</button>`).join("")}</span>` : ""}${it ? `<span class="seg mini">${["좋음","보통","나쁨"].map(k=>`<button class="${rel===k?"on":""}" data-ialt="${k}" aria-pressed="${rel===k}">${k}</button>`).join("")}</span>` : ""}</span></div>
+    <span class="fh-act" style="gap:6px">${o && im === "all" ? `<span class="seg mini" role="group" aria-label="순서 기준">${[["open","열림"],["all","전체"]].map(([k,l])=>`<button class="${(isAll?"all":"open")===k?"on":""}" data-isort="${k}" aria-pressed="${(isAll?"all":"open")===k}">${l}<span class="ph-x">순</span></button>`).join("")}</span>` : ""}${o || it ? `<span class="seg mini">${[["all","전체"],["fc","체크"]].map(([k,l])=>`<button class="${im===k?"on":""}" data-icnt="${k}" aria-pressed="${im===k}">${l}</button>`).join("")}</span>` : ""}${it ? `<span class="seg mini">${["좋음","보통","나쁨"].map(k=>`<button class="${rel===k?"on":""}" data-ialt="${k}" aria-pressed="${rel===k}">${k}</button>`).join("")}</span>` : ""}</span></div>
   ${o ? `<div class="hint" style="margin:-2px 0 8px">${im === "fc" ? `숫자는 <b>남은 필요 / 전체 필요</b> · 미완료 패션 체크의 필요 시설 ${cF.length}곳(열린 매장만, 대신 가능 시설 제외) · 시설당 2개 기준</div>` : `숫자는 <b>열린 매장 / 전체</b> · 완료 안 된 ${openF.length}곳(열린 매장 ${openN}곳) · 시설당 2개 기준 · 좋음은 상태 '전체'면 아직 안 넣은 미완료 시설, 상태를 고르면 그 상태 전부 · 보통·나쁨은 완료 포함 전체</div>`}
   <div class="pills">${(im === "fc" ? sorted.filter(k => cAll[k] || k === it) : sorted).map(pill).join("")}</div>
   <div class="ip-legend">${im === "fc" ? `<span class="ip-k ip-todo">남음</span><span class="ip-k ip-alldone">✓ 다 넣음</span>` : `<span class="ip-k ip-todo">남음</span><span class="ip-k ip-opendone">열린 곳 완료</span><span class="ip-k ip-alldone">✓ 전부 완료</span>`}</div>` : ""}`;
@@ -4153,6 +4155,7 @@ document.addEventListener("click", e => {
   if (d.act==="cpcap"){ S.cpCapOpen = !S.cpCapOpen; remember(); render(); return; }
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
+  if (d.isort){ S.itemSort = d.isort; remember(); render(); return; }
   if (d.icnt){ S.itemCnt = d.icnt; remember(); render(); return; }
   if (d.ialt){ S.itemAlt=d.ialt; remember(); render(); return; }
   if (d.putall){ const [ids, it] = d.putall.split("|"); bulkPut(ids.split(",").map(Number), it); return; }
