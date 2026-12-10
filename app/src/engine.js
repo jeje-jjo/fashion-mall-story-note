@@ -318,6 +318,7 @@ function showNotice(msg){ const n=$("#notice");
   db.doc("ui/examreq").onSnapshot(s => { S.examReq = ((s.exists && s.data()) || {}).req || {}; render(); }, () => {});
   db.doc(`${RUN}/ui/exams`).onSnapshot(s => { S.exams = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
   db.doc("ui/btsets").onSnapshot(s => { S.btSets = ((s.exists && s.data()) || {}).list || []; render(); }, () => {});
+  db.doc("ui/seasoncol").onSnapshot(s => { S.seasonCol = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
   db.doc("ui/clostar").onSnapshot(s => { S.cloStar = ((s.exists && s.data()) || {}).ids || []; render(); }, () => {});
   /* 별 세트는 회차가 바뀌어도 이어감(제제 2026-12-02) → 공용 ui/setstar. 처음엔 이번 회차 칸(runs/rN/ui/setstar)에 붙인 별을 옮겨 옴 */
   { let runIds = null, common = undefined; const merge = () => { if (common !== null || !runIds?.length) return; common = runIds; S.setStar = runIds; render(); writeSerial("ui/setstar", {ids:runIds, t:Date.now()}).catch(() => {}); };
@@ -3326,13 +3327,41 @@ function viewRec(){
 /* ---------- 도구 탭(2026-11-06 개편): 콘테스트 · 계산기 · 자료 · 관리 · 화면 · 더 보기 ---------- */
 const TOOL_SUBS = [["prog","진행"],["contest","콘테스트"],["calc","계산기"],["ref","자료"],["save","저장"],["log","관리"],["set","화면"],["more","더 보기"]];
 const MORE_SUBS = [["todo","할 일·검색"],["goal","목표"],["layout","배치"],["up","개량 옵션 표"]];
+/* 계절 추천색(제제 2026-12-10): 년도 × 계절마다 추천색을 직접 고른다. 1년 4월 ~ 10년 3월.
+   계절 시작: 3월 봄 · 6월 여름 · 9월 가을 · 12월 겨울(겨울은 다음 해 2월까지). 칸 = 그 계절이 시작하는 해: 1년 봄(4월~) … 9년 겨울, 10년 봄(3월).
+   저장: ui/seasoncol {m:{"년-계절":"색"}}(회차 공용). 칸을 고르고 색을 누르면 저장 + 다음 칸으로 넘어감 */
+const SC_SEAS = [["봄","3~5월"],["여름","6~8월"],["가을","9~11월"],["겨울","12~2월"]];
+const SC_KEYS = (() => { const L = []; for (let y = 1; y <= 10; y++) for (const [se] of SC_SEAS) if (y < 10 || se === "봄") L.push(`${y}-${se}`); return L; })();
+const scNowKey = () => { const g = gameDate(); if (!g || !g.m) return null; const m = g.m; return m <= 2 ? `${g.y - 1}-겨울` : `${g.y}-${m <= 5 ? "봄" : m <= 8 ? "여름" : m <= 11 ? "가을" : "겨울"}`; };
+function seasonColCard(){
+  const M = S.seasonCol || {}, filled = SC_KEYS.filter(k => M[k]).length, nowK = scNowKey();
+  const sel = S.scSel === "" ? null : SC_KEYS.includes(S.scSel) ? S.scSel : (SC_KEYS.find(k => !M[k]) || null);
+  const dot = c => `<i class="sc-dot" style="background:${TREND_HEX[c] || "transparent"}"></i>`;
+  const cell = k => { const c = M[k]; return `<button type="button" class="sc-cell ${sel === k ? "on" : ""} ${nowK === k ? "now" : ""} ${c ? "" : "empty"}" data-sccell="${k}" aria-pressed="${sel === k}" aria-label="${k.replace("-", "년 ")} ${c || "비어 있음"}">${c ? `${dot(c)}<span>${esc(c)}</span>` : `<span>-</span>`}</button>`; };
+  const selLbl = sel ? sel.replace("-", "년 ") : "";
+  return `<section class="card seasoncol-card">
+    <div class="sec-h"><h2>계절 추천색</h2><span>${filled} / ${SC_KEYS.length}</span></div>
+    <div class="sc-grid"><span></span>${SC_SEAS.map(([se, mm]) => `<span class="sc-h">${se}<small>${mm}</small></span>`).join("")}
+      ${Array.from({length: 10}, (_, i) => i + 1).map(y => `<span class="sc-y">${y}년</span>${SC_SEAS.map(([se]) => SC_KEYS.includes(`${y}-${se}`) ? cell(`${y}-${se}`) : `<span></span>`).join("")}`).join("")}</div>
+    <div class="sc-pick"><div class="sublbl" style="margin:0 0 6px">${sel ? `${selLbl} <span class="hint">색을 누르면 저장하고 다음 칸으로 넘어가요</span>` : `<span class="hint">칸을 누르면 색을 고를 수 있어요</span>`}</div>
+      ${sel ? `<div class="chips sc-cols">${Object.keys(TREND_HEX).map(c => `<button type="button" class="chip sm ${M[sel] === c ? "on" : ""}" data-sccol="${c}" aria-pressed="${M[sel] === c}">${dot(c)}${c}</button>`).join("")}<button type="button" class="chip sm" data-sccol="" ${M[sel] ? "" : "disabled"}>지우기</button></div>` : ""}</div>
+    <div class="hint" style="margin-top:8px">1년 4월 ~ 10년 3월 · 겨울은 12월에 시작한 해 칸(다음 해 2월까지)${nowK ? " · 굵은 테두리 = 지금 계절" : ""}</div>
+  </section>`;
+}
+function scSet(k, c){
+  const M = {...(S.seasonCol || {})}; if (c) M[k] = c; else delete M[k]; S.seasonCol = M;
+  /* 색을 골랐으면 다음 칸으로(마지막 칸이면 선택 풀기), 지웠으면 그 칸에 그대로 */
+  if (c){ const i = SC_KEYS.indexOf(k); S.scSel = SC_KEYS[i + 1] || ""; } else S.scSel = k;
+  render();
+  if (db) writeSerial("ui/seasoncol", {m: M, t: Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
+}
 function viewTool(){
   if (["goal","layout","up","home"].includes(S.recSub)){ S.moreSub = S.recSub==="home" ? "todo" : S.recSub; S.recSub = "more"; }
   const cur = TOOL_SUBS.some(([k]) => k===S.recSub) ? S.recSub : "contest";
   if (cur==="log") subLog(LOG_FULL);
   const pc = pendingList().length;
   return `<section class="card subnav"><div class="seg wide toolnav">${TOOL_SUBS.map(([k,l]) => `<button class="${cur===k?"on":""}" data-rsub="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div></section>
-  ${({prog:viewProg, contest:viewContest, calc:viewCalc, ref:viewRef, save:viewSave, log:viewLog, set:viewSet, more:viewMore})[cur]()}`;
+  ${({prog:() => viewProg() + seasonColCard(), contest:viewContest, calc:viewCalc, ref:viewRef, save:viewSave, log:viewLog, set:viewSet, more:viewMore})[cur]()}`;
 }
 /* 저장(제제 2026-11-19): 흩어져 있던 저장 기능을 한곳에. 진행 백업 파일 · 클릭 기록 · 의류 선택 · 서버에 지금 저장 */
 function viewSave(){
@@ -3976,6 +4005,8 @@ document.addEventListener("click", e => {
   if (d.act==="ocsel"){ const cnt = {...(S.optCnt||{})}; (S.cloOpt||[]).forEach(k => delete cnt[k]); saveOptCnt(cnt, (S.optPicks||[]).filter(id => !(S.cloOpt||[]).includes(CLO_BY_ID.get(id)?.o || "없음"))); toast("고른 옵션의 개수를 0으로 했어요"); return; }
   if (d.act==="ocall"){ saveOptCnt({}, []); S.ocPick = null; toast("필요한 옵션 개수와 고른 옷을 모두 지웠어요"); return; }
   if (d.needsort){ S.needSort = d.needsort === "수량" ? "cnt" : "def"; remember(); render(); return; }
+  if (d.sccell){ S.scSel = S.scSel === d.sccell ? "" : d.sccell; render(); return; }
+  if (d.sccol !== undefined){ const M = S.seasonCol || {}, k = S.scSel === "" ? null : SC_KEYS.includes(S.scSel) ? S.scSel : SC_KEYS.find(x => !M[x]); if (k) scSet(k, d.sccol); return; }
   if (d.needrk != null){ const n = +d.needrk, L = S.needRanks || []; S.needRanks = L.includes(n) ? L.filter(x => x !== n) : [...L, n]; remember(); render(); return; }
   if (d.act === "needrank"){ S.needRkOpen = !S.needRkOpen; remember(); render(); return; }
   if (d.act === "needrkclr"){ S.needRanks = []; remember(); render(); return; }
