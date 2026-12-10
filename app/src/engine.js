@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -3314,6 +3314,21 @@ function uflRankGrid(G, dot, isOpen){
     </div>
     <p class="hint" style="margin:6px 0 0">9회차 기록 기준 추정이에요. 옷 레시피가 풀리는 랭크로 계산했고, 패션 체크 보상 옵션은 만든 옷 수로 대략 맞췄어요. 일찍 만들 수 있는 옷을 늦게 만들면 그 랭크로 잡혀요.${G.miss?.length ? ` 풀리는 랭크를 못 찾은 값(${G.miss.map(esc).join(", ")})은 계산에서 뺐어요.` : ""} 점 찍힌 칸을 누르면 그 랭크에 새로 열린 시설이 나와요. 포인트는 첫 시설 2P에서 시설마다 1P씩 늘어나는 것으로 계산했고, 거울·조명·식물은 세지 않았어요(이 기록의 순서대로 열 때).</p>`;
 }
+/* 도구 > 진행 맨 위 「시설 해금 포인트」(제제 2026-12-10): 접힌 채로 현재 랭크·다음 랭크에 필요한 포인트만, 펼치면 랭크별 장르 해금률 표 */
+function rankUnlockCard(){
+  const G = DATA.unlockFlow?.rankGrid; if (!G) return "";
+  const cnt = G.rows.map(([, cs]) => cs.reduce((a, c) => a + c[1].filter(([nm]) => uflIsPt(nm)).length, 0)), cum = cnt.map((_, i) => cnt.slice(0, i + 1).reduce((a, b) => a + b, 0));
+  const R = curRank(), o = !!S.uflCardOpen, ix = k => G.rows.findIndex(([r]) => r === k);
+  const box = (lab, k) => { const i = ix(k); if (i < 0) return "";
+    return `<div class="rup-b"><span class="rup-k">${lab} <b>랭크 ${k}</b></span><span class="rup-v">${cnt[i] ? `+${nf0(uflPts(cum[i] - cnt[i], cum[i]))}P` : "0P"}</span><span class="rup-s">시설 ${cnt[i]}곳 · 누적 ${nf0(uflPts(0, cum[i]))}P</span></div>`; };
+  const ns = missingShopSet(), FBI = new Map(DATA.fac.map(f => [f.id, f])), isOpen = id => { const f = FBI.get(id); return !!f && !ns(f); };
+  const dot = g => `<i class="ufl-dot" style="background:${TYPE_COLOR[g] || "var(--fg3)"}"></i>`;
+  return `<section class="card rup">
+    <div class="sec-h"><h2>시설 해금 포인트</h2><button type="button" class="chip sm fold" data-act="rupfold" aria-expanded="${o}">${o ? "접기 ▴" : "랭크별 표 ▾"}</button></div>
+    ${R == null ? `<div class="hint">랭크를 정하면 현재·다음 랭크에 필요한 포인트가 나와요</div>` : `<div class="rup-row">${box("현재", R)}${R < RANK_MAX ? box("다음", R + 1) : ""}</div>`}
+    ${o ? uflRankGrid(G, dot, isOpen) : `<div class="hint" style="margin-top:8px">그 랭크에 새로 열리는 시설을 여는 데 드는 포인트 · 첫 시설 2P, 시설마다 +1P · 거울·조명·식물 제외</div>`}
+  </section>`;
+}
 function viewRef(){
   const all = DATA.refTables || [];
   const grpOf = k => (REF_GROUPS.find(([, ks]) => ks.includes(k)) || ["기타"])[0];
@@ -3389,7 +3404,7 @@ function viewTool(){
   if (cur==="log") subLog(LOG_FULL);
   const pc = pendingList().length;
   return `<section class="card subnav"><div class="seg wide toolnav">${TOOL_SUBS.map(([k,l]) => `<button class="${cur===k?"on":""}" data-rsub="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div></section>
-  ${({prog:() => viewProg() + seasonColCard(), contest:viewContest, calc:viewCalc, ref:viewRef, save:viewSave, log:viewLog, set:viewSet, more:viewMore})[cur]()}`;
+  ${({prog:() => rankUnlockCard() + viewProg() + seasonColCard(), contest:viewContest, calc:viewCalc, ref:viewRef, save:viewSave, log:viewLog, set:viewSet, more:viewMore})[cur]()}`;
 }
 /* 저장(제제 2026-11-19): 흩어져 있던 저장 기능을 한곳에. 진행 백업 파일 · 클릭 기록 · 의류 선택 · 서버에 지금 저장 */
 function viewSave(){
@@ -4210,6 +4225,7 @@ document.addEventListener("click", e => {
   if (d.act==="cpcap"){ S.cpCapOpen = !S.cpCapOpen; remember(); render(); return; }
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
+  if (d.act === "rupfold"){ S.uflCardOpen = !S.uflCardOpen; remember(); render(); return; }
   if (d.subsec){ S.subPopSec = +d.subsec; remember(); render(); return; }
   if (d.isort){ S.itemSort = d.isort; remember(); render(); return; }
   if (d.icnt){ S.itemCnt = d.icnt; remember(); render(); return; }
