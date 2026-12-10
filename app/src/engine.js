@@ -707,7 +707,7 @@ function cloBadgeData(c){
   const guests = [...new Set(DATA.coord.filter(r => coordHasClo(r, c)).map(coordName))];
   if (guests.length) out.push(["req", "손님 요청", guests.map(g => semTag("req", esc(g))).join("")]);
   /* 전투 마네킹 아이콘 = 내가 저장한 전투 세트(코디 → 코디 세트 → ⚔ 전투 세트, ui/btsets)에 넣은 옷만(제제 12-03). 추천 마네킹 [만듦]은 세지 않는다 */
-  const mqs = (S.btSets || []).filter(b => (b.clothes || []).some(id => String(id) === String(c.id))).map(b => `전투 ${b.n} · ${b.g}`);
+  const mqs = (S.btSets || []).filter(b => (b.clothes || []).some(id => String(id) === String(c.id))).map(b => `${btLb(b.n)} · ${b.g}`);
   if (mqs.length) out.push(["mq", "전투 마네킹", mqs.map(m => semTag("mq", esc(m))).join("")]);
   if (isSp(c)) out.push(["sp", "특수옵션", semTag("sp", esc(c.o))]);
   return out;
@@ -772,7 +772,7 @@ function toggleClo(id, silent){
   persist("clo", id, {done:to}, {kind:"clo", id, name:cloName(c), from, to, synced: c.done===null});
   /* 전투 세트 완료 알림(제제 2026-12-03): 이 옷을 완료해서 내가 저장한 전투 세트(ui/btsets)의 옷이 액세서리 빼고 전부 완료되면 "[장르] 전투 세트 N 완료"를 같이 알린다 */
   const setsDone = !to ? [] : (S.btSets || []).filter(b => { const L = (b.clothes || []).map(x => DATA.clo.find(k => String(k.id) === String(x))).filter(k => k && k.site?.kind !== "액세서리");
-    return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `[${b.g}] 전투 세트 ${b.n} 완료`);
+    return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `[${b.g}] ${setNm(`b${b.n}`) || `전투 세트 ${b.n}`} 완료`);
   if (!silent) toast([`${cloName(c)} ${to?"완료":"미완료"}`, ...setsDone].join(" · "), () => toggleClo(id, true));
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
@@ -1324,8 +1324,8 @@ function btSiteBlock(st, o = {}){
   const clothes = [...new Map((st.clothes || []).map(x => ({x,c:CLO_BY_ID.get(x.id)})).filter(x => x.c).map(x => [x.c.id,x])).values()].sort((a,b) => cloDone(b.c)-cloDone(a.c));
   /* 추천 세트: 같은 번호의 코디 세트가 있으면 구성 옷과 완료 상태까지, 누르면 코디 > 코디 세트의 그 세트로(2026-11-09) */
   const sets = (st.sets || []).map(x => { const set = (DATA.sets || []).find(s => s.id===x.setId), inf = set && setInfo(set);
-    if (!inf) return `<li>세트 ${x.setId} · ${esc(x.result || "")}</li>`;
-    return `<li class="btset ${inf.left?"":"is-done"}"><button type="button" class="btset-h" data-gset="${x.setId}" title="코디 세트에서 보기"><strong>세트 ${x.setId}</strong><span>${esc([set.genre, set.sub].filter(Boolean).join(" · "))}</span><span>${esc(x.result || "")}</span><span class="btset-c">${inf.left?`${inf.done}/${inf.total} 완료`:"완성"} ›</span></button>
+    if (!inf) return `<li>${esc(setLb(x.setId))} · ${esc(x.result || "")}</li>`;
+    return `<li class="btset ${inf.left?"":"is-done"}"><button type="button" class="btset-h" data-gset="${x.setId}" title="코디 세트에서 보기"><strong>${esc(setLb(x.setId))}</strong><span>${esc([set.genre, set.sub].filter(Boolean).join(" · "))}</span><span>${esc(x.result || "")}</span><span class="btset-c">${inf.left?`${inf.done}/${inf.total} 완료`:"완성"} ›</span></button>
       <ul class="btset-items">${inf.items.map(it => it.c ? `<li><span class="inline-state ${cloHave(it.c)?"is-done":""}">${cloHave(it.c)?"✓":"○"}</span>${esc(cloName(it.c))}</li>` : `<li><span class="inline-state">·</span>${esc(it.name || "#"+it.id)}</li>`).join("")}</ul></li>`; });
   return `<div class="battle-detail"><div class="detail-layout"><div class="detail-column">${infoSection("조건과 보상", facts)}${comparisons?`<div class="btcompare">${infoSection(rec?"상대 기준과 내 기록":"상대 기준",`<div class="comparison-table ${rec?"":"norec"}"><div class="comparison-label ${rec?"":"norec"}"><span>항목</span><span>상대</span>${rec?"<span>내 기록</span><span>차이</span><span>결과</span>":""}</div>${comparisons}</div>`)}</div>`:""}</div><div class="detail-column">${clothes.length?infoSection(`조건에 맞는 의류 · ${clothes.filter(x=>cloDone(x.c)).length}/${clothes.length} 완료`,`<ul class="info-list">${clothes.map(({c})=>`<li><span class="inline-state ${cloDone(c)?"is-done":""}">${cloDone(c)?"✓":"○"}</span>${esc(cloName(c))}</li>`).join("")}</ul>`):""}${(() => { const rq = st.req; if (!rq?.rec?.length) return ""; const {recOk, alt} = recAlt(rq); const li = id => { const x = CLO_BY_ID.get(id), d = x && cloDone(x); return `<li><span class="inline-state ${d?"is-done":""}">${d?"✓":"○"}</span>${esc(x ? cloName(x) : "#" + id)}</li>`; };
       return recOk ? infoSection("사이트 추천 코디", `<ul class="btset-items">${rq.rec.map(li).join("")}</ul>`) : alt.length ? `<div class="reqmatch-g alt">${infoSection("대체 추천", `<ul class="btset-items">${alt.map(li).join("")}</ul>${recAltNote(rq)}`)}</div>` : ""; })()}${sets.length ? (() => { const k = String(i ?? st.id ?? st.name ?? ""), op = !!S.btSetOpen?.[k];
@@ -1586,7 +1586,7 @@ function cloNeedBlock(c){
   const names = new Set([c.n, cloName(c)]);
   const sets = (c.site?.sets || []).map(id => (DATA.sets || []).find(x => x.id === id)).filter(Boolean).map(setInfo).sort((a,b) => (a.left || 99) - (b.left || 99));
   const groups = [];
-  groups.push(usageRow("코디 세트", sets.map(x => `<span>세트 ${x.s.id}</span><span class="inline-progress ${x.left === 0 ? "is-done" : ""}">${x.done}/${x.total} 완료${x.left === 1 ? " · 1벌 남음" : ""}</span>`)));
+  groups.push(usageRow("코디 세트", sets.map(x => `<span>${esc(setLb(x.s.id))}</span><span class="inline-progress ${x.left === 0 ? "is-done" : ""}">${x.done}/${x.total} 완료${x.left === 1 ? " · 1벌 남음" : ""}</span>`)));
   const battles = DATA.battles.flatMap((b,i) => (b.site?.clothes || []).some(x => x.id === c.id) ? [esc(bShort(i))] : []);
   groups.push(usageRow("챌린지", battles));
   const guests = [...new Set(DATA.coord.filter(r => coordHasClo(r, c)).map(coordName))];
@@ -2005,6 +2005,8 @@ function setInfo(s){
   return { s, items, done, total: items.length, left: items.length - done };
 }
 /* 코디 세트 이름(제제 2026-12-10): 세트·전투 세트에 내 이름을 붙임. names/all 의 sets {"세트 id": 이름}(전투 세트는 "b번호") */
+/* 다른 화면에서도 내 이름으로(제제 2026-12-10): 이름이 있으면 이름, 없으면 "세트 N"·"전투 N" */
+const setLb = id => setNm(id) || `세트 ${id}`, btLb = n => setNm(`b${n}`) || `전투 ${n}`;
 const setNm = id => (S.names.sets || {})[String(id)] || "";
 function setRenSave(id, v){ const m = {...(S.names.sets || {})}; v = String(v || "").trim().slice(0, 30); if (v) m[String(id)] = v; else delete m[String(id)];
   S.setRen = null; toast(v ? `이름을 ${v}(으)로 바꿨어요` : "이름을 지웠어요");
@@ -2177,7 +2179,7 @@ function mqTags(x, m){
   if (x.setup) t.push(`<span class="tag mq-ok">셋업</span>`);
   else if (x.o.t && x.o.b && x.pair) t.push(`<span class="tag ${x.pair>0?"mq-ok":"mq-ng"}">궁합 ${x.pair>0?"+1":"−1"}</span>`);
   if (x.trendN) t.push(`<span class="tag mq-ok">유행색 ${x.trendN}</span>`);
-  x.sets.forEach(s => t.push(semTag("done", `세트 ${s.id} 완성`)));
+  x.sets.forEach(s => t.push(semTag("done", `${esc(setLb(s.id))} 완성`)));
   t.push(`<span class="tag">${esc(layGName(m.genre))} ${x.gN}/${x.pcs.length}벌</span>`);
   if (x.pcs.some(c => mqMatch(c, now) < 0)) t.push(`<span class="tag mq-ng">반대 계절 옷</span>`);
   return t.join("");
@@ -3622,7 +3624,7 @@ function goalSets(i){
   const tile = it => { const u = it.c && S.cloImg?.[String(it.c.id)]; return `<span class="gs-it ${it.c && cloHave(it.c) ? "" : "dim"}">${u ? `<img class="mq-img" src="${u}" alt="" width="40" height="40">` : ""}<span>${esc(it.c ? cloName(it.c) : (it.name || ""))}</span></span>`; };
   return `<div class="goal-sets"><div class="goal-sets-h">추천 세트 <span class="hint">눌러서 그림 보기</span></div>${sets.map(([id, ns, items]) => { const on = S.gsOpen === `${i}|${id}`;
     if (on) needCloImg();
-    return `<button type="button" class="goal-sets-n gs-tog ${on ? "on" : ""}" data-gsimg="${i}|${id}" aria-expanded="${on}"><small>세트 ${id}</small>${ns.map(esc).join(" · ")} <span class="gs-tri" aria-hidden="true">${on ? "▴" : "▾"}</span></button>${on ? `<div class="gs-items">${items.map(tile).join("")}</div>` : ""}`; }).join("")}</div>`;
+    return `<button type="button" class="goal-sets-n gs-tog ${on ? "on" : ""}" data-gsimg="${i}|${id}" aria-expanded="${on}"><small>${esc(setLb(id))}</small>${ns.map(esc).join(" · ")} <span class="gs-tri" aria-hidden="true">${on ? "▴" : "▾"}</span></button>${on ? `<div class="gs-items">${items.map(tile).join("")}</div>` : ""}`; }).join("")}</div>`;
 }
 function goalPanel(){
   const bts = DATA.battles.map((b, i) => ({i, b, v: b.site?.values || [], done: btDone(i)})).filter(x => x.v.length);
@@ -3905,7 +3907,7 @@ document.addEventListener("click", e => {
   if (d.act === "setrenno"){ S.setRen = null; render(); return; }
   if (d.setstar !== undefined){ const id = +d.setstar, cur = S.setStar || [], on = !cur.includes(id); S.setStar = on ? [...cur, id] : cur.filter(x => x !== id);
     S.setAsk = on && (DATA.sets || []).find(x => x.id === id)?.clothes?.some(c => CLO_BY_ID.has(c) && !(S.cloStar || []).includes(c)) ? id : null;
-    toast(on ? `세트 ${id}에 별 · 옷을 코디 추천에 넣었어요` : `세트 ${id} 별 뺌`); render();
+    toast(on ? `${setLb(id)}에 별 · 옷을 코디 추천에 넣었어요` : `${setLb(id)} 별 뺌`); render();
     if (db) writeSerial("ui/setstar", {ids:S.setStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.act==="starclr"){ S.starAsk = true; render(); return; }
   if (d.act==="starno"){ S.starAsk = false; render(); return; }
@@ -3925,7 +3927,7 @@ document.addEventListener("click", e => {
     if (db) writeSerial("ui/btsets", {list:S.btSets, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); return; }
   if (d.btsdel !== undefined){ const [n, ok] = String(d.btsdel).split("|");
     if (ok === undefined){ S.btsDel = +n; render(); return; }
-    S.btsDel = null; if (ok === "1"){ S.btSets = (S.btSets || []).filter(b => b.n !== +n); toast(`전투 ${n}을 지웠어요`);
+    S.btsDel = null; if (ok === "1"){ S.btSets = (S.btSets || []).filter(b => b.n !== +n); toast(`${btLb(n)}을 지웠어요`);
       /* 지운 전투 세트의 이름도 같이 지움(같은 번호로 새로 만들 때 옛 이름이 붙지 않게) */
       if (setNm(`b${n}`)){ const m = {...(S.names.sets || {})}; delete m[`b${n}`]; saveNames({sets: m}).catch(() => {}); }
       if (db) writeSerial("ui/btsets", {list:S.btSets, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
