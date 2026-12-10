@@ -696,17 +696,24 @@ html:not(#_):not(#_):not(#_) .needrk .chip.sm:not(.on) { border-color: color-mix
 html:not(#_):not(#_):not(#_) .needrk .chip.sm.needrk-clr { flex: 0 0 auto; margin-left: 4px; padding-inline: 8px; }
 html:not(#_):not(#_):not(#_) .needrk .chip.sm.needrk-clr:disabled { opacity: .45; }
 
-/* 계절 추천색(제제 2026-12-10): 년도 × 계절 표 + 색 고르기 */
-html:not(#_):not(#_):not(#_) .sc-grid { display: grid; grid-template-columns: 34px repeat(4, minmax(0, 1fr)); gap: 4px; align-items: center; }
-html:not(#_):not(#_):not(#_) .sc-h { text-align: center; font-size: 11.5px; font-weight: 700; line-height: 1.2; padding-bottom: 2px; }
-html:not(#_):not(#_):not(#_) .sc-h small { display: block; font-size: 9.5px; font-weight: 500; opacity: .6; }
-html:not(#_):not(#_):not(#_) .sc-y { font-size: 11px; opacity: .7; font-variant-numeric: tabular-nums; }
-html:not(#_):not(#_):not(#_) .sc-cell { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 28px; padding: 0 4px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 11px; line-height: 1; cursor: pointer; }
-html:not(#_):not(#_):not(#_) .sc-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html:not(#_):not(#_):not(#_) .sc-cell.empty { border-style: dashed; opacity: .55; }
-html:not(#_):not(#_):not(#_) .sc-cell.now { border-width: 2px; border-color: color-mix(in srgb, currentColor 55%, transparent); opacity: 1; }
-html:not(#_):not(#_):not(#_) .sc-cell.on { border-style: solid; border-color: var(--accent, currentColor); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, currentColor) 28%, transparent); opacity: 1; }
+/* 유행색 기록(제제 2026-12-10): 년 → 월 → 색 */
 html:not(#_):not(#_):not(#_) .sc-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); display: inline-block; }
+html:not(#_):not(#_):not(#_) .sc-dot.dim { opacity: .4; }
+html:not(#_):not(#_):not(#_) .sc-dot.none { border-style: dashed; opacity: .4; }
+html:not(#_):not(#_):not(#_) .numpad button.tc-has { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+html:not(#_):not(#_):not(#_) .tc-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; flex: 1; min-width: 0; }
+html:not(#_):not(#_):not(#_) .tc-m { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 40px; padding: 0; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 11px; line-height: 1; cursor: pointer; }
+html:not(#_):not(#_):not(#_) .tc-m b { font-weight: 600; }
+html:not(#_):not(#_):not(#_) .tc-m.set { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+html:not(#_):not(#_):not(#_) .tc-m.now b { text-decoration: underline; text-underline-offset: 2px; }
+html:not(#_):not(#_):not(#_) .tc-m.on { border-color: var(--accent, currentColor); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, currentColor) 28%, transparent); }
+html:not(#_):not(#_):not(#_) .tc-m em { position: absolute; top: -5px; right: -3px; font-style: normal; font-size: 8.5px; font-weight: 700; padding: 1px 3px; border-radius: 6px; background: var(--accent, #7A62B8); color: #fff; }
 html:not(#_):not(#_):not(#_) .sc-pick { margin-top: 12px; }
 html:not(#_):not(#_):not(#_) .sc-cols { display: flex; flex-wrap: wrap; gap: 4px; }
 html:not(#_):not(#_):not(#_) .sc-cols .chip.sm { gap: 4px; }
+html:not(#_):not(#_):not(#_) .sc-cols .chip.sm:disabled { opacity: .45; }
+html:not(#_):not(#_):not(#_) .tc-list { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; }
+html:not(#_):not(#_):not(#_) .tc-row { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+html:not(#_):not(#_):not(#_) .tc-row.on { background: color-mix(in srgb, currentColor 7%, transparent); }
+html:not(#_):not(#_):not(#_) .tc-d { min-width: 62px; opacity: .7; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#_):not(#_) .tc-evtag { font-size: 10px; }
