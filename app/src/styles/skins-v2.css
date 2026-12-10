@@ -773,10 +773,14 @@ html:not(#_):not(#_):not(#_) .ufr-c.ufr-p { flex-direction: column; background: 
 html:not(#_):not(#_):not(#_) .ufr-c.ufr-p small { font-size: 9px; font-weight: 400; opacity: .65; }
 html:not(#_):not(#_):not(#_) .ufr-h .ufr-c.ufr-p { justify-content: flex-end; font-weight: 400; }
 @media (max-width: 739px) { html:not(#_):not(#_):not(#_) .ufl-row { grid-template-columns: 5.6em minmax(0, 1fr); } }
-/* 도구 > 진행의 시설 해금 포인트 카드(제제 2026-12-10) */
-html:not(#_):not(#_):not(#_) .rup .sec-h { align-items: center; }
-html:not(#_):not(#_):not(#_) .rup-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-html:not(#_):not(#_):not(#_) .rup-b { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 10px; min-width: 0; }
-html:not(#_):not(#_):not(#_) .rup-k { font-size: 11px; opacity: .75; }
-html:not(#_):not(#_):not(#_) .rup-v { font-size: 19px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
-html:not(#_):not(#_):not(#_) .rup-s { font-size: 10.5px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 도구 > 진행의 시설 해금 포인트(제제 2026-12-10): 접힌 상태는 작은 한 줄 */
+html:not(#_):not(#_):not(#_) .card.rup { padding: 7px 10px; }
+html:not(#_):not(#_):not(#_) .card.rup.is-open { padding-bottom: 12px; }
+html:not(#_):not(#_):not(#_) .rup-line { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; line-height: 1.2; }
+html:not(#_):not(#_):not(#_) .rup-t { font-weight: 700; white-space: nowrap; }
+html:not(#_):not(#_):not(#_) .rup-b { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 7px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 999px; white-space: nowrap; min-width: 0; }
+html:not(#_):not(#_):not(#_) .rup-k { opacity: .7; font-size: 10px; }
+html:not(#_):not(#_):not(#_) .rup-v { font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#_):not(#_) .rup-s { opacity: .55; font-size: 9.5px; }
+html:not(#_):not(#_):not(#_) .rup-line .chip.sm.rup-f { margin-left: auto; height: 22px !important; min-height: 0 !important; width: 26px; padding: 0 !important; justify-content: center; flex: none; }
+@media (max-width: 380px) { html:not(#_):not(#_):not(#_) .rup-s { display: none; } }

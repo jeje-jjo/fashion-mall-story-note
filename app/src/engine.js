@@ -3320,13 +3320,13 @@ function rankUnlockCard(){
   const cnt = G.rows.map(([, cs]) => cs.reduce((a, c) => a + c[1].filter(([nm]) => uflIsPt(nm)).length, 0)), cum = cnt.map((_, i) => cnt.slice(0, i + 1).reduce((a, b) => a + b, 0));
   const R = curRank(), o = !!S.uflCardOpen, ix = k => G.rows.findIndex(([r]) => r === k);
   const box = (lab, k) => { const i = ix(k); if (i < 0) return "";
-    return `<div class="rup-b"><span class="rup-k">${lab} <b>랭크 ${k}</b></span><span class="rup-v">${cnt[i] ? `+${nf0(uflPts(cum[i] - cnt[i], cum[i]))}P` : "0P"}</span><span class="rup-s">시설 ${cnt[i]}곳 · 누적 ${nf0(uflPts(0, cum[i]))}P</span></div>`; };
+    return `<span class="rup-b" title="시설 ${cnt[i]}곳 · 누적 ${nf0(uflPts(0, cum[i]))}P"><span class="rup-k">${lab} ${k}</span><b class="rup-v">${cnt[i] ? `+${nf0(uflPts(cum[i] - cnt[i], cum[i]))}P` : "0P"}</b><span class="rup-s">누적 ${nf0(uflPts(0, cum[i]))}</span></span>`; };
   const ns = missingShopSet(), FBI = new Map(DATA.fac.map(f => [f.id, f])), isOpen = id => { const f = FBI.get(id); return !!f && !ns(f); };
   const dot = g => `<i class="ufl-dot" style="background:${TYPE_COLOR[g] || "var(--fg3)"}"></i>`;
-  return `<section class="card rup">
-    <div class="sec-h"><h2>시설 해금 포인트</h2><button type="button" class="chip sm fold" data-act="rupfold" aria-expanded="${o}">${o ? "접기 ▴" : "랭크별 표 ▾"}</button></div>
-    ${R == null ? `<div class="hint">랭크를 정하면 현재·다음 랭크에 필요한 포인트가 나와요</div>` : `<div class="rup-row">${box("현재", R)}${R < RANK_MAX ? box("다음", R + 1) : ""}</div>`}
-    ${o ? uflRankGrid(G, dot, isOpen) : `<div class="hint" style="margin-top:8px">그 랭크에 새로 열리는 시설을 여는 데 드는 포인트 · 첫 시설 2P, 시설마다 +1P · 거울·조명·식물 제외</div>`}
+  /* 작게(제제 2026-12-10): 접힌 상태는 한 줄 = 제목 · 현재 · 다음 · 펼치기 */
+  return `<section class="card rup ${o ? "is-open" : ""}">
+    <div class="rup-line"><span class="rup-t">해금 포인트</span>${R == null ? `<span class="hint" style="margin:0">랭크를 정하면 나와요</span>` : `${box("현재", R)}${R < RANK_MAX ? box("다음", R + 1) : ""}`}<button type="button" class="chip sm fold rup-f" data-act="rupfold" aria-expanded="${o}" aria-label="${o ? "랭크별 표 접기" : "랭크별 표 펼치기"}">${o ? "▴" : "▾"}</button></div>
+    ${o ? uflRankGrid(G, dot, isOpen) : ""}
   </section>`;
 }
 function viewRef(){
