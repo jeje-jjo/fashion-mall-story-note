@@ -422,7 +422,9 @@ function toast(msg, undo){
 let goCloT = null;
 /* 넘어가면 의류 목록이 보이게 목록 위치로 내림(제제 2026-11-27). 랭크를 올릴 때도 같은 동작 */
 function scrollCloList(){
-  const go = smooth => { const el = document.querySelector(".cloview-below") || document.getElementById("clothesList"); if (!el || S.tab !== "clo") return;
+  /* 시설 탭이면 시설 목록 위(상태·정렬 줄)로(제제 2026-12-10) */
+  const tab0 = S.tab;
+  const go = smooth => { const el = tab0 === "fac" ? document.querySelector(".facview-below") : document.querySelector(".cloview-below") || document.getElementById("clothesList"); if (!el || S.tab !== tab0) return;
     /* 움직임(위치 옮김 애니메이션) 도중에는 화면상 위치가 어긋나므로 문서 기준 위치(offsetTop)로 잰다 */
     let top = -10; for (let e = el; e; e = e.offsetParent) top += e.offsetTop;
     scrollTo({top: Math.max(0, top), behavior: smooth ? "smooth" : "instant"}); };
@@ -1225,7 +1227,7 @@ function viewFac(){
     <div class="seg wide facmode" role="group" aria-label="시설 보기">${[["all","전체<span class=\"ph-x\"> 보기</span>"],["genre","장르"],["fc","<span class=\"ph-x\">패션 </span>체크"],["item","아이템"],["p40","우선<span class=\"ph-x\">개량</span>"]].map(([k,l]) => `<button type="button" class="${fm===k?"on":""}" data-facmode="${k}" aria-pressed="${fm===k}">${l}</button>`).join("")}</div>
     ${fm==="all" || fm==="p40" ? "" : `<div class="facmode-b">${facModeRow(fm, typeChips)}</div>`}
     ${fcOne!=null ? fcInfoCard(fcOne) : ""}
-    <div class="tools toolsgap"><div class="seg">${["전체","미완료","일부완료","완료"].map(k => { const on = k==="전체" ? !facSts().length : facSts().includes(k); return `<button class="${on?"on":""}" data-fst="${k}" aria-pressed="${on}">${k}</button>`; }).join("")}</div></div>
+    <div class="tools toolsgap facview-below"><div class="seg">${["전체","미완료","일부완료","완료"].map(k => { const on = k==="전체" ? !facSts().length : facSts().includes(k); return `<button class="${on?"on":""}" data-fst="${k}" aria-pressed="${on}">${k}</button>`; }).join("")}</div></div>
     <div class="tools" style="margin-top:8px">${seg(sortOpts, curSort, "fsort")}<input class="search" id="facQ" placeholder="시설이나 항목 검색" value="${esc(S.facQ)}" aria-label="시설 검색"></div>
     ${(() => { const bp = rows.filter(f => notPut(f) && !noStore(f)); /* 아직 없는 매장은 빼고(제제 2026-11-19) */ return canPut && bp.length ? `<div class="bulkput"><span>열린 매장 ${bp.length}곳에 <b>${esc(it)}</b>을(를) 넣었다면</span><button class="btn sm" data-putall="${bp.map(f=>f.id).join(",")}|${esc(it)}">모두 넣었어요</button></div>` : ""; })()}
     <div class="filterline"><span>${rows.filter(facDone).length} / ${rows.length} 완료${pc?` · 일부 ${pc}`:""}${it?` · ${esc(it)} 상성 ${rel}`:""}${fcOne!=null?` · 패션 체크 ${fcOne+1}`:fFc.length?` · 패션 체크 ${fFc.join("·")}`:""}</span></div>
@@ -4120,6 +4122,8 @@ document.addEventListener("click", e => {
   if (d.rankclr){ mqNowSave({rank: null}); toast("랭크를 지웠어요"); render(); return; }
   /* 맨 위·맨 아래로(제제 2026-11-24): 오른쪽 아래 버튼 */
   if (d.act==="scrolltop"){ scrollTo({top:0, behavior:"smooth"}); return; }
+  /* 아래로 버튼(제제 2026-12-10): 의류·시설에서는 맨 밑이 아니라 목록의 처음으로 */
+  if (d.act==="scrollbot" && (S.tab === "clo" || S.tab === "fac") && document.querySelector(S.tab === "fac" ? ".facview-below" : ".cloview-below")){ scrollCloList(); return; }
   if (d.act==="scrollbot"){ scrollTo({top:document.documentElement.scrollHeight, behavior:"smooth"}); return; }
   if (d.act==="dockmin"){ S.dockMin = true; S.quick = null; try{ localStorage.setItem("fms-dockmin", "1"); }catch(e){} render(); return; }
   /* 열려 있을 때 과녁 버튼(×) = 닫기. 반반 창이면 접기, 팝업이면 닫기 */
