@@ -2004,6 +2004,16 @@ function setInfo(s){
   const done = items.filter(x => x.c && cloHave(x.c)).length;
   return { s, items, done, total: items.length, left: items.length - done };
 }
+/* 코디 세트 이름(제제 2026-12-10): 세트·전투 세트에 내 이름을 붙임. names/all 의 sets {"세트 id": 이름}(전투 세트는 "b번호") */
+const setNm = id => (S.names.sets || {})[String(id)] || "";
+function setRenSave(id, v){ const m = {...(S.names.sets || {})}; v = String(v || "").trim().slice(0, 30); if (v) m[String(id)] = v; else delete m[String(id)];
+  S.setRen = null; toast(v ? `이름을 ${v}(으)로 바꿨어요` : "이름을 지웠어요");
+  saveNames({sets: m}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
+document.addEventListener("keydown", e => { const el = e.target; if (!el.dataset?.setrenin) return; if (e.key === "Enter"){ e.preventDefault(); setRenSave(el.dataset.setrenin, el.value); } else if (e.key === "Escape"){ S.setRen = null; render(); } });
+/* 세트 카드 머리의 이름 칸: 보통은 [이름(없으면 세트 N)] + 연필, 고치는 중이면 입력칸 + 저장·취소 */
+function setTitle(id, base){ const nm = setNm(id);
+  if (String(S.setRen) === String(id)) return `<span class="setren"><input class="setren-in" data-setrenin="${id}" value="${esc(nm)}" placeholder="${esc(base)}" maxlength="30" aria-label="${esc(base)} 이름" enterkeyhint="done"><button type="button" class="chip sm on" data-setrenok="${id}">저장</button><button type="button" class="chip sm" data-act="setrenno">취소</button></span>`;
+  return `<b class="fc-n">${esc(nm || base)}</b>${nm ? `<small class="setbase">${esc(base)}</small>` : ""}<button type="button" class="iconbtn setren-btn" data-setren="${id}" aria-label="${esc(base)} 이름 고치기" title="이름 고치기">${ICON.pen}</button>`; }
 function viewSets(){
   const q = S.setQ.trim();
   const all = (DATA.sets || []).filter(s => s.valid).map(setInfo);
@@ -2011,7 +2021,7 @@ function viewSets(){
   const SUBS = [...new Set(DATA.clo.map(c => c.c))], subRank = x => { const i = SUBS.indexOf(x.s.sub); return i < 0 ? 99 : i; };
   const fs = { "전체": () => true, "1벌 남음": x => x.left===1, "완성": x => x.left===0, "미완성": x => x.left>0 };
   const inG = x => S.setG==="전체" || x.s.genre===S.setG;
-  const hit = x => !q || [x.s.sub, x.s.genre, ...x.items.map(it => it.c ? cloName(it.c) : it.name)].some(v => String(v||"").includes(q));
+  const hit = x => !q || [setNm(x.s.id), x.s.sub, x.s.genre, ...x.items.map(it => it.c ? cloName(it.c) : it.name)].some(v => String(v||"").includes(q));
   /* 기본은 즐겨찾기(★)한 세트만, [전체]에서 별을 붙임(제제 2026-12-02) */
   /* 보기 [★ 즐겨찾기 | 전체 세트 | ⚔ 전투 세트](제제 2026-12-02). 전투 세트 = 즐겨찾기 옷으로 직접 만든 세트(ui/btsets) */
   const view = ["fav","all","bt"].includes(S.setView) ? S.setView : (S.setAll ? "all" : "fav");
@@ -2040,11 +2050,11 @@ function viewSets(){
         <button type="button" class="iconbtn" data-act="setpop-x" aria-label="접기">${ICON.x}</button></div>
       <dl class="setpop-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? nf0(v) : v)}</dd>`).join("")}</dl></div>`; };
   const card = x => `<div class="fccard setcard ${x.left?"":"cdone"} ${S.setFocus===x.s.id?"focus":""}" id="set-${x.s.id}">
-    <div class="fc-h">${S.setG === "전체" && stOn(x) ? `<span class="setg">${typeTag(x.s.genre)}${catTag(x.s.sub)}</span>` : ""}<b class="fc-n">세트 ${x.s.id}</b>${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
+    <div class="fc-h">${S.setG === "전체" && stOn(x) ? `<span class="setg">${typeTag(x.s.genre)}${catTag(x.s.sub)}</span>` : ""}${setTitle(x.s.id, `세트 ${x.s.id}`)}${(() => { const on = (S.setStar || []).includes(x.s.id); return `<button type="button" class="setstar ${on ? "on" : ""}" data-setstar="${x.s.id}" aria-pressed="${on}" aria-label="세트 ${x.s.id} ${on ? "별 빼기" : "별 붙이기(코디 추천에 넣기)"}">${on ? "★" : "☆"}</button>`; })()}${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span></div>
     <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${detail(x)}${S.setAsk === x.s.id ? `<div class="setask"><span>옷도 각각 즐겨찾기할까요?</span><button type="button" class="chip sm on" data-setask="${x.s.id}|1">예</button><button type="button" class="chip sm" data-setask="${x.s.id}|0">아니요</button></div>` : ""}</div>`;
   /* 전투 세트 카드: 장르 태그 + 전투 N + 붉은 별(지우기는 확인 한 번 더) */
   const bcard = x => `<div class="fccard setcard btset ${x.left?"":"cdone"}" id="set-${x.s.id}">
-    <div class="fc-h"><span class="setg">${x.s.genre ? typeTag(x.s.genre) : ""}${catTag(x.s.sub)}</span><b class="fc-n">전투 ${x.bn}</b><span class="btstar" aria-hidden="true">★</span>${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span>
+    <div class="fc-h"><span class="setg">${x.s.genre ? typeTag(x.s.genre) : ""}${catTag(x.s.sub)}</span>${setTitle(x.s.id, `전투 ${x.bn}`)}<span class="btstar" aria-hidden="true">★</span>${x.left===1?semTag("part","1벌 남음"):""}${x.left===0?semTag("done","완성"):""}<span class="fc-c">${x.done}/${x.total}</span>
       ${S.btsDel === x.bn ? `<button type="button" class="chip sm danger" data-btsdel="${x.bn}|1">지우기</button><button type="button" class="chip sm" data-btsdel="${x.bn}|0">취소</button>` : `<button type="button" class="iconbtn btsx" data-btsdel="${x.bn}" aria-label="전투 ${x.bn} 지우기">${ICON.x}</button>`}</div>
     <div class="pills">${x.items.map(it => pill(x, it)).join("")}</div>${detail(x)}</div>`;
   /* 전투 세트 만들기: 1) 장르(의류 세부 장르) → 2) 그 장르 즐겨찾기 옷(코디 세트 별로 들어온 옷 포함) 고르기 → 3) 만들기 */
@@ -3890,6 +3900,9 @@ document.addEventListener("click", e => {
       toast(add.length ? `옷 ${add.length}벌을 즐겨찾기했어요` : "이미 모두 즐겨찾기예요");
       if (db && add.length) writeSerial("ui/clostar", {ids:S.cloStar, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
     render(); return; }
+  if (d.setren !== undefined){ S.setRen = d.setren; render(); const el = document.querySelector(".setren-in"); if (el){ el.focus(); el.select(); } return; }
+  if (d.setrenok !== undefined){ const el = document.querySelector(".setren-in"); setRenSave(d.setrenok, el ? el.value : ""); return; }
+  if (d.act === "setrenno"){ S.setRen = null; render(); return; }
   if (d.setstar !== undefined){ const id = +d.setstar, cur = S.setStar || [], on = !cur.includes(id); S.setStar = on ? [...cur, id] : cur.filter(x => x !== id);
     S.setAsk = on && (DATA.sets || []).find(x => x.id === id)?.clothes?.some(c => CLO_BY_ID.has(c) && !(S.cloStar || []).includes(c)) ? id : null;
     toast(on ? `세트 ${id}에 별 · 옷을 코디 추천에 넣었어요` : `세트 ${id} 별 뺌`); render();
@@ -3913,6 +3926,8 @@ document.addEventListener("click", e => {
   if (d.btsdel !== undefined){ const [n, ok] = String(d.btsdel).split("|");
     if (ok === undefined){ S.btsDel = +n; render(); return; }
     S.btsDel = null; if (ok === "1"){ S.btSets = (S.btSets || []).filter(b => b.n !== +n); toast(`전투 ${n}을 지웠어요`);
+      /* 지운 전투 세트의 이름도 같이 지움(같은 번호로 새로 만들 때 옛 이름이 붙지 않게) */
+      if (setNm(`b${n}`)){ const m = {...(S.names.sets || {})}; delete m[`b${n}`]; saveNames({sets: m}).catch(() => {}); }
       if (db) writeSerial("ui/btsets", {list:S.btSets, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
     render(); return; }
   if (d.setf){ S.setF = d.setf; remember(); render(); return; }
