@@ -65,7 +65,8 @@ export function buildData(t: Tables) {
     return {
       ...c,
       id: r.id, legacyId: c.id,
-      p: r.pattern ?? c.p, m: r.material ?? c.m, o: r.option ?? c.o ?? "", col: colName(r.color ?? c.col), s: r.season ?? c.s,
+      // 종류가 액세서리면 옷본도 "액세서리"로 본다(2026-12-10: #459는 기준 데이터에 옷본이 비어 있어 일반 옷으로 섞였음)
+      p: r.kind === "액세서리" ? "액세서리" : r.pattern ?? c.p, m: r.material ?? c.m, o: r.option ?? c.o ?? "", col: colName(r.color ?? c.col), s: r.season ?? c.s,
       site: {
         name: r.siteName, kind: r.kind, genre: r.genre, sub: r.sub, gender: r.gender,
         q: r.siteQuality, pop: r.sitePop, price: r.sitePrice, stock: r.siteStock, tier: r.tier,
