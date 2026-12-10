@@ -732,3 +732,13 @@ html:not(#_):not(#_):not(#_) .rn-cond { display: flex; flex-wrap: wrap; align-it
 html:not(#_):not(#_):not(#_) .rn-ck { font-weight: 700; opacity: .7; margin-right: 2px; }
 html:not(#_):not(#_):not(#_) .rn-c { padding: 3px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); white-space: nowrap; }
 html:not(#_):not(#_):not(#_) .rn-c b { font-variant-numeric: tabular-nums; }
+/* 탭 2차 메뉴 말풍선(제제 2026-12-10) */
+html:not(#_):not(#_):not(#_) #subpop { position: fixed; z-index: 45; max-width: calc(100vw - 16px); background: var(--v-pop-solid, var(--card)); color: var(--fg); border: 1px solid color-mix(in srgb, var(--blue) 40%, var(--line)); border-radius: 14px; box-shadow: 0 12px 34px rgba(40, 20, 25, .2); padding: 8px; animation: subpopIn .14s ease-out; }
+html:not(#_):not(#_):not(#_) #subpop[hidden] { display: none; }
+html:not(#_):not(#_):not(#_) #subpop .subpop-in { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 330px; }
+html:not(#_):not(#_):not(#_) #subpop[data-side="left"] .subpop-in { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+html:not(#_):not(#_):not(#_) #subpop .chip.sm { min-height: 34px; padding-inline: 12px; font-size: 12.5px; justify-content: center; white-space: nowrap; }
+html:not(#_):not(#_):not(#_) #subpop::after { content: ""; position: absolute; width: 12px; height: 12px; background: inherit; border: inherit; border-width: 0 1px 1px 0; }
+html:not(#_):not(#_):not(#_) #subpop[data-side="bottom"]::after { left: calc(var(--ar, 50%) - 6px); bottom: -7px; transform: rotate(45deg); }
+html:not(#_):not(#_):not(#_) #subpop[data-side="left"]::after { left: -7px; top: calc(var(--ar, 50%) - 6px); transform: rotate(135deg); }
+@keyframes subpopIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

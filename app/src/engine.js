@@ -3761,7 +3761,7 @@ function render(){
     qk.hidden = false; qk.querySelectorAll(".qdock-c").forEach((e, i) => { e.scrollTop = keep[i] || 0; }); }
   else if (qk){ qk.innerHTML = S.quick ? `<div class="qpanel">${S.quick==="rank" ? rankPanel() : guTabs() + (S.guTab === "rank" ? rankPanel() : S.guTab === "date" ? gameDatePanel() + homeMemo(true) : S.guTab === "exam" ? examPanel() : (S.guTab || "goal") === "up" ? upFinder(true, true) : goalPanel())}</div>` : ""; qk.hidden = !S.quick; }
   document.querySelectorAll("#fab [data-q]").forEach(b => { const q = b.dataset.q, on = S.quick==="gu" ? q==="goal" : S.quick===q; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); });
-  fabSync(); placeQuick(); datePopSync();
+  fabSync(); placeQuick(); datePopSync(); subPopSync();
   const rp = $("#recentPanel"); if (rp){ rp.innerHTML = S.recentOpen ? recentPanel() : ""; rp.hidden = !S.recentOpen; }
   $("#recentBtn")?.classList.toggle("on", !!S.recentOpen); $("#recentBtn")?.setAttribute("aria-expanded", !!S.recentOpen);
   window.__prefsApply?.();
@@ -3863,6 +3863,37 @@ addEventListener("resize", datePopPlace);
       const tb = e.target.closest?.(".tab-trend"); if (tb){ tb.classList.remove("on"); if (wasTrend){ e.stopPropagation(); e.preventDefault(); } } else document.querySelector(".tab-trend")?.classList.remove("on"); }
   }, true);
   document.addEventListener("contextmenu", e => { if (e.target.closest?.('.tab-month[data-act="gdnext"]')) e.preventDefault(); }, true); }
+/* 탭 2차 메뉴 말풍선(제제 2026-12-10): 아래(왼쪽) 탭의 시설·코디·도구를 누르면 평소처럼 바로 들어가고,
+   동시에 그 탭 옆에 하위 메뉴가 4초 떠서 한 번 더 누르면 바로 그 화면으로. 화면 안의 메뉴는 그대로.
+   바깥 클릭·스크롤(손가락 밀기·휠)·4초 뒤에 닫힘. 안의 버튼은 기존 data-facmode / data-csub / data-rsub 를 그대로 씀 */
+const SUB_POP = (() => { const e = document.createElement("div"); e.id = "subpop"; e.hidden = true; document.body.appendChild(e); return e; })();
+let subPopT = null;
+const subPopItems = t => t === "fac" ? [["all","전체"],["genre","장르"],["fc","패션 체크"],["item","아이템"],["p40","우선개량"]].map(([k, l]) => ["facmode", k, l, facModeOf() === k])
+  : t === "coord" ? [["req","손님 요청"],["set","코디 세트"],["mq","마네킹"]].map(([k, l]) => ["csub", k, l, S.coordSub === k])
+  : t === "tool" ? TOOL_SUBS.map(([k, l]) => ["rsub", k, l, (TOOL_SUBS.some(([x]) => x === S.recSub) ? S.recSub : "contest") === k]) : [];
+function subPopSync(){
+  const t = S.subPop, L = t && S.tab === t ? subPopItems(t) : [];
+  if (!L.length){ S.subPop = null; SUB_POP.hidden = true; SUB_POP.innerHTML = ""; return; }
+  SUB_POP.innerHTML = `<div class="subpop-in" role="group" aria-label="바로 가기">${L.map(([a, k, l, on]) => `<button type="button" class="chip sm ${on ? "on" : ""}" data-${a}="${k}" aria-pressed="${on}">${l}</button>`).join("")}</div>`;
+  SUB_POP.hidden = false;
+  const b = document.querySelector(`nav.tabs [data-tab="${t}"]`); if (!b) return;
+  const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, st = SUB_POP.style;
+  st.left = st.right = st.top = st.bottom = "";
+  if (W >= 740){ SUB_POP.dataset.side = "left"; st.left = Math.round(r.right + 14) + "px";
+    const h = SUB_POP.offsetHeight, top = Math.max(12, Math.min(H - h - 12, r.top + r.height / 2 - h / 2)); st.top = Math.round(top) + "px"; st.setProperty("--ar", Math.round(r.top + r.height / 2 - top) + "px"); }
+  else { SUB_POP.dataset.side = "bottom"; st.bottom = Math.round(H - r.top + 12) + "px";
+    /* 휴대폰: 말풍선을 누른 탭 가까이에 두되 화면 밖으로 안 나가게 */
+    const w = SUB_POP.offsetWidth, left = Math.max(8, Math.min(W - w - 8, r.left + r.width / 2 - w / 2)); st.left = Math.round(left) + "px"; st.setProperty("--ar", Math.round(r.left + r.width / 2 - left) + "px"); } }
+const subPopClose = () => { clearTimeout(subPopT); if (S.subPop){ S.subPop = null; subPopSync(); } };
+document.addEventListener("click", e => {
+  const tb = e.target.closest?.("nav.tabs [data-tab]"), inPop = e.target.closest?.("#subpop");
+  if (tb && ["fac","coord","tool"].includes(tb.dataset.tab)){ const t = tb.dataset.tab; clearTimeout(subPopT);
+    setTimeout(() => { S.subPop = t; subPopSync(); subPopT = setTimeout(subPopClose, 4000); }, 0); return; }
+  if (inPop){ clearTimeout(subPopT); setTimeout(subPopClose, 0); return; }
+  subPopClose();
+}, true);
+["touchmove", "wheel"].forEach(k => document.addEventListener(k, e => { if (S.subPop && !e.target.closest?.("#subpop")) subPopClose(); }, {passive: true, capture: true}));
+addEventListener("resize", subPopClose);
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
 document.addEventListener("click", e => {
   if (!S.quick || e.target.closest("#quick,#fab")) return;
