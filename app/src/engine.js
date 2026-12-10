@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -3574,6 +3574,7 @@ function viewSet(){
     ${row("테마", segB("mode", [["system","시스템"],["light","라이트"],["dark","다크"]]))}
     ${row("글꼴", segB("font", FONT_OPTS))}
     ${row("움직임", segB("motion", [["normal","기본"],["short","짧게"]]))}
+    ${row("탭 메뉴 말풍선", `<div class="seg">${[2, 3, 4, 5].map(n => `<button type="button" class="${subPopSec() === n ? "on" : ""}" data-subsec="${n}" aria-pressed="${subPopSec() === n}">${n}초</button>`).join("")}</div>`)}
     ${row("화면 글씨", segB("lang", [["ko","한글"],["en","English"]]))}
     ${row("메인 색상", `<div class="pals">${[["rose","#955F64","빈티지 로즈"],["red","#994F53","뮤트 레드"],["taupe","#8E706E","로즈 토프"],["green","#3D6E53","세이지 그린"],["dracula","#BD93F9","드라큘라"],["mauve","#86708F","모브 라벤더"],["clay","#A06B58","테라코타"],["olive","#6F7048","올리브"],["charcoal","#5F5B5E","차콜"],["blue","#3182F6","기존 블루"]].map(([k,c,l]) => `<button type="button" class="pal" data-pal="${k}" style="--p:${c}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>`)}
   </section><section class="card prefs-card"><div class="sec-h"><h2>현재 랭크</h2><span>오른쪽 아래 빠른 보기의 랭크 탭과 같아요</span></div>${rankPanel()}</section>${homeLegend()}`;
@@ -3868,6 +3869,8 @@ addEventListener("resize", datePopPlace);
    바깥 클릭·스크롤(손가락 밀기·휠)·2초 뒤에 닫힘. 안의 버튼은 기존 data-facmode / data-csub / data-rsub 를 그대로 씀 */
 const SUB_POP = (() => { const e = document.createElement("div"); e.id = "subpop"; e.hidden = true; document.body.appendChild(e); return e; })();
 let subPopT = null;
+/* 떠 있는 시간: 도구 > 화면에서 2~5초 고르기(기기별, 기본 2초) */
+const subPopSec = () => [2, 3, 4, 5].includes(+S.subPopSec) ? +S.subPopSec : 2;
 const subPopItems = t => t === "fac" ? [["all","전체"],["genre","장르"],["fc","패션 체크"],["item","아이템"],["p40","우선개량"]].map(([k, l]) => ["facmode", k, l, facModeOf() === k])
   : t === "coord" ? [["req","손님 요청"],["set","코디 세트"],["mq","마네킹"]].map(([k, l]) => ["csub", k, l, S.coordSub === k])
   : t === "tool" ? TOOL_SUBS.map(([k, l]) => ["rsub", k, l, (TOOL_SUBS.some(([x]) => x === S.recSub) ? S.recSub : "contest") === k]) : [];
@@ -3888,7 +3891,7 @@ const subPopClose = () => { clearTimeout(subPopT); if (S.subPop){ S.subPop = nul
 document.addEventListener("click", e => {
   const tb = e.target.closest?.("nav.tabs [data-tab]"), inPop = e.target.closest?.("#subpop");
   if (tb && ["fac","coord","tool"].includes(tb.dataset.tab)){ const t = tb.dataset.tab; clearTimeout(subPopT);
-    setTimeout(() => { S.subPop = t; subPopSync(); subPopT = setTimeout(subPopClose, 2000); }, 0); return; }
+    setTimeout(() => { S.subPop = t; subPopSync(); subPopT = setTimeout(subPopClose, subPopSec() * 1000); }, 0); return; }
   if (inPop){ clearTimeout(subPopT); setTimeout(subPopClose, 0); return; }
   subPopClose();
 }, true);
@@ -4190,6 +4193,7 @@ document.addEventListener("click", e => {
   if (d.act==="cpcap"){ S.cpCapOpen = !S.cpCapOpen; remember(); render(); return; }
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
+  if (d.subsec){ S.subPopSec = +d.subsec; remember(); render(); return; }
   if (d.isort){ S.itemSort = d.isort; remember(); render(); return; }
   if (d.icnt){ S.itemCnt = d.icnt; remember(); render(); return; }
   if (d.ialt){ S.itemAlt=d.ialt; remember(); render(); return; }
