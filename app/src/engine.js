@@ -230,6 +230,9 @@ function writeSerial(path, data){
 async function persist(kind, id, patch, logEntry){
   const store = kind === "fac" ? S.fac : S.clo;
   store[id] = {...(store[id]||{}), ...patch};
+  /* 펼쳐 둔 줄에서 상태를 바꾸면(옷 완료, 시설 완료·넣은 아이템·40P 등) 그 줄은 다시 접음(제제 2026-12-10) */
+  if (kind === "clo" && S.cloOpen === id) S.cloOpen = null;
+  if (kind === "fac" && S.facOpen === id) S.facOpen = null;
   render();
   if (!db) return;
   try{
