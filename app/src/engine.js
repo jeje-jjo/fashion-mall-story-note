@@ -3864,6 +3864,12 @@ addEventListener("resize", datePopPlace);
       const tb = e.target.closest?.(".tab-trend"); if (tb){ tb.classList.remove("on"); if (wasTrend){ e.stopPropagation(); e.preventDefault(); } } else document.querySelector(".tab-trend")?.classList.remove("on"); }
   }, true);
   document.addEventListener("contextmenu", e => { if (e.target.closest?.('.tab-month[data-act="gdnext"]')) e.preventDefault(); }, true); }
+/* 화면으로 돌아오면 실시간 연결을 다시 잡음(제제 2026-12-10: 다른 기기에서 만든 전투 세트가 새로고침해야 보임).
+   15초 넘게 가려져 있다가 돌아왔을 때, 인터넷이 다시 붙었을 때만 */
+{ let hidAt = 0;
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden"){ hidAt = Date.now(); return; }
+    if (hidAt && Date.now() - hidAt > 15000) db?.resync?.(); hidAt = 0; });
+  addEventListener("online", () => db?.resync?.()); }
 /* 탭 2차 메뉴 말풍선(제제 2026-12-10): 아래(왼쪽) 탭의 시설·코디·도구를 누르면 평소처럼 바로 들어가고,
    동시에 그 탭 옆에 하위 메뉴가 2초 떠서 한 번 더 누르면 바로 그 화면으로. 화면 안의 메뉴는 그대로.
    바깥 클릭·스크롤(손가락 밀기·휠)·2초 뒤에 닫힘. 안의 버튼은 기존 data-facmode / data-csub / data-rsub 를 그대로 씀 */

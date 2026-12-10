@@ -2,7 +2,7 @@
    화면 엔진(src/engine.js)은 window.claude.use("db")로 이 객체를 받아 그대로 쓴다.
    모든 경로 앞에 ROOT를 붙여 기준 데이터(ref/*)·백업(backup/*)과 섞이지 않게 한다. */
 import {
-  addDoc, collection, deleteDoc, doc, getDocs, getDocsFromCache, getDocsFromServer, onSnapshot, orderBy, limit, query, setDoc, updateDoc,
+  addDoc, collection, deleteDoc, disableNetwork, doc, enableNetwork, getDocs, getDocsFromCache, getDocsFromServer, onSnapshot, orderBy, limit, query, setDoc, updateDoc,
   type Firestore, type Query, type QueryConstraint,
 } from "firebase/firestore";
 
@@ -55,5 +55,11 @@ export function makeDb(fs: Firestore) {
     return api;
   };
 
-  return { doc: docRef, collection: (p: string) => colRef(p) };
+  /* 실시간 연결 다시 잡기(2026-12-10): 아이폰·아이패드에서 앱이 뒤로 갔다 오면 연결이 멈춘 채로 남아
+     다른 기기에서 바꾼 것이 새로고침 전까지 안 보이던 문제. 네트워크를 껐다 켜면 구독이 전부 서버와 다시 맞춘다.
+     아직 못 올린 쓰기는 지워지지 않고 다시 켤 때 올라간다 */
+  let syncing = false;
+  const resync = async () => { if (syncing) return; syncing = true; try { await disableNetwork(fs); await enableNetwork(fs); } catch { /* 다음 기회에 */ } finally { syncing = false; } };
+
+  return { doc: docRef, collection: (p: string) => colRef(p), resync };
 }
