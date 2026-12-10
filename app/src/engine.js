@@ -3853,7 +3853,7 @@ addEventListener("resize", datePopPlace);
   const stop = () => { clearTimeout(t); t = null; };
   document.addEventListener("pointerdown", e => { const b = e.target.closest?.('.tab-month[data-act="gdnext"]'); stop(); held = false; if (!b) return;
     x0 = e.clientX; y0 = e.clientY;
-    t = setTimeout(() => { t = null; held = true; S.datePop = true; S.quick = null; try{ navigator.vibrate?.(12); }catch(_){ } render(); }, 1000); }, true);
+    t = setTimeout(() => { t = null; held = true; S.datePop = true; S.quick = null; try{ navigator.vibrate?.(12); }catch(_){ } render(); }, 500); }, true);
   document.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) stop(); }, true);
   ["pointerup", "pointercancel"].forEach(k => document.addEventListener(k, stop, true));
   /* 길게 눌러 말풍선을 띄운 손을 뗄 때 따라오는 클릭은 삼킨다(다음 달로 넘어가지 않게). 말풍선 바깥 클릭은 닫기 */
