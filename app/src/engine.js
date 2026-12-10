@@ -3331,12 +3331,14 @@ const MORE_SUBS = [["todo","할 일·검색"],["goal","목표"],["layout","배�
    계절 시작: 3월 봄 · 6월 여름 · 9월 가을 · 12월 겨울(겨울은 다음 해 2월까지). 칸 = 그 계절이 시작하는 해: 1년 봄(4월~) … 9년 겨울, 10년 봄(3월).
    저장: ui/seasoncol {m:{"년-계절":"색"}}(회차 공용). 칸을 고르고 색을 누르면 저장 + 다음 칸으로 넘어감 */
 const SC_SEAS = [["봄","3~5월"],["여름","6~8월"],["가을","9~11월"],["겨울","12~2월"]];
+/* 색 = 단색 11가지 + 혼합색(제제 2026-12-10: 게임에 혼합색도 있음). 혼합색 점은 무지개 */
+const SC_HEX = {...TREND_HEX, "혼합색": "conic-gradient(#E11D48, #FACC15, #16A34A, #3B82F6, #8B5CF6, #E11D48)"};
 const SC_KEYS = (() => { const L = []; for (let y = 1; y <= 10; y++) for (const [se] of SC_SEAS) if (y < 10 || se === "봄") L.push(`${y}-${se}`); return L; })();
 const scNowKey = () => { const g = gameDate(); if (!g || !g.m) return null; const m = g.m; return m <= 2 ? `${g.y - 1}-겨울` : `${g.y}-${m <= 5 ? "봄" : m <= 8 ? "여름" : m <= 11 ? "가을" : "겨울"}`; };
 function seasonColCard(){
   const M = S.seasonCol || {}, filled = SC_KEYS.filter(k => M[k]).length, nowK = scNowKey();
   const sel = S.scSel === "" ? null : SC_KEYS.includes(S.scSel) ? S.scSel : (SC_KEYS.find(k => !M[k]) || null);
-  const dot = c => `<i class="sc-dot" style="background:${TREND_HEX[c] || "transparent"}"></i>`;
+  const dot = c => `<i class="sc-dot" style="background:${SC_HEX[c] || "transparent"}"></i>`;
   const cell = k => { const c = M[k]; return `<button type="button" class="sc-cell ${sel === k ? "on" : ""} ${nowK === k ? "now" : ""} ${c ? "" : "empty"}" data-sccell="${k}" aria-pressed="${sel === k}" aria-label="${k.replace("-", "년 ")} ${c || "비어 있음"}">${c ? `${dot(c)}<span>${esc(c)}</span>` : `<span>-</span>`}</button>`; };
   const selLbl = sel ? sel.replace("-", "년 ") : "";
   return `<section class="card seasoncol-card">
@@ -3344,7 +3346,7 @@ function seasonColCard(){
     <div class="sc-grid"><span></span>${SC_SEAS.map(([se, mm]) => `<span class="sc-h">${se}<small>${mm}</small></span>`).join("")}
       ${Array.from({length: 10}, (_, i) => i + 1).map(y => `<span class="sc-y">${y}년</span>${SC_SEAS.map(([se]) => SC_KEYS.includes(`${y}-${se}`) ? cell(`${y}-${se}`) : `<span></span>`).join("")}`).join("")}</div>
     <div class="sc-pick"><div class="sublbl" style="margin:0 0 6px">${sel ? `${selLbl} <span class="hint">색을 누르면 저장하고 다음 칸으로 넘어가요</span>` : `<span class="hint">칸을 누르면 색을 고를 수 있어요</span>`}</div>
-      ${sel ? `<div class="chips sc-cols">${Object.keys(TREND_HEX).map(c => `<button type="button" class="chip sm ${M[sel] === c ? "on" : ""}" data-sccol="${c}" aria-pressed="${M[sel] === c}">${dot(c)}${c}</button>`).join("")}<button type="button" class="chip sm" data-sccol="" ${M[sel] ? "" : "disabled"}>지우기</button></div>` : ""}</div>
+      ${sel ? `<div class="chips sc-cols">${Object.keys(SC_HEX).map(c => `<button type="button" class="chip sm ${M[sel] === c ? "on" : ""}" data-sccol="${c}" aria-pressed="${M[sel] === c}">${dot(c)}${c}</button>`).join("")}<button type="button" class="chip sm" data-sccol="" ${M[sel] ? "" : "disabled"}>지우기</button></div>` : ""}</div>
     <div class="hint" style="margin-top:8px">1년 4월 ~ 10년 3월 · 겨울은 12월에 시작한 해 칸(다음 해 2월까지)${nowK ? " · 굵은 테두리 = 지금 계절" : ""}</div>
   </section>`;
 }
