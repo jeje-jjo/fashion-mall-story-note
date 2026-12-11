@@ -803,3 +803,18 @@ html:not(#_):not(#_):not(#_) .goal-lg { font-weight: 700; }
 html:not(#_):not(#_):not(#_) .goal-lg.rdy { color: #B98522; }
 html:not(#_):not(#_):not(#_) .goal-lg.win { color: var(--blue-ink); }
 @media (max-width: 739px) { html:not(#_):not(#_):not(#_) .goal-grw > .goal-gr { grid-template-columns: 4.6em minmax(0, 1fr); } }
+/* 이전 회차 유행색 · 흐름 그래프 크게 보기(2026-12-11) */
+html:not(#_):not(#_):not(#_) .tc-prev { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 11px; color: var(--fg3); }
+html:not(#_):not(#_):not(#_) .tc-prev .tc-prev-k { margin-right: 2px; }
+html:not(#_):not(#_):not(#_) .tc-prev .chip.sm { height: 22px !important; min-height: 0 !important; min-width: 26px; padding: 0 7px !important; font-size: 11px !important; }
+html:not(#_):not(#_):not(#_) .tc-prevlist { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, currentColor 5%, transparent); font-size: 11px; }
+html:not(#_):not(#_):not(#_) .tc-pv { display: inline-flex; align-items: center; gap: 5px; }
+html:not(#_):not(#_):not(#_) #view .pgc { cursor: zoom-in; }
+html:not(#_):not(#_):not(#_) #pgzoom { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(20, 14, 16, .5); }
+html:not(#_):not(#_):not(#_) #pgzoom[hidden] { display: none; }
+html:not(#_):not(#_):not(#_) .pgz-box { position: relative; width: min(100%, 760px); padding: 18px 16px 12px; border-radius: 14px; background: var(--v-pop-solid, var(--card)); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 16px 44px rgba(0, 0, 0, .3); }
+html:not(#_):not(#_):not(#_) .pgz-box .pgc-plot { height: min(46vh, 300px); }
+html:not(#_):not(#_):not(#_) .pgz-box .pgc-k { font-size: 14px; } html:not(#_):not(#_):not(#_) .pgz-box .pgc-v { font-size: 20px; } html:not(#_):not(#_):not(#_) .pgz-box .pgc-p { font-size: 12px; margin-right: 30px; }
+html:not(#_):not(#_):not(#_) .pgz-box .pgc-ax, html:not(#_):not(#_):not(#_) .pgz-box .pgc-top { font-size: 11px; } html:not(#_):not(#_):not(#_) .pgz-box .pgc-ax { height: 18px; }
+html:not(#_):not(#_):not(#_) .pgz-box .hint { margin-top: 4px; }
+html:not(#_):not(#_):not(#_) .pgz-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }

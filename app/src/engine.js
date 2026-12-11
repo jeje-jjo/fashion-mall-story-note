@@ -3393,8 +3393,26 @@ function seasonColCard(pop){
       <div class="chips sc-cols">${Object.keys(SC_HEX).map(c => `<button type="button" class="chip sm ${own?.c === c ? "on" : ""}" data-tccol="${c}" aria-pressed="${own?.c === c}">${dot(c)}${c}</button>`).join("")}</div>
       <div class="chips sc-cols" style="margin-top:6px"><button type="button" class="chip sm tc-ev ${own?.ev ? "on" : ""}" data-act="tcev" aria-pressed="${!!own?.ev}" ${own ? "" : "disabled"}>추천 영향</button><button type="button" class="chip sm" data-tccol="" ${own ? "" : "disabled"}>이 달 기록 지우기</button></div></div>
     ${L.length ? `<div class="tc-list">${L.map(e => `<button type="button" class="tc-row ${e.k === key ? "on" : ""}" data-tcgo="${e.k}"><span class="tc-d">${e.y}년 ${e.m}월</span>${dot(e.c)}<span>${esc(e.c)}</span>${e.ev ? `<span class="tag tc-evtag">추천 영향</span>` : ""}</button>`).join("")}</div>` : ""}
+    ${tcPrevBox(dot)}
     <div class="hint" style="margin-top:8px">바뀐 달만 적어요. 다음에 적은 달 전까지 그 색이 유행 · 진한 점 = 바뀐 달, 옅은 점 = 이어지는 달 · 이번 회차에만 저장</div>
   </section>`;
+}
+/* 이전 회차 유행색 보기(제제 2026-12-11): 앞 5개 회차 칩. 누르면 그 회차 기록을 한 번만 읽어 아래에 읽기 전용으로. 다시 누르면 닫힘 */
+function tcPrevBox(dot){
+  const curN = pgRunNo(RUN), ns = []; for (let n = curN - 1; n >= Math.max(1, curN - 5); n--) ns.push(n);
+  if (!ns.length) return "";
+  const sel = ns.includes(S.tcPrevN) ? S.tcPrevN : null, P = sel ? S.tcRuns?.[sel] : null;
+  const L = P ? Object.entries(P).map(([k, v]) => { const [y, m] = k.split("-").map(Number); return {y, m, o: tcOrd(y, m), ...v}; }).filter(e => e.c && tcOk(e.y, e.m)).sort((a, b) => a.o - b.o) : [];
+  return `<div class="tc-prev"><span class="tc-prev-k">이전 회차</span>${ns.map(n => `<button type="button" class="chip sm ${sel === n ? "on" : ""}" data-tcprev="${n}" aria-pressed="${sel === n}">${n}</button>`).join("")}</div>
+    ${sel ? `<div class="tc-prevlist">${!P ? `<span class="hint">불러오는 중…</span>` : L.length ? L.map(e => `<span class="tc-pv"><span class="tc-d">${e.y}년 ${e.m}월</span>${dot(e.c)}<span>${esc(e.c)}</span>${e.ev ? `<span class="tag tc-evtag">추천 영향</span>` : ""}</span>`).join("") : `<span class="hint">${sel}회차에는 유행색 기록이 없어요</span>`}</div>` : ""}`;
+}
+function tcPrevPick(n){
+  if (S.tcPrevN === n){ S.tcPrevN = null; render(); return; }
+  S.tcPrevN = n;
+  if (!S.tcRuns?.[n]){ if (db){ let off = null, got = false;
+      off = db.doc(`runs/r${n}/ui/trendcol`).onSnapshot(sn => { S.tcRuns = {...(S.tcRuns || {}), [n]: ((sn.exists && sn.data()) || {}).m || {}}; got = true; off?.(); render(); }, () => { S.tcRuns = {...(S.tcRuns || {}), [n]: {}}; render(); }); if (got) off?.(); }
+    else S.tcRuns = {...(S.tcRuns || {}), [n]: {}}; }
+  render();
 }
 function tcSave(M){ S.trendCol = M; render(); if (db) writeSerial(`${RUN}/ui/trendcol`, {m: M, t: Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
 const tcKey = () => { const el = document.querySelector(".tc-m.on"), yb = document.querySelector("[data-tcy].on"); return el && yb ? `${yb.dataset.tcy}-${el.dataset.tcm}` : null; };
@@ -3556,6 +3574,16 @@ function pgcRest(){
 }
 document.addEventListener("pointermove", e => { if (!pgcAt(e) && e.pointerType === "mouse") pgcRest(); });
 document.addEventListener("pointerdown", e => { if (!pgcAt(e)) pgcRest(); });
+/* 흐름 그래프 크게 보기(제제 2026-12-11): 작은 그래프를 누르면 그 카드를 그대로 큰 팝업에 띄운다(같은 .pgc라 짚어 보기도 그대로 됨). 바깥이나 X를 누르면 닫힘 */
+const PG_ZOOM = (() => { const e = document.createElement("div"); e.id = "pgzoom"; e.hidden = true; document.body.appendChild(e); return e; })();
+document.addEventListener("click", e => {
+  if (!PG_ZOOM.hidden){ if (!e.target.closest?.(".pgz-box") || e.target.closest?.(".pgz-x")){ PG_ZOOM.hidden = true; PG_ZOOM.innerHTML = ""; pgcRest(); } return; }
+  const c = e.target.closest?.("#view .pgc"); if (!c) return;
+  pgcRest();
+  PG_ZOOM.innerHTML = `<div class="pgz-box"><button type="button" class="pgz-x" aria-label="닫기">${ICON.x}</button>${c.outerHTML}<div class="hint">${esc(document.querySelector(".pgc-when")?.dataset.rest || "")} · 그래프를 짚으면 그 달 값</div></div>`;
+  PG_ZOOM.hidden = false;
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !PG_ZOOM.hidden){ PG_ZOOM.hidden = true; PG_ZOOM.innerHTML = ""; } });
 function viewCalc(){ return homeClear() + homeCarry() + homeCarryNow(); }
 /* 현재 인계 데이터(제제 2026-11-11): 이번에 이어받는 양을 넣으면, 다음 회차에 그보다 많이 받으려면 최소 얼마가 있어야 하는지.
    돈·포인트는 '가장 많이 가졌던 값'의 20%, 랜덤 옵션은 모은 옵션 수의 5%, 씨앗은 한 회차에 얻은 수의 33%. 이어지는 값은 소수점 아래 버림.
@@ -4112,6 +4140,7 @@ document.addEventListener("click", e => {
   if (d.act === "tcpop"){ S.datePop = "trend"; S.quick = null; S.tcY = null; S.tcM = null; render(); return; }
   if (d.tcy){ S.tcY = +d.tcy; render(); return; }
   if (d.tcm){ S.tcM = +d.tcm; render(); return; }
+  if (d.tcprev){ tcPrevPick(+d.tcprev); return; }
   if (d.tcgo){ const [y, m] = d.tcgo.split("-").map(Number); S.tcY = y; S.tcM = m; render(); return; }
   if (d.tccol !== undefined){ const k = tcKey(); if (!k) return; const M = {...(S.trendCol || {})};
     if (d.tccol) M[k] = {...(M[k] || {}), c: d.tccol}; else delete M[k];
