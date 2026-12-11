@@ -818,3 +818,7 @@ html:not(#_):not(#_):not(#_) .pgz-box .pgc-k { font-size: 14px; } html:not(#_):n
 html:not(#_):not(#_):not(#_) .pgz-box .pgc-ax, html:not(#_):not(#_):not(#_) .pgz-box .pgc-top { font-size: 11px; } html:not(#_):not(#_):not(#_) .pgz-box .pgc-ax { height: 18px; }
 html:not(#_):not(#_):not(#_) .pgz-box .hint { margin-top: 4px; }
 html:not(#_):not(#_):not(#_) .pgz-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+/* 랭크별 해금 표: 현재 랭크 줄 강조(2026-12-11) */
+html:not(#_):not(#_):not(#_) .ufr-r.cur { background: color-mix(in srgb, var(--blue) 16%, transparent); border-radius: 7px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 16%, transparent); }
+html:not(#_):not(#_):not(#_) .ufr-r.cur .ufr-k { color: var(--blue-ink); font-weight: 700; padding-left: 4px; }
+html:not(#_):not(#_):not(#_) .ufr-r.cur .ufr-c:not(.full) { background: transparent; }
