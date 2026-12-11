@@ -793,13 +793,12 @@ html:not(#_):not(#_):not(#_) .goal-st .chip.gready:not(.on) { border-color: colo
 /* 목표치 전체 목록에서 바로 체크: 줄 끝 [목표] [승리](제제 2026-12-11) */
 html:not(#_):not(#_):not(#_) .goal-grw { display: flex; align-items: center; gap: 4px; min-width: 0; }
 html:not(#_):not(#_):not(#_) .goal-grw > .goal-gr { flex: 1 1 auto; min-width: 0; width: auto; grid-template-columns: 5.2em minmax(0, 1fr); }
-html:not(#_):not(#_):not(#_) .goal-acts { display: inline-flex; gap: 3px; flex: none; }
-html:not(#_):not(#_):not(#_) .goal-acts .goal-win { width: 26px; height: 24px; padding: 0; margin: 0; justify-content: center; color: color-mix(in srgb, currentColor 35%, transparent); }
+html:not(#_):not(#_):not(#_) .goal-acts { display: inline-flex; gap: 0; flex: none; }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win { width: 20px; height: 22px; min-height: 0; padding: 0; margin: 0; justify-content: center; border: 0 !important; background: none !important; box-shadow: none !important; color: color-mix(in srgb, var(--ink) 28%, transparent); }
 html:not(#_):not(#_):not(#_) .goal-acts .goal-win .ui-icon, html:not(#_):not(#_):not(#_) .goal-acts .goal-win svg { width: 13px; height: 13px; }
-html:not(#_):not(#_):not(#_) .goal-acts .goal-win.goal-rdy { border-color: color-mix(in srgb, #D9A441 55%, var(--line)); }
-html:not(#_):not(#_):not(#_) .goal-acts .goal-win.goal-rdy.on { background: #D9A441; border-color: #D9A441; color: #fff; }
-html:not(#_):not(#_):not(#_) .goal-acts .goal-win:not(.goal-rdy) { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
-html:not(#_):not(#_):not(#_) .goal-acts .goal-win:not(.goal-rdy).on { background: var(--blue); border-color: var(--blue); color: #fff; }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win.goal-rdy.on { color: #D9A441; }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win:not(.goal-rdy).on { color: var(--blue); }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win.on svg { stroke-width: 3; }
 html:not(#_):not(#_):not(#_) .goal-lg { font-weight: 700; }
 html:not(#_):not(#_):not(#_) .goal-lg.rdy { color: #B98522; }
 html:not(#_):not(#_):not(#_) .goal-lg.win { color: var(--blue-ink); }
