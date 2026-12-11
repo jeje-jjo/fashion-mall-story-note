@@ -3692,8 +3692,10 @@ function goalPanel(){
   return `<div class="goalpanel"><div class="sublbl" style="margin:0 0 8px">목표치 <span class="hint">챌린지 ${bts.filter(x => x.done).length}/${bts.length} · 패션 체크 ${fcs.filter(x => x.done).length}/${fcs.length} · 합계 기준</span></div>
     ${chips}<div class="goal-b goal-gl">${[...staff].sort((a, b) => (btDone(a.i) ? 1 : 0) - (btDone(b.i) ? 1 : 0)).map(st => {  /* 이긴 장르는 아래로(제제 2026-11-23) */ const bt = bts.find(x => x.i === st.i); if (!bt) return "";
       const sn = !bt.b.stat || bt.b.stat === "-" ? "특기" : bt.b.stat;
-      return `<button type="button" class="goal-gr ${bt.done ? "done" : ""}" data-goalst="${st.i}"><span class="k">${esc(st.g)}</span><span class="w"><span>품질&nbsp;<b>${nf0(bt.v[0])}</b></span> · <span>매력&nbsp;<b>${nf0(bt.v[1])}</b></span> · <span>${esc(sn)}&nbsp;<b>${nf0(bt.v[2])}</b></span></span>${bt.done ? `<span class="goal-ok" aria-label="승리">${ICON.ok}</span>` : btReady(st.i) ? `<span class="goal-rdytag" aria-label="목표치 채움">목표 채움</span>` : ""}</button>`; }).join("")}</div>
-    <div class="hint">장르를 누르면 그 점원 챌린지 자세히 · 품질·매력은 입은 옷 합계, 직원 능력은 출전 직원 한 명 기준 · 출처: KairoHistory 배틀</div></div>`;
+      /* 전체 목록에서 바로 체크(제제 2026-12-11): 줄 끝에 [목표] [승리]. 줄 자체를 누르면 지금처럼 그 점원 자세히 */
+      const rdy = btReady(st.i), acts = `<span class="goal-acts"><button type="button" class="goal-win goal-rdy ${rdy?"on":""}" data-btready="${st.i}" aria-pressed="${rdy}" title="목표치 채움" aria-label="${esc(st.g)} 목표치 ${rdy?"채움 취소":"채움 체크"}">${ICON.ok}</button><button type="button" class="goal-win ${bt.done?"on":""}" data-btdone="${st.i}" aria-pressed="${bt.done}" title="챌린지 승리" aria-label="${esc(st.g)} 챌린지 ${bt.done?"승리 취소":"승리 체크"}">${ICON.ok}</button></span>`;
+      return `<div class="goal-grw ${bt.done ? "done" : ""}"><button type="button" class="goal-gr ${bt.done ? "done" : ""}" data-goalst="${st.i}"><span class="k">${esc(st.g)}</span><span class="w"><span>품질&nbsp;<b>${nf0(bt.v[0])}</b></span> · <span>매력&nbsp;<b>${nf0(bt.v[1])}</b></span> · <span>${esc(sn)}&nbsp;<b>${nf0(bt.v[2])}</b></span></span></button>${acts}</div>`; }).join("")}</div>
+    <div class="hint">장르를 누르면 그 점원 챌린지 자세히 · 줄 끝 체크: <span class="goal-lg rdy">노랑</span> 목표치 채움, <span class="goal-lg win">색</span> 챌린지 승리 · 품질·매력은 입은 옷 합계, 직원 능력은 출전 직원 한 명 기준 · 출처: KairoHistory 배틀</div></div>`;
 }
 /* 스크롤 위치 기억(제제 2026-11-10): 폰에서 게임과 오가면 페이지가 다시 열려 맨 위로 가던 문제.
    탭별 위치를 이 기기에 저장해 두고, 다시 열렸을 때(2시간 안) 같은 탭이면 데이터가 다 그려진 뒤 그 위치로 */

@@ -790,3 +790,17 @@ html:not(#_):not(#_):not(#_) .goal-ttl .goal-win.goal-rdy + .goal-win { margin-l
 html:not(#_):not(#_):not(#_) .goal-win.goal-rdy.on { background: color-mix(in srgb, #D9A441 20%, var(--card)); color: var(--fg); border-color: color-mix(in srgb, #D9A441 60%, var(--line)); }
 html:not(#_):not(#_):not(#_) .goal-rdytag { flex: none; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, #D9A441 20%, var(--card)); border: 1px solid color-mix(in srgb, #D9A441 60%, var(--line)); white-space: nowrap; }
 html:not(#_):not(#_):not(#_) .goal-st .chip.gready:not(.on) { border-color: color-mix(in srgb, #D9A441 70%, var(--line)); background: color-mix(in srgb, #D9A441 14%, var(--card)); }
+/* 목표치 전체 목록에서 바로 체크: 줄 끝 [목표] [승리](제제 2026-12-11) */
+html:not(#_):not(#_):not(#_) .goal-grw { display: flex; align-items: center; gap: 4px; min-width: 0; }
+html:not(#_):not(#_):not(#_) .goal-grw > .goal-gr { flex: 1 1 auto; min-width: 0; width: auto; grid-template-columns: 5.2em minmax(0, 1fr); }
+html:not(#_):not(#_):not(#_) .goal-acts { display: inline-flex; gap: 3px; flex: none; }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win { width: 26px; height: 24px; padding: 0; margin: 0; justify-content: center; color: color-mix(in srgb, currentColor 35%, transparent); }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win .ui-icon, html:not(#_):not(#_):not(#_) .goal-acts .goal-win svg { width: 13px; height: 13px; }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win.goal-rdy { border-color: color-mix(in srgb, #D9A441 55%, var(--line)); }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win.goal-rdy.on { background: #D9A441; border-color: #D9A441; color: #fff; }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win:not(.goal-rdy) { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
+html:not(#_):not(#_):not(#_) .goal-acts .goal-win:not(.goal-rdy).on { background: var(--blue); border-color: var(--blue); color: #fff; }
+html:not(#_):not(#_):not(#_) .goal-lg { font-weight: 700; }
+html:not(#_):not(#_):not(#_) .goal-lg.rdy { color: #B98522; }
+html:not(#_):not(#_):not(#_) .goal-lg.win { color: var(--blue-ink); }
+@media (max-width: 739px) { html:not(#_):not(#_):not(#_) .goal-grw > .goal-gr { grid-template-columns: 4.6em minmax(0, 1fr); } }
