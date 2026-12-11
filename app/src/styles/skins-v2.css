@@ -784,3 +784,9 @@ html:not(#_):not(#_):not(#_) .rup-v { font-size: 11.5px; font-weight: 800; font-
 html:not(#_):not(#_):not(#_) .rup-s { opacity: .55; font-size: 9.5px; }
 html:not(#_):not(#_):not(#_) .rup-line .chip.sm.rup-f { margin-left: auto; height: 22px !important; min-height: 0 !important; width: 26px; padding: 0 !important; justify-content: center; flex: none; }
 @media (max-width: 380px) { html:not(#_):not(#_):not(#_) .rup-s { display: none; } }
+/* 목표치 팝업: [목표 체크](내가 채웠다고 표시) + [승리 체크] 두 개(제제 2026-12-10) */
+html:not(#_):not(#_):not(#_) .goal-ttl .goal-win.goal-rdy { margin-left: auto; }
+html:not(#_):not(#_):not(#_) .goal-ttl .goal-win.goal-rdy + .goal-win { margin-left: 0; }
+html:not(#_):not(#_):not(#_) .goal-win.goal-rdy.on { background: color-mix(in srgb, #D9A441 20%, var(--card)); color: var(--fg); border-color: color-mix(in srgb, #D9A441 60%, var(--line)); }
+html:not(#_):not(#_):not(#_) .goal-rdytag { flex: none; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, #D9A441 20%, var(--card)); border: 1px solid color-mix(in srgb, #D9A441 60%, var(--line)); white-space: nowrap; }
+html:not(#_):not(#_):not(#_) .goal-st .chip.gready:not(.on) { border-color: color-mix(in srgb, #D9A441 70%, var(--line)); background: color-mix(in srgb, #D9A441 14%, var(--card)); }

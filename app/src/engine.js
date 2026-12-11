@@ -3657,6 +3657,16 @@ function goalSets(i){
     if (on) needCloImg();
     return `<button type="button" class="goal-sets-n gs-tog ${on ? "on" : ""}" data-gsimg="${i}|${id}" aria-expanded="${on}"><small>${esc(setLb(id))}</small>${ns.map(esc).join(" · ")} <span class="gs-tri" aria-hidden="true">${on ? "▴" : "▾"}</span></button>${on ? `<div class="gs-items">${items.map(tile).join("")}</div>` : ""}`; }).join("")}</div>`;
 }
+/* 목표치 채움(제제 2026-12-10): 승리 체크와 따로, "이 점원 목표치는 채웠다"를 내가 직접 표시(까먹지 않게).
+   battles/b{번호}.readyRun = 그 회차 run(승리와 같은 문서, 회차가 바뀌면 저절로 풀림). 보상·이동 같은 다른 동작은 없음 */
+const btReady = k => bRec(k).readyRun === RUN;
+async function toggleBtReady(k){
+  const on = !btReady(k), rec = {...bRec(k)};
+  if (on) rec.readyRun = RUN; else delete rec.readyRun;
+  S.battleRec = {...S.battleRec, [k]: rec}; render();
+  toast(on ? `${bShort(k)} 목표치 채움으로 표시` : `${bShort(k)} 목표치 채움 취소`, on ? () => { if (btReady(k)) toggleBtReady(k); } : null);
+  if (db) try{ await writeSerial(`battles/b${k}`, {...rec, t:Date.now(), by:"app"}); }catch(e){ showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
+}
 function goalPanel(){
   const bts = DATA.battles.map((b, i) => ({i, b, v: b.site?.values || [], done: btDone(i)})).filter(x => x.v.length);
   const fcs = DATA.checks.map((c, oi) => ({oi, c, cv: c.site?.req?.cv, done: fcDone(oi)})).filter(x => x.cv != null);
@@ -3664,13 +3674,13 @@ function goalPanel(){
   const row = (k, x, val, who) => `<div class="goal-row"><span class="k">${k}</span><b>${val != null ? nf0(val) : "-"}</b><span class="w">${x ? esc(who(x)) : "모두 끝"}</span></div>`;
   /* 점원별(제제 2026-11-10): 점원 장르의 챌린지 배틀 + 같은 큰 장르 조건의 패션 체크 */
   const staff = DATA.up.staff.map((x, i) => { const m = x.match(/^(.*) \((.*)\)$/); return {i, name: m ? m[1] : x, g: m ? m[2] : ""}; });
-  const chips = `<div class="chips goal-st"><button class="chip sm ${S.goalSt == null ? "on" : ""}" data-goalst="" aria-pressed="${S.goalSt == null}">전체</button>${staff.map(x => `<button class="chip sm ${S.goalSt === x.i ? "on" : ""} ${btDone(x.i) ? "fcdone" : ""}" data-goalst="${x.i}" aria-pressed="${S.goalSt === x.i}">${esc(x.name)}<small>${esc(x.g)}</small></button>`).join("")}</div>`;
+  const chips = `<div class="chips goal-st"><button class="chip sm ${S.goalSt == null ? "on" : ""}" data-goalst="" aria-pressed="${S.goalSt == null}">전체</button>${staff.map(x => `<button class="chip sm ${S.goalSt === x.i ? "on" : ""} ${btDone(x.i) ? "fcdone" : btReady(x.i) ? "gready" : ""}" data-goalst="${x.i}" aria-pressed="${S.goalSt === x.i}">${esc(x.name)}<small>${esc(x.g)}</small></button>`).join("")}</div>`;
   if (S.goalSt != null && staff[S.goalSt]){
     const st = staff[S.goalSt], bt = bts.find(x => x.i === st.i), main = SUB_GENRE[st.g.replace(/\s/g, "")] || "";
     const fl = fcs.filter(x => (x.c.site?.req?.conds || []).some(c => c === `장르: ${main}` || c === `장르: ${layGName(main)}`));
     const sn = bt && (!bt.b.stat || bt.b.stat === "-" ? "특기 능력" : bt.b.stat);
     return `<div class="goalpanel"><div class="sublbl" style="margin:0 0 8px">목표치 <span class="hint">점원 장르 기준 · 합계</span></div>${chips}
-      <div class="goal-b"><div class="sublbl goal-ttl" style="margin:0 0 4px"><span>${esc(st.name)} · ${esc(st.g)}${main ? ` ${typeTag(layGName(main))}` : ""}</span>${bt ? `<button type="button" class="goal-win ${bt.done?"on":""}" data-btdone="${bt.i}" aria-pressed="${bt.done}" aria-label="${esc(bShort(bt.i))} 챌린지 ${bt.done?"승리 취소":"승리 체크"}">${ICON.ok}${bt.done ? "승리함" : "승리 체크"}</button>` : ""}</div>
+      <div class="goal-b"><div class="sublbl goal-ttl" style="margin:0 0 4px"><span>${esc(st.name)} · ${esc(st.g)}${main ? ` ${typeTag(layGName(main))}` : ""}</span>${bt ? `<button type="button" class="goal-win goal-rdy ${btReady(bt.i)?"on":""}" data-btready="${bt.i}" aria-pressed="${btReady(bt.i)}" aria-label="${esc(bShort(bt.i))} 목표치 ${btReady(bt.i)?"채움 취소":"채움 체크"}">${ICON.ok}${btReady(bt.i) ? "목표 채움" : "목표 체크"}</button><button type="button" class="goal-win ${bt.done?"on":""}" data-btdone="${bt.i}" aria-pressed="${bt.done}" aria-label="${esc(bShort(bt.i))} 챌린지 ${bt.done?"승리 취소":"승리 체크"}">${ICON.ok}${bt.done ? "승리함" : "승리 체크"}</button>` : ""}</div>
         ${bt ? `
           ${(() => { const rw = btRewardOpt(bt.i); return rw ? `<div class="goal-row goal-rw"><span class="k">보상</span><b class="goal-sp"><span>★ ${esc(rw)}</span></b><span class="w"></span></div>` : ""; })()}
           ${row("품질 합계", bt, bt.v[0], () => "입은 옷 합계")}${row("매력 합계", bt, bt.v[1], () => "입은 옷 합계")}${row(`직원 ${sn}`, bt, bt.v[2], () => "출전 직원 한 명")}
@@ -3682,7 +3692,7 @@ function goalPanel(){
   return `<div class="goalpanel"><div class="sublbl" style="margin:0 0 8px">목표치 <span class="hint">챌린지 ${bts.filter(x => x.done).length}/${bts.length} · 패션 체크 ${fcs.filter(x => x.done).length}/${fcs.length} · 합계 기준</span></div>
     ${chips}<div class="goal-b goal-gl">${[...staff].sort((a, b) => (btDone(a.i) ? 1 : 0) - (btDone(b.i) ? 1 : 0)).map(st => {  /* 이긴 장르는 아래로(제제 2026-11-23) */ const bt = bts.find(x => x.i === st.i); if (!bt) return "";
       const sn = !bt.b.stat || bt.b.stat === "-" ? "특기" : bt.b.stat;
-      return `<button type="button" class="goal-gr ${bt.done ? "done" : ""}" data-goalst="${st.i}"><span class="k">${esc(st.g)}</span><span class="w"><span>품질&nbsp;<b>${nf0(bt.v[0])}</b></span> · <span>매력&nbsp;<b>${nf0(bt.v[1])}</b></span> · <span>${esc(sn)}&nbsp;<b>${nf0(bt.v[2])}</b></span></span>${bt.done ? `<span class="goal-ok" aria-label="승리">${ICON.ok}</span>` : ""}</button>`; }).join("")}</div>
+      return `<button type="button" class="goal-gr ${bt.done ? "done" : ""}" data-goalst="${st.i}"><span class="k">${esc(st.g)}</span><span class="w"><span>품질&nbsp;<b>${nf0(bt.v[0])}</b></span> · <span>매력&nbsp;<b>${nf0(bt.v[1])}</b></span> · <span>${esc(sn)}&nbsp;<b>${nf0(bt.v[2])}</b></span></span>${bt.done ? `<span class="goal-ok" aria-label="승리">${ICON.ok}</span>` : btReady(st.i) ? `<span class="goal-rdytag" aria-label="목표치 채움">목표 채움</span>` : ""}</button>`; }).join("")}</div>
     <div class="hint">장르를 누르면 그 점원 챌린지 자세히 · 품질·매력은 입은 옷 합계, 직원 능력은 출전 직원 한 명 기준 · 출처: KairoHistory 배틀</div></div>`;
 }
 /* 스크롤 위치 기억(제제 2026-11-10): 폰에서 게임과 오가면 페이지가 다시 열려 맨 위로 가던 문제.
@@ -4017,9 +4027,9 @@ document.addEventListener("click", e => {
   if (d.reqx){ S.reqX = {...(S.reqX||{}), [d.reqx]: !S.reqX?.[d.reqx]}; remember(); render(); return; }
   if (d.reqall){ S.reqAll = {...(S.reqAll||{}), [d.reqall]: true}; render(); return; }
   if (d.reqopen){ S.reqOpen = {...(S.reqOpen||{}), [d.reqopen]: !S.reqOpen?.[d.reqopen]}; render(); return; }
-  if (d.btdone !== undefined){ const k = /^\d+$/.test(d.btdone) ? +d.btdone : d.btdone, inGoal = !!b.closest(".goalpanel"); toggleBtDone(k);
-    /* 빠른 보기 목표치에서 점원 챌린지 승리를 체크하면 0.3초 뒤 '전체'로(제제 2026-11-27). 취소할 땐 그대로 */
-    if (inGoal && S.goalSt != null && btDone(k)){ const g = S.goalSt; setTimeout(() => { if (S.goalSt === g && (S.quick || document.documentElement.classList.contains("dock-on"))){ S.goalSt = null; remember(); render(); } }, 300); }
+  if (d.btready !== undefined){ toggleBtReady(+d.btready); return; }
+  if (d.btdone !== undefined){ const k = /^\d+$/.test(d.btdone) ? +d.btdone : d.btdone; toggleBtDone(k);
+    /* 승리 체크 뒤 0.3초 만에 '전체'로 돌아가던 것은 뺌(제제 2026-12-10: 직접 돌아가면 됨) */
     return; }
   if (d.fcrec){ S.fcRecOpen = S.fcRecOpen===+d.fcrec ? null : +d.fcrec; render(); return; }
   if (d.act==="btextra"){ S.btExtra = !S.btExtra; render(); return; }
