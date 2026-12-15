@@ -3688,6 +3688,9 @@ function goalSets(i){
 /* 목표치 채움(제제 2026-12-10): 승리 체크와 따로, "이 점원 목표치는 채웠다"를 내가 직접 표시(까먹지 않게).
    battles/b{번호}.readyRun = 그 회차 run(승리와 같은 문서, 회차가 바뀌면 저절로 풀림). 보상·이동 같은 다른 동작은 없음 */
 const btReady = k => bRec(k).readyRun === RUN;
+/* 목표치 팝업에서 승리로 체크하면 팝업을 닫고 의류 목록으로(제제 2026-12-15) */
+function goalWinGo(k){ if (!btDone(k)) return; S.quick = null; S.goalSt = null; if (S.tab !== "clo") S.tab = "clo"; remember(); render(); requestAnimationFrame(scrollCloList); }
+const touchUi = () => { try{ return matchMedia("(pointer: coarse)").matches; }catch(e){ return false; } };
 async function toggleBtReady(k){
   const on = !btReady(k), rec = {...bRec(k)};
   if (on) rec.readyRun = RUN; else delete rec.readyRun;
@@ -3721,9 +3724,9 @@ function goalPanel(){
     ${chips}<div class="goal-b goal-gl">${[...staff].sort((a, b) => (btDone(a.i) ? 1 : 0) - (btDone(b.i) ? 1 : 0)).map(st => {  /* 이긴 장르는 아래로(제제 2026-11-23) */ const bt = bts.find(x => x.i === st.i); if (!bt) return "";
       const sn = !bt.b.stat || bt.b.stat === "-" ? "특기" : bt.b.stat;
       /* 전체 목록에서 바로 체크(제제 2026-12-11): 줄 끝에 [목표] [승리]. 줄 자체를 누르면 지금처럼 그 점원 자세히 */
-      const rdy = btReady(st.i) || bt.done /* 승리하면 목표도 채운 것으로 표시(제제 2026-12-11) */, acts = `<span class="goal-acts"><button type="button" class="goal-win goal-rdy ${rdy?"on":""}" data-btready="${st.i}" aria-pressed="${rdy}" title="목표치 채움" aria-label="${esc(st.g)} 목표치 ${rdy?"채움 취소":"채움 체크"}">${ICON.ok}</button><button type="button" class="goal-win ${bt.done?"on":""}" data-btdone="${st.i}" aria-pressed="${bt.done}" title="챌린지 승리" aria-label="${esc(st.g)} 챌린지 ${bt.done?"승리 취소":"승리 체크"}">${ICON.ok}</button></span>`;
+      const rdy = btReady(st.i) || bt.done /* 승리하면 목표도 채운 것으로 표시(제제 2026-12-11) */, acts = touchUi() ? `<button type="button" class="goal-cyc ${bt.done ? "s2" : rdy ? "s1" : ""}" data-btcyc="${st.i}" aria-label="${esc(st.g)} ${bt.done ? "챌린지 승리함, 누르면 취소" : rdy ? "목표치 채움, 누르면 승리 체크" : "누르면 목표치 채움 체크"}"><i class="c1">${ICON.ok}</i><i class="c2">${ICON.ok}</i></button>` : `<span class="goal-acts"><button type="button" class="goal-win goal-rdy ${rdy?"on":""}" data-btready="${st.i}" aria-pressed="${rdy}" title="목표치 채움" aria-label="${esc(st.g)} 목표치 ${rdy?"채움 취소":"채움 체크"}">${ICON.ok}</button><button type="button" class="goal-win ${bt.done?"on":""}" data-btdone="${st.i}" aria-pressed="${bt.done}" title="챌린지 승리" aria-label="${esc(st.g)} 챌린지 ${bt.done?"승리 취소":"승리 체크"}">${ICON.ok}</button></span>`;
       return `<div class="goal-grw ${bt.done ? "done" : ""}"><button type="button" class="goal-gr ${bt.done ? "done" : ""}" data-goalst="${st.i}"><span class="k">${esc(st.g)}</span><span class="w"><span>품질&nbsp;<b>${nf0(bt.v[0])}</b></span> · <span>매력&nbsp;<b>${nf0(bt.v[1])}</b></span> · <span>${esc(sn)}&nbsp;<b>${nf0(bt.v[2])}</b></span></span></button>${acts}</div>`; }).join("")}</div>
-    <div class="hint">장르를 누르면 그 점원 챌린지 자세히 · 줄 끝 체크: <span class="goal-lg rdy">노랑</span> 목표치 채움, <span class="goal-lg win">색</span> 챌린지 승리 · 품질·매력은 입은 옷 합계, 직원 능력은 출전 직원 한 명 기준 · 출처: KairoHistory 배틀</div></div>`;
+    <div class="hint">장르를 누르면 그 점원 챌린지 자세히 · ${touchUi() ? `줄 끝 체크: 한 번 누르면 <span class="goal-lg rdy">목표치 채움</span>, 한 번 더 누르면 <span class="goal-lg win">챌린지 승리</span>` : `줄 끝 체크: <span class="goal-lg rdy">노랑</span> 목표치 채움, <span class="goal-lg win">색</span> 챌린지 승리`} · 품질·매력은 입은 옷 합계, 직원 능력은 출전 직원 한 명 기준 · 출처: KairoHistory 배틀</div></div>`;
 }
 /* 스크롤 위치 기억(제제 2026-11-10): 폰에서 게임과 오가면 페이지가 다시 열려 맨 위로 가던 문제.
    탭별 위치를 이 기기에 저장해 두고, 다시 열렸을 때(2시간 안) 같은 탭이면 데이터가 다 그려진 뒤 그 위치로 */
@@ -4058,8 +4061,14 @@ document.addEventListener("click", e => {
   if (d.reqall){ S.reqAll = {...(S.reqAll||{}), [d.reqall]: true}; render(); return; }
   if (d.reqopen){ S.reqOpen = {...(S.reqOpen||{}), [d.reqopen]: !S.reqOpen?.[d.reqopen]}; render(); return; }
   if (d.btready !== undefined){ toggleBtReady(+d.btready); return; }
-  if (d.btdone !== undefined){ const k = /^\d+$/.test(d.btdone) ? +d.btdone : d.btdone; toggleBtDone(k);
-    /* 승리 체크 뒤 0.3초 만에 '전체'로 돌아가던 것은 뺌(제제 2026-12-10: 직접 돌아가면 됨) */
+  /* 터치 기기용 한 버튼(제제 2026-12-15): 한 번 = 목표치 채움, 또 한 번 = 챌린지 승리, 승리한 것을 누르면 둘 다 취소 */
+  if (d.btcyc !== undefined){ const k = +d.btcyc;
+    if (btDone(k)){ toggleBtDone(k); if (btReady(k)) toggleBtReady(k); }
+    else if (btReady(k)){ toggleBtDone(k); goalWinGo(k); }
+    else toggleBtReady(k);
+    return; }
+  if (d.btdone !== undefined){ const k = /^\d+$/.test(d.btdone) ? +d.btdone : d.btdone, inGoal = !!b.closest(".goalpanel"); toggleBtDone(k);
+    if (inGoal) goalWinGo(k);
     return; }
   if (d.fcrec){ S.fcRecOpen = S.fcRecOpen===+d.fcrec ? null : +d.fcrec; render(); return; }
   if (d.act==="btextra"){ S.btExtra = !S.btExtra; render(); return; }

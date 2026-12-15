@@ -822,3 +822,10 @@ html:not(#_):not(#_):not(#_) .pgz-x { position: absolute; top: 8px; right: 8px; 
 html:not(#_):not(#_):not(#_) .ufr-r.cur { background: color-mix(in srgb, var(--blue) 16%, transparent); border-radius: 7px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 16%, transparent); }
 html:not(#_):not(#_):not(#_) .ufr-r.cur .ufr-k { color: var(--blue-ink); font-weight: 700; padding-left: 4px; }
 html:not(#_):not(#_):not(#_) .ufr-r.cur .ufr-c:not(.full) { background: transparent; }
+/* 목표치 전체 목록: 터치 기기는 체크 두 개를 한 버튼으로(2026-12-15) */
+html:not(#_):not(#_):not(#_) .goal-cyc { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 52px; min-height: 30px; align-self: stretch; padding: 0; margin: 0; border: 0; border-radius: 8px; background: color-mix(in srgb, currentColor 5%, transparent); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html:not(#_):not(#_):not(#_) .goal-cyc i { display: inline-flex; color: color-mix(in srgb, var(--fg) 28%, transparent); }
+html:not(#_):not(#_):not(#_) .goal-cyc svg { width: 15px; height: 15px; }
+html:not(#_):not(#_):not(#_) .goal-cyc.s1 .c1, html:not(#_):not(#_):not(#_) .goal-cyc.s2 .c1 { color: #D9A441; }
+html:not(#_):not(#_):not(#_) .goal-cyc.s2 .c2 { color: var(--blue); }
+html:not(#_):not(#_):not(#_) .goal-cyc.s1 .c1 svg, html:not(#_):not(#_):not(#_) .goal-cyc.s2 svg { stroke-width: 3; }
