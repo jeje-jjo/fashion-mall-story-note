@@ -1708,7 +1708,7 @@ function viewClo(){
   const tier = c => isOptKind(c) ? 0 : isReqKind(c) ? 1 : isFavKind(c) ? 2 : 3;
 /* 묶음 안 순서(제제 2026-12-04): 아이콘 순서 그대로 신규 손님 → 시설 잠금 해제 → 손님 요청 → 전투 마네킹 → 일반.
      특수옵션을 여러 개 골라도 이 순서가 먼저고(전에는 붙은 표시 '개수'가 많은 순이라 어긋났음), 그다음 특수옵션별 → 장르 → 번호 */
-  const bRank = new Map(rows.map(c => { const ks = cloBadgeData(c).map(x => x[0]); return [c.id, ks.includes("guest") ? 0 : ks.includes("unlock") ? 1 : ks.includes("req") ? 2 : ks.includes("mq") ? 3 : 4]; }));
+  const bRank = new Map(rows.map(c => { const ks = cloBadgeData(c).map(x => x[0]); return [c.id, ks.includes("guest") ? 0 : ks.includes("guestn") ? 0.5 /* 코디 요청 있는 손님 먼저(제제 2026-12-16) */ : ks.includes("unlock") ? 1 : ks.includes("req") ? 2 : ks.includes("mq") ? 3 : 4]; }));
   rows = [...rows].sort((a,b) => (tier(a) - tier(b)) || (isSp(b) - isSp(a))
     || (bRank.get(a.id) - bRank.get(b.id))
     || (isSp(a) ? (SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o)) : (catOrder[a.c]-catOrder[b.c]))
