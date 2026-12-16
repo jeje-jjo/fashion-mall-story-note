@@ -2838,9 +2838,9 @@ function viewLog(){
     : `<div class="empty" style="padding:20px 0 4px">모두 시트와 같아요</div>`}` : ""}
   </section>
   <section class="card">
-    <div class="sec-h"><h2>최근 기록</h2><span>${S.logs.length}건</span></div>
-    ${hist.length ? `<div class="flushlist">${hist.map(l => `<div class="log"><span class="ic ${l.synced?"ok":""}">${l.synced?ICON.ok:ICON.log.replace('viewBox','width="18" height="18" viewBox')}</span><div class="body"><div class="t">${esc(l.kind==="rename"||l.kind==="person"||l.kind==="cloname"?l.from:l.name)}</div><div class="s">${kindLabel[l.kind]} · ${esc(valLabel(l,l.from))} → ${esc(valLabel(l,l.to))}${l.by==="chat"?" · 대화":""}${l.synced?" · 시트 반영됨":""}</div></div><span class="s" style="font-size:12px;color:var(--fg3)">${fmtT(l.t)}</span></div>`).join("")}</div>` : `<div class="empty">아직 바꾼 내용이 없어요. 시설이나 옷을 체크하면 여기에 남아요.</div>`}
-    ${S.logs.length>30&&!S.logAll?`<button class="more" data-act="log-all">전체 기록 보기</button>`:""}
+    <div class="sec-h"><h2>최근 기록</h2><button type="button" class="chip sm" data-act="logfold" aria-expanded="${!!S.logOpen}">${S.logs.length}건 ${S.logOpen ? "접기 ▴" : "펼치기 ▾"}</button></div>
+    ${!S.logOpen ? "" : hist.length ? `<div class="flushlist">${hist.map(l => `<div class="log"><span class="ic ${l.synced?"ok":""}">${l.synced?ICON.ok:ICON.log.replace('viewBox','width="18" height="18" viewBox')}</span><div class="body"><div class="t">${esc(l.kind==="rename"||l.kind==="person"||l.kind==="cloname"?l.from:l.name)}</div><div class="s">${kindLabel[l.kind]} · ${esc(valLabel(l,l.from))} → ${esc(valLabel(l,l.to))}${l.by==="chat"?" · 대화":""}${l.synced?" · 시트 반영됨":""}</div></div><span class="s" style="font-size:12px;color:var(--fg3)">${fmtT(l.t)}</span></div>`).join("")}</div>` : `<div class="empty">아직 바꾼 내용이 없어요. 시설이나 옷을 체크하면 여기에 남아요.</div>`}
+    ${S.logOpen&&S.logs.length>30&&!S.logAll?`<button class="more" data-act="log-all">전체 기록 보기</button>`:""}
   </section>`;
 }
 
@@ -4310,6 +4310,7 @@ document.addEventListener("click", e => {
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
   if (d.act === "rowlock"){ if (!S.rowLock && curRank() == null){ toast("랭크를 먼저 정해 주세요(탭 줄 [랭크])"); return; } S.rowLock = !S.rowLock; remember(); render(); toast(S.rowLock ? `현재 ${curRank()}랭크까지 열린 것만 고를 수 있어요` : "전체를 고를 수 있어요"); return; }
+  if (d.act === "logfold"){ S.logOpen = !S.logOpen; render(); return; }
   if (d.act === "syncfold"){ S.syncOpen = !S.syncOpen; render(); return; }
   if (d.act === "rupfold"){ S.uflCardOpen = !S.uflCardOpen; remember(); render(); return; }
   if (d.subsec !== undefined){ S.subPopSec = +d.subsec; remember(); render(); return; }
