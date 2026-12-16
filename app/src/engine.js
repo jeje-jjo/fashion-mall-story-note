@@ -3964,7 +3964,8 @@ addEventListener("resize", datePopPlace);
   document.addEventListener("click", e => {
     if (held){ held = false; if (e.target.closest?.('.tab-month[data-act="gdnext"]')){ e.stopPropagation(); e.preventDefault(); return; } }
     if (S.datePop && !e.target.closest?.("#datepop")){ const wasTrend = S.datePop === "trend"; S.datePop = false; datePopSync();
-      const tb = e.target.closest?.(".tab-trend"); if (tb){ tb.classList.remove("on"); if (wasTrend){ e.stopPropagation(); e.preventDefault(); } } else document.querySelector(".tab-trend")?.classList.remove("on"); }
+      const tb = e.target.closest?.(".tab-trend"); if (tb){ tb.classList.remove("on"); if (wasTrend){ e.stopPropagation(); e.preventDefault(); } } else document.querySelector(".tab-trend")?.classList.remove("on");
+      popSwallow(e); }
   }, true);
   document.addEventListener("contextmenu", e => { if (e.target.closest?.('.tab-month[data-act="gdnext"]')) e.preventDefault(); }, true); }
 /* 화면으로 돌아오면 실시간 연결을 다시 잡음(제제 2026-12-10: 다른 기기에서 만든 전투 세트가 새로고침해야 보임).
@@ -4007,13 +4008,16 @@ document.addEventListener("click", e => {
 }, true);
 ["touchmove", "wheel"].forEach(k => document.addEventListener(k, e => { if (S.subPop && !e.target.closest?.("#subpop")) subPopClose(); }, {passive: true, capture: true}));
 addEventListener("resize", subPopClose);
+/* 팝업을 끄려고 바깥을 누른 것은 '누르지 않은 것'으로(제제 2026-12-16): 뒤에 있던 내용이 같이 눌리지 않게 그 클릭을 삼킨다.
+   아래 탭 줄·떠 있는 버튼·안내창·다른 팝업을 누른 것은 그대로 통과(바로 다른 곳으로 옮겨 갈 수 있게) */
+function popSwallow(e){ if (e.target.closest?.("nav.tabs, #fab, #toast, #quick, #datepop, #subpop")) return; e.stopPropagation(); e.preventDefault(); }
 /* 떠 있는 버튼 팝업: 바깥을 누르면 닫음(다시 그리지 않고 숨기기만) */
 document.addEventListener("click", e => {
   if (!S.quick || e.target.closest("#quick,#fab")) return;
   document.documentElement.classList.remove("dock-on");
   S.quick = null; const qk = $("#quick"); if (qk) qk.hidden = true;
   document.querySelectorAll("#fab [data-q]").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); });
-  fabSync();
+  fabSync(); popSwallow(e);
 }, true);
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
