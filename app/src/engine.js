@@ -72,7 +72,7 @@ const S = {
   tab:"clo", recSub:"contest", homeQ:"", homeOpen:"", homeCt:false, facType:"전체", facSt:"전체", facSort:"기본순", facQ:"", facOpen:null,
   people:{}, contests:[], itemPick:"", itemAlt:"", resetAsk:false, sheet:null, cp:{}, ih:{}, memo:null, memoEdit:false, battleRec:{}, btDraft:{}, btListAll:false, cloBt:null, cloBtView:false, btOpen:true, btNote:false, fcMode:"single", fcNoteOpen:false, fcDraft:{}, coordFixOpen:{}, upHl:null, facFcSel:[], facFcOpen:false, cEdit:null, cScore:"", cRes:"실패", cMsg:"", cMsgErr:false, cReset:false,
   rnKind:"시설", rnOld:"", rnNew:"", rnErr:"",
-  cloCat:[], cloPat:[], cloMat:[], cloOpt:[], cloSlot:{}, cloExp:{}, cloMulti:false, cloRowMulti:{}, cloKind:["추가옵션","손님 요청","즐겨찾기"], cloSt:"미완료", cloQ:"", cloOpen:null, cloSp:false, names:{fac:{}, clo:{}, people:{}}, optDraft:{}, chkname:{}, chkscore:{}, scErr:"", scErr2:"", cbattle:{}, cyears:[], cyPick:{}, cyErr:"", cyAsk:null, cyEdit:null, coordDone:[], slotOpen:null, upMulti:false, upStaffs:[], cfxPart:{}, clofix:{}, cloField:{}, fcEdit:{}, facExp:{genre:true}, cloEdit:{}, optKind:{}, cfix:{}, cfxPick:{}, cfxKind:{},
+  cloCat:[], cloPat:[], cloMat:[], cloOpt:[], cloSlot:{}, cloExp:{}, cloMulti:false, cloRowMulti:{}, cloKind:["전체 옷"], cloSt:"미완료", cloQ:"", cloOpen:null, cloSp:false, names:{fac:{}, clo:{}, people:{}}, optDraft:{}, chkname:{}, chkscore:{}, scErr:"", scErr2:"", cbattle:{}, cyears:[], cyPick:{}, cyErr:"", cyAsk:null, cyEdit:null, coordDone:[], slotOpen:null, upMulti:false, upStaffs:[], cfxPart:{}, clofix:{}, cloField:{}, fcEdit:{}, facExp:{genre:true}, cloEdit:{}, optKind:{}, cfix:{}, cfxPick:{}, cfxKind:{},
   coordQ:"", coordOpen:[], coordSub:"req", setF:"전체", setG:"전체", setQ:"", setOpen:null, own:{pat:[],mat:[],opt:[]}, nmOpen:false, nmEdit:false, nmAll:false, logAll:false, confirmSync:false,
   fac:{}, clo:{}, logs:[], live:false
 };
@@ -242,7 +242,8 @@ async function persist(kind, id, patch, logEntry){
 }
 /* 의류 보기(전체 옷·추가옵션·전투 추천·코디 추천 / 미완료·완료)는 기기 사이에서 같게(ui/cloview, 2026-11-18 제제).
    새 회차를 시작하면 기본값(추가옵션·전투 추천·코디 추천 + 미완료)으로 */
-const CLOVIEW_DEFAULT = { kind:["추가옵션","손님 요청","즐겨찾기"], st:"미완료" };
+/* 새 회차·처음 열 때 의류 보기 기본값: 전체 옷(제제 2026-12-16, 예전엔 추가옵션·손님 요청·즐겨찾기) */
+const CLOVIEW_DEFAULT = { kind:["전체 옷"], st:"미완료" };
 function saveCloView(){ if (db) writeSerial("ui/cloview", {kind:S.cloKind || [], st:S.cloSt, t:Date.now()}).catch(() => {}); }
 function saveCoordOpen(){ if (db) writeSerial("ui/coordopen", {list:S.coordOpen, hide:!!S.coordHideDone, t:Date.now()}).catch(()=>{}); }
 function showNotice(msg){ const n=$("#notice");
@@ -3493,7 +3494,7 @@ let PGC = null;
 /* 달 순번(1년 4월 = 0) → "N년 M월". 게임의 해는 1월에 바뀐다(1년은 4~12월) */
 const pgLabel = o => `${Math.floor((o + 3) / 12) + 1}년 ${(o + 3) % 12 + 1}월`;
 /* 기간(제제 12-03): 기록이 시작된 달부터 그린다. 전체 · 최근 12달 · 최근 6달 · 직접(시작 달~끝 달 고르기) */
-const PG_MODES = [["all", "전체"], ["12", "최근 12달"], ["6", "최근 6달"], ["pick", "직접"]];
+const PG_MODES = [["all", "전체"], ["12", "12달"], ["6", "6달"], ["3", "3달"], ["pick", "직접"]];  /* 3달 추가(제제 2026-12-16) */
 function progChart(F, M, keys){
   if (!keys.length) return "";
   /* 견줄 지난 회차(제제 12-03: 여러 회차를 같이): 바로 앞 5개 회차 중 최대 3개를 골라 점선으로. 바로 앞 회차는 이미 받고 있고(monthsPrev), 나머지는 고를 때 한 번만 읽는다 */
@@ -3505,7 +3506,7 @@ function progChart(F, M, keys){
   const all = [...new Set(keys.map(mOrd))].sort((a, b) => a - b), first = all[0], lastRec = all[all.length - 1];
   const R = S.pgRange || (S.pgRange = {mode: "all"}), mode = PG_MODES.some(m => m[0] === R.mode) ? R.mode : "all";
   let x0 = first, x1 = lastRec;
-  if (mode === "12" || mode === "6") x0 = Math.max(first, lastRec - (+mode - 1));
+  if (mode === "12" || mode === "6" || mode === "3") x0 = Math.max(first, lastRec - (+mode - 1));
   else if (mode === "pick"){ const a = all.includes(R.a) ? R.a : first, b = all.includes(R.b) ? R.b : lastRec; x0 = Math.min(a, b); x1 = Math.max(a, b); }
   else if (pLast >= 0) x1 = Math.max(lastRec, pLast);  /* 전체: 지난 회차가 그 뒤로 어떻게 갔는지도 끝까지 */
   const inR = o => o >= x0 && o <= x1, span = Math.max(1, x1 - x0);
