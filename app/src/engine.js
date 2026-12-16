@@ -4190,7 +4190,10 @@ document.addEventListener("click", e => {
     { const [y, m] = k.split("-").map(Number); S.tcY = y; S.tcM = m; } tcSave(M); return; }
   if (d.act === "tcev"){ const k = tcKey(), M = {...(S.trendCol || {})}; if (!k || !M[k]?.c) return; M[k] = {...M[k], ev: !M[k].ev}; tcSave(M); return; }
   if (d.needrk != null){ const n = +d.needrk, L = S.needRanks || []; S.needRanks = L.includes(n) ? L.filter(x => x !== n) : [...L, n]; remember(); render(); return; }
-  if (d.act === "needrank"){ S.needRkOpen = !S.needRkOpen; remember(); render(); return; }
+  /* [랭크]를 열 때 고른 랭크가 없으면 0 ~ 현재 랭크를 미리 골라 둠(제제 2026-12-16). 빼는 건 직접 */
+  if (d.act === "needrank"){ S.needRkOpen = !S.needRkOpen;
+    if (S.needRkOpen && !(S.needRanks || []).length && curRank() != null) S.needRanks = Array.from({length: Math.min(RANK_MAX, curRank()) + 1}, (_, n) => n);
+    remember(); render(); return; }
   if (d.act === "needrkclr"){ S.needRanks = []; remember(); render(); return; }
   if (d.needmode){ S.needRanks = []; S.needMode = d.needmode === "다음" ? "next" : d.needmode === "현재" ? "cur" : "all"; remember(); render(); return; }
   if (d.act==="sclear"){ const inp = b.previousElementSibling; if (inp && inp.matches("input")){ inp.value = ""; inp.dispatchEvent(new Event("input", {bubbles:true})); inp.focus(); } return; }
