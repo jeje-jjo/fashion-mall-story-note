@@ -698,13 +698,17 @@ const BI = {
   /* 특수옵션(제제 2026-12-04): 칩의 ★ 글자 대신, 옷 줄에 다른 표시들과 나란히 붙는 반짝이 아이콘 */
   sp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15.5v5M16 18h5"/></svg>`,
 };
-const BI_C = {guest:"var(--bi-guest)", unlock:"var(--bi-unlock)", req:"var(--bi-req)", mq:"var(--bi-mq)", sp:"var(--bi-sp)"};
-const biIcon = k => `<i class="bi bi-${k}" style="color:${BI_C[k]}">${BI[k]}</i>`;
-const LEGEND = `<div class="legend bilegend"><span>${biIcon("guest")}신규 손님</span><span>${biIcon("unlock")}시설 잠금 해제</span><span>${biIcon("req")}손님 요청</span><span>${biIcon("mq")}전투 마네킹</span><span>${biIcon("sp")}특수옵션</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+const BI_C = {guest:"var(--bi-guest)", guestn:"var(--bi-guestn)", unlock:"var(--bi-unlock)", req:"var(--bi-req)", mq:"var(--bi-mq)", sp:"var(--bi-sp)"};
+const biIcon = k => `<i class="bi bi-${k}" style="color:${BI_C[k]}">${BI[k === "guestn" ? "guest" : k]}</i>`;
+/* 신규 손님 두 종류(제제 2026-12-16): 코디 요청이 있는 손님 = 파랑(guest), 요청이 없는 손님 = 회색(guestn). 이름은 괄호 꼬리를 떼고 코디 요청 목록의 사람과 견줌 */
+let reqPeople = null, reqPeopleSig = "";
+const guestHasReq = nm => { const sig = JSON.stringify(S.people || {}); if (!reqPeople || sig !== reqPeopleSig){ reqPeopleSig = sig; reqPeople = new Set(DATA.coord.map(r => curPerson(r.pb))); }
+  return reqPeople.has(String(nm || "").replace(/\s*\(.*\)\s*$/, "").trim()); };
+const LEGEND = `<div class="legend bilegend"><span>${biIcon("guest")}신규 손님(요청 있음)</span><span>${biIcon("guestn")}신규 손님(요청 없음)</span><span>${biIcon("unlock")}시설 잠금 해제</span><span>${biIcon("req")}손님 요청</span><span>${biIcon("mq")}전투 마네킹</span><span>${biIcon("sp")}특수옵션</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
 /* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
 function cloBadgeData(c){
   const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;
-  if (o.guest) out.push(["guest", "신규 손님", semTag("guest", `${kt("손님")}${esc(o.guest)}`)]);
+  if (o.guest){ const rq = guestHasReq(o.guest); out.push([rq ? "guest" : "guestn", rq ? "신규 손님 · 코디 요청 있음" : "신규 손님 · 코디 요청 없음", semTag("guest", `${kt("손님")}${esc(o.guest)}`)]); }
   if (o.like && (o.likeType === "아이템" || o.likeType === "신규 매장"))
     out.push(["unlock", "시설 잠금 해제", o.likeType === "아이템" ? semTag("item", `${kt("아이템")}${esc(o.likeDetail || SEED)}(${esc(o.like)})`) : semTag("shop", `${kt("매장")}${esc(o.likeDetail || "매장 미정")}(${esc(o.like)})`)]);
   const guests = [...new Set(DATA.coord.filter(r => coordHasClo(r, c)).map(coordName))];

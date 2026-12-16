@@ -829,3 +829,7 @@ html:not(#_):not(#_):not(#_) .goal-cyc svg { width: 15px; height: 15px; }
 html:not(#_):not(#_):not(#_) .goal-cyc.s1 .c1, html:not(#_):not(#_):not(#_) .goal-cyc.s2 .c1 { color: #D9A441; }
 html:not(#_):not(#_):not(#_) .goal-cyc.s2 .c2 { color: var(--blue); }
 html:not(#_):not(#_):not(#_) .goal-cyc.s1 .c1 svg, html:not(#_):not(#_):not(#_) .goal-cyc.s2 svg { stroke-width: 3; }
+/* 코디 요청 없는 신규 손님 아이콘 색(2026-12-16) */
+:root:root { --bi-guestn: #9A9590; }
+:root:root[data-theme="dark"] { --bi-guestn: #8C8882; }
+@media (prefers-color-scheme: dark) { :root:root:not([data-theme="light"]) { --bi-guestn: #8C8882; } }
