@@ -1735,6 +1735,7 @@ function viewClo(){
   rows = [...rows].sort((a,b) => (tier(a) - tier(b)) || (isSp(b) - isSp(a))
     || (bRank.get(a.id) - bRank.get(b.id))
     || (isSp(a) ? (SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o)) : (catOrder[a.c]-catOrder[b.c]))
+    || ((+b.site?.pop || 0) - (+a.site?.pop || 0))  /* 같은 묶음·장르 안에서는 기본 인기 높은 옷 먼저(제제 2026-12-16) */
     || a.id-b.id);
   /* 전투 리스트: 다른 조건은 그대로 두고 목록만 바꿔 보여 줌. 장르가 같은 옷 + 이 전투로 추천한 옷, 추천 → 맞는 조건 많은 순 */
   const btOn = false;  /* 전투는 도구 > 자료 > 전투로 옮김(제제 2026-11-19) */
