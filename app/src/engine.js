@@ -2804,13 +2804,15 @@ function backupCard(){
 function viewLog(){
   const pend = pendingList();
   const hist = S.logs.slice(0, S.logAll ? 500 : 30);
-  return `${importCard()}${renameCard()}${resetCard()}<section class="card">
-    <div class="sec-h"><h2>시트에 반영할 변경</h2><span>${pend.length}건</span></div>
+  /* 번역 이름 수정 카드는 안 써서 숨김(제제 2026-12-16). 시트에 반영할 변경은 접힌 채로 시작(기억 안 함) */
+  return `${importCard()}${resetCard()}<section class="card">
+    <div class="sec-h"><h2>시트에 반영할 변경</h2><button type="button" class="chip sm" data-act="syncfold" aria-expanded="${!!S.syncOpen}">${pend.length}건 ${S.syncOpen ? "접기 ▴" : "펼치기 ▾"}</button></div>
+    ${S.syncOpen ? `
     <p style="margin:0;color:var(--fg2);font-size:14px">여기 쌓인 변경은 아직 구글 시트에 들어가지 않았어요. 대화에서 "시트에 반영해줘"라고 하면 이 목록대로 넣어 드려요.</p>
     ${pend.length ? `<div class="flushlist" style="margin-top:12px">${pend.map(p => `<div class="log"><span class="ic">${ICON.up}</span><div class="body"><div class="t">${esc(p.kind==="rename"||p.kind==="person"||p.kind==="cloname"?p.from:p.name)}</div><div class="s">${kindLabel[p.kind]} · ${esc(valLabel(p,p.from))} → <b style="color:var(--fg)">${esc(valLabel(p,p.to))}</b></div></div><span class="s" style="font-size:12px;color:var(--fg3)">${fmtT(p.t)}</span></div>`).join("")}</div>
     ${S.confirmSync ? `<div class="confirm"><span style="flex:1;min-width:160px">시트에 직접 옮겼다면 반영 완료로 표시할게요.</span><button class="btn sm ghost" data-act="sync-cancel">취소</button><button class="btn sm" data-act="sync-ok">반영 완료</button></div>`
       : `<div style="margin-top:12px"><button class="btn ghost" data-act="sync-ask" style="width:100%">직접 반영했어요</button></div>`}`
-    : `<div class="empty" style="padding:20px 0 4px">모두 시트와 같아요</div>`}
+    : `<div class="empty" style="padding:20px 0 4px">모두 시트와 같아요</div>`}` : ""}
   </section>
   <section class="card">
     <div class="sec-h"><h2>최근 기록</h2><span>${S.logs.length}건</span></div>
@@ -3636,7 +3638,7 @@ function viewSet(){
     ${row("테마", segB("mode", [["system","시스템"],["light","라이트"],["dark","다크"]]))}
     ${row("글꼴", segB("font", FONT_OPTS))}
     ${row("움직임", segB("motion", [["normal","기본"],["short","짧게"]]))}
-    ${row("탭 메뉴 말풍선", `<div class="seg">${[2, 3, 4, 5].map(n => `<button type="button" class="${subPopSec() === n ? "on" : ""}" data-subsec="${n}" aria-pressed="${subPopSec() === n}">${n}초</button>`).join("")}</div>`)}
+    ${row("탭 메뉴 말풍선", `<div class="seg">${[0, 2, 3, 4, 5].map(n => `<button type="button" class="${subPopSec() === n ? "on" : ""}" data-subsec="${n}" aria-pressed="${subPopSec() === n}">${n ? n + "초" : "없음"}</button>`).join("")}</div>`)}
     ${row("화면 글씨", segB("lang", [["ko","한글"],["en","English"]]))}
     ${row("메인 색상", `<div class="pals">${[["rose","#955F64","빈티지 로즈"],["red","#994F53","뮤트 레드"],["taupe","#8E706E","로즈 토프"],["green","#3D6E53","세이지 그린"],["dracula","#BD93F9","드라큘라"],["mauve","#86708F","모브 라벤더"],["clay","#A06B58","테라코타"],["olive","#6F7048","올리브"],["charcoal","#5F5B5E","차콜"],["blue","#3182F6","기존 블루"]].map(([k,c,l]) => `<button type="button" class="pal" data-pal="${k}" style="--p:${c}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>`)}
   </section><section class="card prefs-card"><div class="sec-h"><h2>현재 랭크</h2><span>오른쪽 아래 빠른 보기의 랭크 탭과 같아요</span></div>${rankPanel()}</section>${homeLegend()}`;
@@ -3953,7 +3955,8 @@ addEventListener("resize", datePopPlace);
 const SUB_POP = (() => { const e = document.createElement("div"); e.id = "subpop"; e.hidden = true; document.body.appendChild(e); return e; })();
 let subPopT = null;
 /* 떠 있는 시간: 도구 > 화면에서 2~5초 고르기(기기별, 기본 2초) */
-const subPopSec = () => [2, 3, 4, 5].includes(+S.subPopSec) ? +S.subPopSec : 2;
+S.uflCardOpen = false;  /* 앱을 다시 열어도 접힌 채로 */
+const subPopSec = () => [0, 2, 3, 4, 5].includes(+S.subPopSec) && S.subPopSec !== "" && S.subPopSec != null ? +S.subPopSec : 2;  /* 0 = 말풍선 없음(제제 2026-12-16) */
 const subPopItems = t => t === "fac" ? [["all","전체"],["genre","장르"],["fc","패션 체크"],["item","아이템"],["p40","우선개량"]].map(([k, l]) => ["facmode", k, l, facModeOf() === k])
   : t === "coord" ? [["req","손님 요청"],["set","코디 세트"],["mq","마네킹"]].map(([k, l]) => ["csub", k, l, S.coordSub === k])
   : t === "tool" ? TOOL_SUBS.map(([k, l]) => ["rsub", k, l, (TOOL_SUBS.some(([x]) => x === S.recSub) ? S.recSub : "contest") === k]) : [];
@@ -3973,7 +3976,7 @@ function subPopSync(){
 const subPopClose = () => { clearTimeout(subPopT); if (S.subPop){ S.subPop = null; subPopSync(); } };
 document.addEventListener("click", e => {
   const tb = e.target.closest?.("nav.tabs [data-tab]"), inPop = e.target.closest?.("#subpop");
-  if (tb && ["fac","coord","tool"].includes(tb.dataset.tab)){ const t = tb.dataset.tab; clearTimeout(subPopT);
+  if (tb && subPopSec() && ["fac","coord","tool"].includes(tb.dataset.tab)){ const t = tb.dataset.tab; clearTimeout(subPopT);
     setTimeout(() => { S.subPop = t; subPopSync(); subPopT = setTimeout(subPopClose, subPopSec() * 1000); }, 0); return; }
   if (inPop){ clearTimeout(subPopT); setTimeout(subPopClose, 0); return; }
   subPopClose();
@@ -4003,7 +4006,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id==="saveAll" || b.dataset.act==="saveall"){ saveAll(); return; }
   const d = b.dataset;
-  if (d.tab || d.go){ const t = TAB_MAP[d.tab || d.go] || d.tab || d.go; if (OLD_TAB[t]){ S.tab="tool"; S.recSub=OLD_TAB[t]; } else { if (t === "fac" && S.tab !== "fac" && S.facMode === "fc") fcAutoSel(); S.tab = t; } S.confirmSync=false; remember(); render(); scrollTo({top:0}); return; }
+  if (d.tab || d.go){ const t = TAB_MAP[d.tab || d.go] || d.tab || d.go; if (OLD_TAB[t]){ S.tab="tool"; S.recSub=OLD_TAB[t]; } else { if (t === "fac" && S.tab !== "fac" && S.facMode === "fc") fcAutoSel(); S.tab = t; } S.confirmSync=false; S.uflCardOpen = false; /* 탭을 옮기면 해금 포인트 카드는 다시 접힘(제제 2026-12-16) */ remember(); render(); scrollTo({top:0}); return; }
   if (d.ihb){ S.ih = {...(S.ih||{}), ["b_"+d.ihb]: +d.v}; ihSave(); render(); return; }
   if (d.nm){ if (d.nm==="open") S.nmOpen = !S.nmOpen; if (d.nm==="edit") S.nmEdit = !S.nmEdit; if (d.nm==="all") S.nmAll = !S.nmAll; render(); return; }
   if (d.own){ const [k, v] = d.own.split("|"); const cur = S.own[k] || []; S.nmEdit = true; S.own = {...S.own, [k]: cur.includes(v) ? cur.filter(x => x!==v) : [...cur, v]}; render();
@@ -4106,7 +4109,7 @@ document.addEventListener("click", e => {
   if (d.grank){ goalSave({rank: +d.grank === +goals().rank ? 0 : +d.grank}); return; }
   if (d.nows){ mqNowSave({season:d.nows}); return; }
   if (d.nowt !== undefined){ mqNowSave({trend:d.nowt}); return; }
-  if (d.rsub){ S.recSub = d.rsub; S.confirmSync=false; remember(); render(); return; }
+  if (d.rsub){ S.recSub = d.rsub; S.confirmSync=false; S.uflCardOpen = false; remember(); render(); return; }
   if (d.act==="clkon" || d.act==="clkoff"){ try{ localStorage.setItem(CLK_KEY, d.act==="clkoff" ? "1" : "0"); }catch(e){} render(); return; }
   if (d.act==="clkdown"){ clickLogDownload(); return; }
   if (d.act==="clklast"){ clickLogLast(); return; }
@@ -4283,8 +4286,9 @@ document.addEventListener("click", e => {
   if (d.act==="cpcap"){ S.cpCapOpen = !S.cpCapOpen; remember(); render(); return; }
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
+  if (d.act === "syncfold"){ S.syncOpen = !S.syncOpen; render(); return; }
   if (d.act === "rupfold"){ S.uflCardOpen = !S.uflCardOpen; remember(); render(); return; }
-  if (d.subsec){ S.subPopSec = +d.subsec; remember(); render(); return; }
+  if (d.subsec !== undefined){ S.subPopSec = +d.subsec; remember(); render(); return; }
   if (d.isort){ S.itemSort = d.isort; remember(); render(); return; }
   if (d.icnt){ S.itemCnt = d.icnt; remember(); render(); return; }
   if (d.ialt){ S.itemAlt=d.ialt; remember(); render(); return; }
