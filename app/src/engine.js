@@ -489,8 +489,14 @@ const SP = DATA.clo.filter(isSp);
 /* 장르·옷본·재료 필터: 기본은 하나만 선택, 다중선택을 켜면 여러 개. 접힌 상태에선 전체+선택된 것만 */
 /* 의류 필터는 언제나 다중선택(제제 2026-12-03: 한 번도 단일로 쓴 적이 없음 → [전체 다중선택]·줄마다 [다중] 버튼을 없앰) */
 const isMulti = () => true;
-const allSel = (cur, key) => { const av = S.rowAvail?.[key] || []; return av.length > 0 && av.every(x => cur.includes(x)); };
-const pickChip = (cur, k, key) => k==="전체" ? (allSel(cur, key) ? [] : (S.cloMulti || (S.cloRowMulti = {...S.cloRowMulti, [key]:true}), [...(S.rowAvail?.[key] || [])])) : cur.includes(k) ? cur.filter(x => x!==k) : (isMulti(key) ? [...cur, k] : [k]);
+/* 옵션 줄 [전체]는 특수옵션을 빼고 고른다(제제 2026-12-16: 특수옵션은 따로 갈라진 줄). 이미 고른 특수옵션은 건드리지 않음 */
+const rowAllList = key => (S.rowAvail?.[key] || []).filter(x => !(key === "opt" && SP_OPTS.includes(x)));
+const allSel = (cur, key) => { const av = rowAllList(key); return av.length > 0 && av.every(x => cur.includes(x)); };
+const pickChip = (cur, k, key) => { if (k !== "전체") return cur.includes(k) ? cur.filter(x => x!==k) : (isMulti(key) ? [...cur, k] : [k]);
+  const sp = key === "opt" ? cur.filter(x => SP_OPTS.includes(x)) : [];
+  if (allSel(cur, key)) return sp;
+  if (!S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, [key]:true};
+  return [...rowAllList(key), ...sp]; };
 const ROWF = {cat:"cloCat", pat:"cloPat", mat:"cloMat", opt:"cloOpt"};
 /* 선택 저장 칸 값도 예전 표기를 사이트 이름으로 */
 const slotAlias = sl => { const f = v => Array.isArray(v) ? alArr("recipe", v) : v; const o = {}; for (const [k, v] of Object.entries(sl || {})) o[k] = (k==="all" && v && typeof v==="object") ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, f(b)])) : f(v); return o; };
