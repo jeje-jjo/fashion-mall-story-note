@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -490,7 +490,23 @@ const SP = DATA.clo.filter(isSp);
 /* 의류 필터는 언제나 다중선택(제제 2026-12-03: 한 번도 단일로 쓴 적이 없음 → [전체 다중선택]·줄마다 [다중] 버튼을 없앰) */
 const isMulti = () => true;
 /* 옵션 줄 [전체]는 특수옵션을 빼고 고른다(제제 2026-12-16: 특수옵션은 따로 갈라진 줄). 이미 고른 특수옵션은 건드리지 않음 */
-const rowAllList = key => (S.rowAvail?.[key] || []).filter(x => !(key === "opt" && SP_OPTS.includes(x)));
+const rowAllList = key => (S.rowAvail?.[key] || []).filter(x => !(key === "opt" && SP_OPTS.includes(x)) && !chipLocked(key, x));
+/* 열린 것만 고르기(제제 2026-12-16): 자물쇠 스위치를 켜면 현재 랭크까지 열 수 있는 장르·옷본·재료·옵션만 고를 수 있고 나머지는 흐리게.
+   칩의 랭크 = 필요한 옵션 [랭크]와 같은 규칙(옷본·재료·옵션은 칩 순서에서 각 랭크 단계가 처음 여는 것부터 그 랭크, 장르는 랭크 계획표).
+   '없음'·특수옵션·이미 고른 칩은 잠그지 않는다. 랭크를 안 정했으면 잠그지 않음 */
+function buildChipRk(){
+  const steps = (DATA.rankPlan || []).filter(p => p.rank != null), maps = {};
+  for (const key of ["pat", "mat", "opt"]){ const av = S.rowAvail[key] || [], cut = [];
+    steps.forEach(st => { const ix = nextTargets(st, S.rowAvail)[key].map(k => av.indexOf(k)).filter(i => i >= 0); if (ix.length) cut.push([Math.min(...ix), gRank(st.rank)]); });
+    maps[key] = new Map(av.map((k, i) => [k, Math.max(0, ...cut.filter(([j]) => j <= i).map(([, r]) => r))])); }
+  maps.cat = new Map((DATA.rankPlan || []).map(p => [p.genre, p.rank != null ? gRank(p.rank) : RANK_MAX]));
+  return maps;
+}
+function chipLocked(key, k){
+  if (!S.rowLock || k === "전체" || k === "없음" || (key === "opt" && SP_OPTS.includes(k))) return false;
+  const R = curRank(); if (R == null || !S.chipRk) return false;
+  return (S.chipRk[key]?.get(k) ?? 0) > R;
+}
 const allSel = (cur, key) => { const av = rowAllList(key); return av.length > 0 && av.every(x => cur.includes(x)); };
 const pickChip = (cur, k, key) => { if (k !== "전체") return cur.includes(k) ? cur.filter(x => x!==k) : (isMulti(key) ? [...cur, k] : [k]);
   const sp = key === "opt" ? cur.filter(x => SP_OPTS.includes(x)) : [];
@@ -533,7 +549,7 @@ const foldChips = (list, cur, attr, key) => {
   const L = list.filter(([k]) => k!=="전체" && !(key==="opt" && SP_OPTS.includes(k)));  /* 특수옵션은 따로 카드(제제 2026-11-27) */
   return `<div class="chips cfoldchips ${S.cloExp[key]?"is-expanded":"is-strip"}" aria-label="${({cat:"장르",pat:"옷본",mat:"재료",opt:"옵션"})[key]} 선택">${L.map(x => chipBtn(x, cur, attr, key)).join("")}</div>`;
 };
-const chipBtn = ([k,label,meta], cur, attr, key) => `<button class="chip ${isOn(k,cur)?"on":""} ${attr==="copt" && SP_OPTS.includes(k)?"spchip":""} ${meta===0?"zero":""}" data-${attr}="${esc(k)}" aria-pressed="${isOn(k,cur)}" ${S.nextTgt?.[key]?.includes(k)&&!isOn(k,cur)?'data-next="1" title="다음 랭크에서 열려요"':""}>${label}${meta!==""&&meta!=null?`<b>${meta}</b>`:""}</button>`;
+const chipBtn = ([k,label,meta], cur, attr, key) => `<button class="chip ${isOn(k,cur)?"on":""} ${!isOn(k,cur) && chipLocked(key, k) ? "lk" : ""} ${attr==="copt" && SP_OPTS.includes(k)?"spchip":""} ${meta===0?"zero":""}" data-${attr}="${esc(k)}" aria-pressed="${isOn(k,cur)}" ${S.nextTgt?.[key]?.includes(k)&&!isOn(k,cur)?'data-next="1" title="다음 랭크에서 열려요"':""}>${label}${meta!==""&&meta!=null?`<b>${meta}</b>`:""}</button>`;
 /* 특수옵션은 옵션 줄 안에서 따로 묶음(제제 2026-11-19). 몇 개 안 돼서 늘 펼쳐 둔다 */
 const spBlock = (list, cur) => { const sp = list.filter(([k]) => SP_OPTS.includes(k)); if (!sp.length) return "";
   const all = sp.every(([k]) => cur.includes(k)), n = sp.filter(([k]) => cur.includes(k)).length;
@@ -704,6 +720,7 @@ const BI = {
   /* 특수옵션(제제 2026-12-04): 칩의 ★ 글자 대신, 옷 줄에 다른 표시들과 나란히 붙는 반짝이 아이콘 */
   sp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15.5v5M16 18h5"/></svg>`,
 };
+const LOCK_IC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`;
 const BI_C = {guest:"var(--bi-guest)", guestn:"var(--bi-guestn)", unlock:"var(--bi-unlock)", req:"var(--bi-req)", mq:"var(--bi-mq)", sp:"var(--bi-sp)"};
 const biIcon = k => `<i class="bi bi-${k}" style="color:${BI_C[k]}">${BI[k === "guestn" ? "guest" : k]}</i>`;
 /* 신규 손님 두 종류(제제 2026-12-16): 코디 요청이 있는 손님 = 파랑(guest), 요청이 없는 손님 = 회색(guestn). 이름은 괄호 꼬리를 떼고 코디 요청 목록의 사람과 견줌 */
@@ -1697,7 +1714,7 @@ function viewClo(){
   const opts = chipOrdered("opt", Object.keys(allOpt).sort((a,b) => optRank(a) - optRank(b) || allOpt[b]-allOpt[a])).map(k => [k, frac(cnt3.filter(c => (c.o || "없음")===k))]);
   S.spAvail = opts.map(([k]) => k).filter(k => SP_OPTS.includes(k));
   S.rowAvail = {cat: cats.filter(k => k!=="전체"), pat: pats.map(([k]) => k), mat: mats.map(([k]) => k), opt: opts.map(([k]) => k)};
-  const rankStep = nextRankStep(S.rowAvail); S.nextTgt = nextTargets(rankStep, S.rowAvail);
+  const rankStep = nextRankStep(S.rowAvail); S.nextTgt = nextTargets(rankStep, S.rowAvail); S.chipRk = buildChipRk();
   /* 전부 골랐는지: 장르 전부, 옷본은 액세서리 빼고, 재료, 옵션은 특수옵션 빼고('없음'은 안 골라도 됨) */
   const needAll = (key, cur, skip) => { const av = (S.rowAvail[key] || []).filter(k => k!=="없음" && !skip(k)); return av.length > 0 && av.every(k => cur.includes(k)); };
   const allPicked = needAll("cat", S.cloCat, () => false) && needAll("pat", S.cloPat, k => k==="액세서리") && needAll("mat", S.cloMat, () => false) && needAll("opt", S.cloOpt, k => SP_OPTS.includes(k));
@@ -1786,7 +1803,7 @@ function viewClo(){
   }
   const spAll = SP.length, spDoneN = SP.filter(cloDone).length;
   return `<section class="card wardrobe-card">
-    <div class="filter-toolbar fhead"><span class="fh-l">${(() => { const allExp = ["cat","pat","mat","opt"].every(k => S.cloExp[k]); return `<button class="chip sm" data-act="${allExp?"foldall":"openall"}" aria-expanded="${allExp}">${allExp?"전체 접기":"전체 펼치기"}</button>`; })()}<span class="seg mini cntseg" role="group" aria-label="숫자 기준">${[["opt","옵션<span class=\"ph-x\">기준</span>"],["all","전체<span class=\"ph-x\">기준</span>"]].map(([v,l]) => `<button type="button" class="${cntMode===v?"on":""}" data-cntmode="${v}" aria-pressed="${cntMode===v}">${l}</button>`).join("")}</span></span><span class="fh-act"><button type="button" class="chip sm ${S.spPath?"on":""}" data-act="sppath" aria-expanded="${!!S.spPath}"><span class="ph-x">특수옵션 </span>경로</button><a href="#clothesList" class="catalog-jump"><span class="cj-w">목록</span> <b>${rows.length}벌</b> ↓</a></span></div>
+    <div class="filter-toolbar fhead"><span class="fh-l">${(() => { const allExp = ["cat","pat","mat","opt"].every(k => S.cloExp[k]); return `<button class="chip sm" data-act="${allExp?"foldall":"openall"}" aria-expanded="${allExp}">${allExp?"전체 접기":"전체 펼치기"}</button>`; })()}<button type="button" class="chip sm rowlock ${S.rowLock ? "on" : ""}" data-act="rowlock" aria-pressed="${!!S.rowLock}" title="${S.rowLock ? "현재 랭크까지 열린 것만 고를 수 있음 · 누르면 전체" : "전체를 고를 수 있음 · 누르면 현재 랭크까지 열린 것만"}" aria-label="${S.rowLock ? "열린 것만 고르기 켜짐" : "열린 것만 고르기 꺼짐"}">${S.rowLock ? LOCK_IC : BI.unlock}</button><span class="seg mini cntseg" role="group" aria-label="숫자 기준">${[["opt","옵션<span class=\"ph-x\">기준</span>"],["all","전체<span class=\"ph-x\">기준</span>"]].map(([v,l]) => `<button type="button" class="${cntMode===v?"on":""}" data-cntmode="${v}" aria-pressed="${cntMode===v}">${l}</button>`).join("")}</span></span><span class="fh-act"><button type="button" class="chip sm ${S.spPath?"on":""}" data-act="sppath" aria-expanded="${!!S.spPath}"><span class="ph-x">특수옵션 </span>경로</button><a href="#clothesList" class="catalog-jump"><span class="cj-w">목록</span> <b>${rows.length}벌</b> ↓</a></span></div>
     ${S.spPath ? spPathBox() : ""}
     ${(() => { const hide = allPicked && !S.cloAllShow;
       const bar = allPicked ? `<div class="allpick"><span class="allpick-t">${ICON.ok}장르·옷본·재료·옵션 전부 선택됨<span class="hint">액세서리·특수옵션 제외</span></span><button type="button" class="chip sm" data-act="allpickshow" aria-expanded="${!hide}">${hide?"선택 카드 보기 ▾":"다시 숨기기 ▴"}</button></div>` : "";
@@ -4292,6 +4309,7 @@ document.addEventListener("click", e => {
   if (d.act==="cpcap"){ S.cpCapOpen = !S.cpCapOpen; remember(); render(); return; }
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
+  if (d.act === "rowlock"){ if (!S.rowLock && curRank() == null){ toast("랭크를 먼저 정해 주세요(탭 줄 [랭크])"); return; } S.rowLock = !S.rowLock; remember(); render(); toast(S.rowLock ? `현재 ${curRank()}랭크까지 열린 것만 고를 수 있어요` : "전체를 고를 수 있어요"); return; }
   if (d.act === "syncfold"){ S.syncOpen = !S.syncOpen; render(); return; }
   if (d.act === "rupfold"){ S.uflCardOpen = !S.uflCardOpen; remember(); render(); return; }
   if (d.subsec !== undefined){ S.subPopSec = +d.subsec; remember(); render(); return; }

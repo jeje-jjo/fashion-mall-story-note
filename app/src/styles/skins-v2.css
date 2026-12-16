@@ -833,3 +833,7 @@ html:not(#_):not(#_):not(#_) .goal-cyc.s1 .c1 svg, html:not(#_):not(#_):not(#_) 
 :root:root { --bi-guestn: #9A9590; }
 :root:root[data-theme="dark"] { --bi-guestn: #8C8882; }
 @media (prefers-color-scheme: dark) { :root:root:not([data-theme="light"]) { --bi-guestn: #8C8882; } }
+/* 열린 것만 고르기 스위치(2026-12-16) */
+html:not(#_):not(#_):not(#_) .chip.lk { opacity: .3; pointer-events: none; }
+html:not(#_):not(#_):not(#_) .chip.sm.rowlock { width: 30px; padding: 0 !important; justify-content: center; display: inline-flex; align-items: center; }
+html:not(#_):not(#_):not(#_) .chip.sm.rowlock svg { width: 14px; height: 14px; }
