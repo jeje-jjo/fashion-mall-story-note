@@ -857,3 +857,5 @@ html:not(#_):not(#_):not(#_) .rb-l { flex: 1 1 auto; min-width: 0; display: flex
 html:not(#_):not(#_):not(#_) .rb-l small { font-size: 10.5px; color: var(--fg3); }
 html:not(#_):not(#_):not(#_) .rb-full { background: var(--blue-soft); color: var(--blue-ink); }
 html:not(#_):not(#_):not(#_) .rb-row .chip.sm { height: 24px !important; min-height: 0 !important; padding: 0 9px !important; font-size: 11px !important; }
+/* 앱 버전 표시(2026-12-17) */
+html:not(#_):not(#_):not(#_) .appver { display: block; margin-top: 3px; font-size: 10px; opacity: .7; font-variant-numeric: tabular-nums; }
