@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.22";
+const APP_VER = "1.0.23";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -418,7 +418,11 @@ let undoFn = null, toastT = null;
 /* 안내 글은 " · "로 나뉜 토막마다 한 덩어리(제제 2026-12-17): 길어서 두 줄이 되면 토막 사이에서만 줄이 바뀌고, 낱말 중간에서 안 끊긴다. 줄 길이는 CSS가 고르게 맞춤 */
 function toastSet(msg){ const m = $("#toastMsg"); m.textContent = ""; String(msg ?? "").split(" · ").forEach(t => toastAdd(t)); }
 function toastAdd(t){ const m = $("#toastMsg"), last = [...m.querySelectorAll(".tseg")].pop(); if (last) last.insertAdjacentHTML("beforeend", `<i class="tsep"> ·</i>`);
-  const e = document.createElement("span"); e.className = "tseg"; e.textContent = t; m.insertBefore(e, m.querySelector(".toast-rk")); }
+  /* 특수옵션을 가리키는 ★ 글자는 특수옵션 아이콘으로(제제 2026-12-17) */
+  const e = document.createElement("span"); e.className = "tseg"; String(t).split(/★\s*/).forEach((x, i) => { if (i) e.insertAdjacentHTML("beforeend", spIc()); e.append(x); }); m.insertBefore(e, m.querySelector(".toast-rk")); }
+const spIc = () => `<i class="bi bi-sp spi" aria-label="특수옵션">${BI.sp}</i>`;
+/* 부가 알림은 글 대신 아이콘 하나씩(제제 2026-12-17): 칼 = 전투 세트 완료, 반짝 = 특수옵션 선택 자동 해제, 트로피 = 마네킹 완성, R = 랭크의 만든 옷 조건 */
+function toastIc(k, html, title){ const m = $("#toastMsg"); if (m.querySelector(`.toast-ic.ti-${k}`)) return; const e = document.createElement("i"); e.className = `toast-ic ti-${k}`; e.innerHTML = html; e.title = title; m.insertBefore(e, m.querySelector(".toast-rk")); }
 function toast(msg, undo){
   if (S.sheet && S.sheet.kind!=="fc" && S.sheet.kind!=="clo" && S.sheet.kind!=="coord"){ S.sheet = null; render(); }
   toastSet(msg); undoFn = undo; $("#toast").classList.remove("cheer", "tri");
@@ -737,7 +741,9 @@ const biIcon = k => `<i class="bi bi-${k}" style="color:${BI_C[k]}">${BI[k === "
 let reqPeople = null, reqPeopleSig = "";
 const guestHasReq = nm => { const sig = JSON.stringify(S.people || {}); if (!reqPeople || sig !== reqPeopleSig){ reqPeopleSig = sig; reqPeople = new Set(DATA.coord.map(r => curPerson(r.pb))); }
   return reqPeople.has(String(nm || "").replace(/\s*\(.*\)\s*$/, "").trim()); };
-const LEGEND = `<div class="legend bilegend"><span>${biIcon("guest")}신규 손님(요청 있음)</span><span>${biIcon("guestn")}신규 손님(요청 없음)</span><span>${biIcon("unlock")}시설 잠금 해제</span><span>${biIcon("req")}손님 요청</span><span>${biIcon("mq")}전투 마네킹</span><span>${biIcon("sp")}특수옵션</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+/* 아이콘 설명은 버튼 하나로 접고, 누르면 떠 있는 설명(제제 2026-12-17: 패드에서 줄이 길다). 옷 개수 · [아이콘 설명] · 장르 색 보기 */
+const LEGEND_ITEMS = [["guest", "신규 손님(요청 있음)"], ["guestn", "신규 손님(요청 없음)"], ["unlock", "시설 잠금 해제"], ["req", "손님 요청"], ["mq", "전투 마네킹"], ["sp", "특수옵션"]];
+const legendRow = n => `<div class="legend bilegend"><span class="clo-n">옷 <b>${n}</b>개</span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
 /* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
 function cloBadgeData(c){
   const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;
@@ -816,8 +822,8 @@ function toggleClo(id, silent){
   persist("clo", id, {done:to}, {kind:"clo", id, name:cloName(c), from, to, synced: c.done===null});
   /* 전투 세트 완료 알림(제제 2026-12-03): 이 옷을 완료해서 내가 저장한 전투 세트(ui/btsets)의 옷이 액세서리 빼고 전부 완료되면 "[장르] 전투 세트 N 완료"를 같이 알린다 */
   const setsDone = !to ? [] : (S.btSets || []).filter(b => { const L = (b.clothes || []).map(x => DATA.clo.find(k => String(k.id) === String(x))).filter(k => k && k.site?.kind !== "액세서리");
-    return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `⚔${setNm(`b${b.n}`) || `${b.g} ${b.n}`}`);  /* 멘트는 짧게(제제 2026-12-17) */
-  if (!silent) toast([`${cloName(c)} ${to?"완료":"미완료"}`, ...setsDone].join(" · "), () => toggleClo(id, true));
+    return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `${setNm(`b${b.n}`) || `${b.g} 전투 세트 ${b.n}`} 완료`);  /* 멘트는 짧게(제제 2026-12-17) */
+  if (!silent){ toast(`${cloName(c)} ${to?"완료":"미완료"}`, () => toggleClo(id, true)); if (setsDone.length) toastIc("set", ICON.sword, setsDone.join(", ")); }
   /* 만든 옷 수가 다음 랭크 조건(만든 옷 개수 N)을 채웠으면 안내 끝에 랭크 아이콘 하나(제제 2026-12-17). 다른 조건(매출·품질·점원)은 노트가 알 수 없음 */
   if (!silent && to){ const need = rankCloNeed(); const n = DATA.clo.filter(cloDone).length; if (need && n >= need){ const i = document.createElement("i"); if (n === need) $("#toast").classList.add("cheer");  /* 막 채운 순간만 코디 완성처럼 통통 + 테두리 반짝 */ i.className = "toast-rk"; i.textContent = "R"; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
@@ -832,7 +838,7 @@ function toggleClo(id, silent){
        체크된 곳이 하나도 없으면 셀 기준이 없으니, 남은 옷이 없을 때만 품 */
     const got = optSources(o).filter(x => spSrcDone(o, x)).length, made = DATA.clo.filter(k => k.o === o && cloDone(k)).length;
     if ((got > 0 && made >= got) || !DATA.clo.some(k => k.o === o && !cloDone(k) && inSel(k))){ S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render();
-      if (!silent) toastAdd(`★${o} 해제${got > 0 ? ` ${made}/${got}` : ""}`); } }
+      if (!silent) toastIc("sp", BI.sp, `${o} 선택 해제${got > 0 ? ` (${made}/${got})` : ""}`); } }
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
   /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
   if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
@@ -1849,7 +1855,7 @@ function viewClo(){
     </div>`; })()}
     <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체</button>${(() => { const on = rec.length > 0; return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
-    ${LEGEND.replace('<span>', `<span class="clo-n">옷 <b>${rows.length}</b>개</span><span>`)}
+    ${legendRow(rows.length)}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
       /* 모든 옷 체크(제제 2026-12-02): 일반 옷도 완료 체크 칸. 보기 구분(옵션기준/전체기준, 추천 종류)은 그대로 */
       const tr = true, d = cloDone(c), bdg = cloBadgeData(c), opened = S.cloOpen===c.id && bdg.length > 0;
@@ -2476,7 +2482,7 @@ function homeLegend(){
       <div class="sublbl" style="margin:14px 0 8px">시설 장르</div>
       <div class="pills">${Object.keys(TYPE_COLOR).map(typeTag).join("")}</div>
       <div class="sublbl" style="margin:14px 0 8px">상태 · 추가옵션</div>
-      <div class="pills">${semTag("guest","손님 이름")}${semTag("shop","매장(선호 손님)")}${semTag("item","인기 UP 씨앗(선호 손님)")}${semTag("battle","전투 추천")}${semTag("sp","★ 특수 옵션")}${semTag("fc","패션 체크 번호")}${semTag("done","완료")}${semTag("part","일부완료")}${semTag("fix","수정됨")}${semTag("wrong","잘못된 정보")}<span class="tag nostore">아직 없는 매장</span></div>
+      <div class="pills">${semTag("guest","손님 이름")}${semTag("shop","매장(선호 손님)")}${semTag("item","인기 UP 씨앗(선호 손님)")}${semTag("battle","전투 추천")}${semTag("sp",`${spIc()}특수 옵션`)}${semTag("fc","패션 체크 번호")}${semTag("done","완료")}${semTag("part","일부완료")}${semTag("fix","수정됨")}${semTag("wrong","잘못된 정보")}<span class="tag nostore">아직 없는 매장</span></div>
     </div>` : ""}
   </section>`;
 }
@@ -2983,7 +2989,7 @@ function homeResults(q){
       <div class="row ${d?"done":""}">
         ${tr ? `<button data-tclo="${c.id}" aria-pressed="${!!d}" aria-label="${esc(cloName(c))} 완료 바꾸기">${ck(d)}</button>` : `<span class="ck ghost" aria-hidden="true"></span>`}
         <button class="body" data-hopen="c${c.id}" style="text-align:left">
-          <div class="t"><span class="item-number">#${String(c.id).padStart(3,"0")}</span><span class="n">${esc(cloName(c))}</span><span class="tag">${esc(c.c)}</span>${SP_OPTS.includes(c.o)?semTag("sp","★ "+esc(c.o)):""}</div>
+          <div class="t"><span class="item-number">#${String(c.id).padStart(3,"0")}</span><span class="n">${esc(cloName(c))}</span><span class="tag">${esc(c.c)}</span>${SP_OPTS.includes(c.o)?semTag("sp",spIc()+esc(c.o)):""}</div>
           <div class="s">${[c.p,c.m,c.o].filter(Boolean).map(esc).join(" · ")}</div>${optLine(c)}
         </button>${ICON.chev}
       </div>
@@ -3895,7 +3901,7 @@ function goalPanel(){
     return `<div class="goalpanel"><div class="sublbl" style="margin:0 0 8px">목표치 <span class="hint">점원 장르 기준 · 합계</span></div>${chips}
       <div class="goal-b"><div class="sublbl goal-ttl" style="margin:0 0 4px"><span>${esc(st.name)} · ${esc(st.g)}${main ? ` ${typeTag(layGName(main))}` : ""}</span>${bt ? `<button type="button" class="goal-win goal-rdy ${(btReady(bt.i) || bt.done)?"on":""}" data-btready="${bt.i}" aria-pressed="${(btReady(bt.i) || bt.done)}" aria-label="${esc(bShort(bt.i))} 목표치 ${(btReady(bt.i) || bt.done)?"채움 취소":"채움 체크"}">${ICON.ok}${(btReady(bt.i) || bt.done) ? "목표 채움" : "목표 체크"}</button><button type="button" class="goal-win ${bt.done?"on":""}" data-btdone="${bt.i}" aria-pressed="${bt.done}" aria-label="${esc(bShort(bt.i))} 챌린지 ${bt.done?"승리 취소":"승리 체크"}">${ICON.ok}${bt.done ? "승리함" : "승리 체크"}</button>` : ""}</div>
         ${bt ? `
-          ${(() => { const rw = btRewardOpt(bt.i); return rw ? `<div class="goal-row goal-rw"><span class="k">보상</span><b class="goal-sp"><span>★ ${esc(rw)}</span></b><span class="w"></span></div>` : ""; })()}
+          ${(() => { const rw = btRewardOpt(bt.i); return rw ? `<div class="goal-row goal-rw"><span class="k">보상</span><b class="goal-sp"><span>${spIc()}${esc(rw)}</span></b><span class="w"></span></div>` : ""; })()}
           ${row("품질 합계", bt, bt.v[0], () => "입은 옷 합계")}${row("매력 합계", bt, bt.v[1], () => "입은 옷 합계")}${row(`직원 ${sn}`, bt, bt.v[2], () => "출전 직원 한 명")}
           ${bt.b.note ? `<div class="hint" style="margin-top:4px">${esc(bt.b.note)}</div>` : ""}${goalSets(bt.i)}` : `<div class="hint">이 점원 장르의 챌린지가 없어요</div>`}</div>
       <div class="goal-b"><div class="sublbl" style="margin:0 0 4px">${esc(layGName(main) || "같은 장르")} 패션 체크</div>
@@ -3952,7 +3958,7 @@ function mqNotify(){
   /* 장르·개수 없이 '마네킹 완성'만(제제 2026-11-26) */
   if (![...cur].some(k => !prev.has(k))) return;
   const t = $("#toast");
-  if (undoFn && t.classList.contains("show")){ const el = $("#toastMsg"); if (!el.textContent.includes("마네킹")) toastAdd("마네킹"); }
+  if (undoFn && t.classList.contains("show")){ const el = $("#toastMsg"); toastIc("mq", BI.mq, "마네킹 완성"); }
   else toast("마네킹 완성");
 }
 /* 접기·펼치기 표시(제제 2026-12-04): 작은 삼각형 글자(▴▾) 대신 또렷한 화살괄호 아이콘. 글자는 코드에 그대로 두고 그릴 때 바꿈 */
@@ -4413,6 +4419,7 @@ document.addEventListener("click", e => {
   if (d.uphl !== undefined){ S.upHl = S.upHl===+d.uphl ? null : +d.uphl; render(); return; }
   if (d.fcrm){ const [key, id] = d.fcrm.split("|"); const oi = +S.sheet.id; const cur = S.fcDraft[oi] || {main:checkMain(oi).map(f=>f.id), alt:checkAlt(oi).map(f=>f.id)}; cur[key] = cur[key].filter(x => x!==+id); S.fcDraft = {...S.fcDraft, [oi]:cur}; render(); return; }
   if (d.fced){ S.fcEdit = {...S.fcEdit, [d.fced]: !S.fcEdit[d.fced]}; render(); return; }
+  if (d.act==="legendpop"){ S.legendOpen = !S.legendOpen; render(); return; }
   if (d.act==="golegend"){ S.tab="tool"; S.recSub="set"; S.homeLegend=true; remember(); render(); setTimeout(() => document.querySelector(".lgic")?.closest(".card")?.scrollIntoView({block:"start",behavior:"smooth"}), 50); return; }
   if (d.act==="hrc"){ S.homeRc = !S.homeRc; render(); return; }
   if (d.act==="hlegend"){ S.homeLegend = !S.homeLegend; render(); return; }
@@ -4935,3 +4942,6 @@ async function clickLogDownload(){
 
 // Vite가 이 파일을 모듈로 묶어 엔진도 버전별 해시 자산으로 배포한다.
 export {};
+
+/* 아이콘 설명: 바깥을 누르면 닫힘 */
+document.addEventListener("click", e => { if (S.legendOpen && !e.target.closest?.(".lg-w")){ S.legendOpen = false; render(); } }, true);

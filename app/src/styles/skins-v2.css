@@ -936,3 +936,20 @@ html:not(#_):not(#_):not(#_) .toast #toastMsg { text-wrap: balance; line-height:
 html:not(#_):not(#_):not(#_) .toast .tseg { display: inline-block; max-width: 100%; margin-right: .3em; }
 html:not(#_):not(#_):not(#_) .toast .tsep { font-style: normal; color: var(--fg3); }
 html:not(#_):not(#_):not(#_) .toast.solo #toastMsg { text-align: center; }
+/* 알림의 부가 아이콘(2026-12-17) */
+html:not(#_):not(#_):not(#_) .toast .toast-ic { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 5px; vertical-align: middle; position: relative; top: -1px; font-style: normal; }
+html:not(#_):not(#_):not(#_) .toast .toast-ic svg { width: 15px; height: 15px; }
+html:not(#_):not(#_):not(#_) .toast .ti-set { color: #B5534F; } html:not(#_):not(#_):not(#_) .toast .ti-sp { color: var(--bi-sp); } html:not(#_):not(#_):not(#_) .toast .ti-mq { color: var(--bi-mq); }
+html:not(#_):not(#_):not(#_) .toast .tseg { margin-right: 0; }
+/* 의류 목록의 아이콘 설명 버튼 + 떠 있는 설명(2026-12-17) */
+html:not(#_):not(#_):not(#_) .bilegend { align-items: center; }
+html:not(#_):not(#_):not(#_) .bilegend .lg-w { position: relative; display: inline-flex; }
+html:not(#_):not(#_):not(#_) .bilegend .lg-btn { display: inline-flex; align-items: center; gap: 3px; height: 24px !important; min-height: 0 !important; padding: 0 7px !important; }
+html:not(#_):not(#_):not(#_) .bilegend .lg-btn .bi svg { width: 13px; height: 13px; }
+html:not(#_):not(#_):not(#_) .bilegend .lg-q { font-size: 10.5px; font-weight: 700; color: var(--fg3); margin-left: 1px; }
+html:not(#_):not(#_):not(#_) .bilegend .lg-pop { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 7px; padding: 10px 12px; min-width: max-content; background: var(--v-pop-solid, var(--card)); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px #1a141526, 0 2px 6px #1a141512; font-size: 12px; color: var(--fg2); }
+html:not(#_):not(#_):not(#_) .bilegend .lg-pop > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* 글 사이에 끼는 특수옵션 아이콘(★ 글자 대신, 2026-12-17) */
+html:not(#_):not(#_):not(#_) .spi { display: inline-flex; width: 1.05em; height: 1.05em; margin-right: .2em; vertical-align: -.14em; color: var(--bi-sp); background: none; }
+html:not(#_):not(#_):not(#_) .spi svg { width: 100%; height: 100%; }
+html:not(#_):not(#_):not(#_) .tag .spi, html:not(#_):not(#_):not(#_) .goal-sp .spi { color: currentColor; }
