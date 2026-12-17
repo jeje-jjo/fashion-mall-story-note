@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.9";
+const APP_VER = "1.0.10";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3621,12 +3621,13 @@ function progChart(F, M, keys){
   if (!keys.length) return "";
   /* 견줄 지난 회차(제제 12-03: 여러 회차를 같이): 바로 앞 5개 회차 중 최대 3개를 골라 점선으로. 바로 앞 회차는 이미 받고 있고(monthsPrev), 나머지는 고를 때 한 번만 읽는다 */
   const curN = pgRunNo(RUN), prevN = pgRunNo(S.prevRun), cands = []; for (let n = curN - 1; n >= Math.max(1, curN - 5); n--) cands.push(n);
-  if (!S.pgCmp) S.pgCmp = prevN ? [prevN] : [];
+  /* 기본 세팅(제제 2026-12-17): 3달 + 직전 3회차 */
+  if (!S.pgCmp){ S.pgCmp = cands.slice(0, 3); S.pgCmp.forEach(pgLoad); }
   const runData = n => n === prevN ? (S.monthsPrev || {}) : (S.pgRuns?.[n] || {});
   const cmp = S.pgCmp.filter(n => cands.includes(n) || n === prevN).map(n => { const P = runData(n); return { n, P, pkeys: Object.keys(P).sort((a, b) => mOrd(a) - mOrd(b)), dash: PG_DASH[(curN - 1 - n) % PG_DASH.length], col: pgCol(curN, n) }; });
   const pLast = Math.max(-1, ...cmp.filter(c => c.pkeys.length).map(c => mOrd(c.pkeys[c.pkeys.length - 1])));
   const all = [...new Set(keys.map(mOrd))].sort((a, b) => a - b), first = all[0], lastRec = all[all.length - 1];
-  const R = S.pgRange || (S.pgRange = {mode: "all"}), mode = PG_MODES.some(m => m[0] === R.mode) ? R.mode : "all";
+  const R = S.pgRange || (S.pgRange = {mode: "3"}), mode = PG_MODES.some(m => m[0] === R.mode) ? R.mode : "3";
   let x0 = first, x1 = lastRec;
   /* 최근 N달 보기에서도 지난 회차는 지금 달보다 3달 앞까지 그린다(제제 2026-12-17: 앞으로 어떻게 따라가야 하는지 보려고) */
   if (mode === "12" || mode === "6" || mode === "3"){ x0 = Math.max(first, lastRec - (+mode - 1)); if (pLast > lastRec) x1 = Math.min(pLast, lastRec + PG_AHEAD); }
@@ -3660,12 +3661,12 @@ function progChart(F, M, keys){
         return `<div class="pgr-row"><span class="pgr-n">${lab}</span>${segs.map((g, i) => { const l = pct(i ? g.a - .5 : g.a - .5), r = pct(i < segs.length - 1 ? g.b + .5 : g.b + .5), w = r - l, al = (.4 + g.v / RANK_MAX * .6).toFixed(2);
           return `<i class="pgr-s ${g.v / RANK_MAX > .5 ? "dk" : ""}" style="left:${l.toFixed(2)}%;width:calc(${w.toFixed(2)}% - 2px);background:color-mix(in srgb, ${col} ${Math.round(al * 100)}%, transparent)">${w > 5 ? `<b>${g.v}</b>` : ""}</i>`; }).join("")}</div>`; };
       return `<div class="pgc pgc-rank" data-pgc="${f}">
-      <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
+      <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p">${pgcP(f, PGC.last)}</small></div>
       <div class="pgc-plot pgr ${1 + pps.filter(pp => pp.length).length <= 4 ? "few" : ""}">${pts.length ? strip(pts, "var(--blue)", "이번") : ""}${pps.map((pp, i) => pp.length ? strip(pp, cmp[i].col, `${cmp[i].n}회`) : "").join("")}<i class="pgc-x"></i></div>
       <div class="pgc-ax">${ticks.filter(([o]) => (o - x0) / span <= .9).map(([o, t]) => `<span style="left:${((o - x0) / span * 100).toFixed(2)}%">${t}</span>`).join("")}</div>
     </div>`; }
     return `<div class="pgc" data-pgc="${f}">
-      <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
+      <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p">${pgcP(f, PGC.last)}</small></div>
       <div class="pgc-plot"><span class="pgc-top">${top}${u}</span><span class="pgc-top pgc-bot">${lo}${u}</span>
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid.map(o => `<path class="pgc-g" d="M${px(o)} 0V${H}"/>`).join("")}<path class="pgc-b" d="M0 ${H - .5}H${W}"/>
           ${/* 가로 보조선: 최댓값·중간(12-17) */ [top, (top + lo) / 2].map(v => `<path class="pgc-hg" d="M0 ${py(v)}H${W}"/>`).join("")}
@@ -3693,22 +3694,29 @@ const pgRunNo = p => { const m = /r(\d+)$/.exec(p || ""); return m ? +m[1] : 0; 
 /* 견주는 회차는 점선 대신 색으로 구분(제제 2026-12-17: 점선으로는 어느 회차인지 알기 어려움). 색맹에도 구분되는 5색, 회차 번호에 고정 */
 const PG_COL = ["#D99A2B", "#5AA9D6", "#3FA98A", "#C987AD", "#CF6B3A"];  /* 12-17: 테마에 맞게 채도를 조금 낮춤 */
 const pgCol = (curN, n) => PG_COL[(((curN - 1 - n) % PG_COL.length) + PG_COL.length) % PG_COL.length];
+const PG_LOADING = new Set();
+function pgLoad(n){
+  if (n === pgRunNo(S.prevRun) || S.pgRuns?.[n] || PG_LOADING.has(n) || !db) return; PG_LOADING.add(n);
+  let off = null, got = false;  /* 한 번만 읽고 끊는다 */
+  off = db.doc(`runs/r${n}/ui/months`).onSnapshot(sn => { S.pgRuns = {...(S.pgRuns || {}), [n]: ((sn.exists && sn.data()) || {}).m || {}}; got = true; off?.(); render(); }, () => { PG_LOADING.delete(n); }); if (got) off?.();
+}
 const PG_DASH = ["3 3", "1 3", "8 3", "8 3 1 3", "14 4"];
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-pgcmp]"); if (!b) return;
   const n = +b.dataset.pgcmp, cur = S.pgCmp || [];
   if (cur.includes(n)) S.pgCmp = cur.filter(x => x !== n);
   else { if (cur.length >= 3){ toast("견주는 회차는 3개까지예요"); return; } S.pgCmp = [...cur, n];
-    if (n !== pgRunNo(S.prevRun) && !S.pgRuns?.[n] && db){ let off = null, got = false;  /* 한 번만 읽고 끊는다 */
-      off = db.doc(`runs/r${n}/ui/months`).onSnapshot(sn => { S.pgRuns = {...(S.pgRuns || {}), [n]: ((sn.exists && sn.data()) || {}).m || {}}; got = true; off?.(); render(); }, () => {}); if (got) off?.(); } }
+    pgLoad(n); }
   render(); });
 document.addEventListener("change", e => { const k = e.target?.dataset?.pgsel; if (!k) return; S.pgRange = {...(S.pgRange || {}), mode: "pick", [k]: +e.target.value}; render(); });
+/* 견주는 회차의 그 달 값. 마우스를 댈 때만 채우면 제목 줄이 넘쳐 카드 높이가 바뀌어서(제제 2026-12-17) 늘 한 줄을 차지하게 하고 평소에는 지금 달 값을 보여 준다 */
+const pgcP = (f, o) => PGC.cmp.filter(x => x.v[f]?.[o] != null).map(x => `<span style="color:${x.col}">${x.n}회 <b>${x.v[f][o]}${PGC.units[f] ?? ""}</b></span>`).join("");
 function pgcAt(e){
   const plot = e.target.closest?.(".pgc-plot"); if (!plot || !PGC) return false;
   const r = plot.getBoundingClientRect(), want = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * PGC.span + PGC.x0;
   const o = PGC.ords.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a, PGC.ords[0]);
   document.querySelectorAll(".pgc").forEach(c => { const f = c.dataset.pgc, u = PGC.units[f], v = PGC.cur[f][o];
     c.querySelector(".pgc-v").textContent = v != null ? v + u : "-";
-    c.querySelector(".pgc-p").innerHTML = PGC.cmp.filter(x => x.v[f]?.[o] != null).map(x => `<span style="color:${x.col}">${x.n}회 <b>${x.v[f][o]}${u}</b></span>`).join(" ");
+    c.querySelector(".pgc-p").innerHTML = pgcP(f, o);
     const x = c.querySelector(".pgc-x"); x.style.left = `${(o - PGC.x0) / PGC.span * 100}%`; x.classList.add("on"); });
   const w = document.querySelector(".pgc-when"); if (w) w.textContent = pgLabel(o);
   return true;
@@ -3717,7 +3725,7 @@ function pgcRest(){
   if (!PGC || !document.querySelector(".pgc-x.on")) return;
   const o = PGC.last;
   document.querySelectorAll(".pgc").forEach(c => { const f = c.dataset.pgc, v = PGC.cur[f][o];
-    c.querySelector(".pgc-v").textContent = v != null ? v + PGC.units[f] : "-"; c.querySelector(".pgc-p").textContent = ""; c.querySelector(".pgc-x").classList.remove("on"); });
+    c.querySelector(".pgc-v").textContent = v != null ? v + PGC.units[f] : "-"; c.querySelector(".pgc-p").innerHTML = pgcP(f, o); c.querySelector(".pgc-x").classList.remove("on"); });
   const w = document.querySelector(".pgc-when"); if (w) w.textContent = w.dataset.rest;
 }
 document.addEventListener("pointermove", e => { if (!pgcAt(e) && e.pointerType === "mouse") pgcRest(); });

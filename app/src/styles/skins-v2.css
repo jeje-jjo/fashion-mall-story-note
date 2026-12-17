@@ -902,3 +902,7 @@ html:not(#_):not(#_):not(#_) .pgz-box .pgr-row { flex: none; height: 30px; margi
 html:not(#_):not(#_):not(#_) .pgz-box .pgr-n { display: block; position: absolute; left: -40px; bottom: -5px; font-size: 11px; color: var(--fg3); }
 html:not(#_):not(#_):not(#_) .pgz-box .pgr-s b { display: block; font-size: 11px; bottom: 6px; }
 html:not(#_):not(#_):not(#_) .pgz-box .pgc-rank .pgc-ax { margin-left: 40px; }
+/* 견주는 회차 값은 제목 아래 고정된 한 줄(마우스를 대도 카드 높이가 안 바뀌게, 2026-12-17) */
+html:not(#_):not(#_):not(#_) .pgc-h { flex-wrap: wrap; row-gap: 1px; }
+html:not(#_):not(#_):not(#_) .pgc-p { flex: 0 0 100%; margin: 0; height: 13px; line-height: 13px; font-size: 10px; display: flex; flex-wrap: nowrap; gap: 7px; justify-content: flex-start; overflow: hidden; white-space: nowrap; }
+html:not(#_):not(#_):not(#_) .pgz-box .pgc-p { height: 16px; line-height: 16px; font-size: 12px; margin: 0; gap: 10px; }
