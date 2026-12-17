@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.21";
+const APP_VER = "1.0.22";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -415,9 +415,13 @@ function setSync(on, txt){ if (window.__FMS_PREVIEW__) txt = "미리보기"; con
 
 /* ---------- actions ---------- */
 let undoFn = null, toastT = null;
+/* 안내 글은 " · "로 나뉜 토막마다 한 덩어리(제제 2026-12-17): 길어서 두 줄이 되면 토막 사이에서만 줄이 바뀌고, 낱말 중간에서 안 끊긴다. 줄 길이는 CSS가 고르게 맞춤 */
+function toastSet(msg){ const m = $("#toastMsg"); m.textContent = ""; String(msg ?? "").split(" · ").forEach(t => toastAdd(t)); }
+function toastAdd(t){ const m = $("#toastMsg"), last = [...m.querySelectorAll(".tseg")].pop(); if (last) last.insertAdjacentHTML("beforeend", `<i class="tsep"> ·</i>`);
+  const e = document.createElement("span"); e.className = "tseg"; e.textContent = t; m.insertBefore(e, m.querySelector(".toast-rk")); }
 function toast(msg, undo){
   if (S.sheet && S.sheet.kind!=="fc" && S.sheet.kind!=="clo" && S.sheet.kind!=="coord"){ S.sheet = null; render(); }
-  $("#toastMsg").textContent = msg; undoFn = undo; $("#toast").classList.remove("cheer", "tri");
+  toastSet(msg); undoFn = undo; $("#toast").classList.remove("cheer", "tri");
   $("#toastUndo").hidden = !undo; goFn = null; $("#toastGo").hidden = true; altFn = null; $("#toastAlt").hidden = true;
   const t=$("#toast"); t.classList.toggle("solo", !undo); t.classList.add("show");  /* 되돌리기 없는 안내는 글 길이에 맞춘 작은 알약(제제 2026-11-25) */
   /* 되돌리기가 있는 안내는 10초(제제 2026-11-19). 새 안내가 오면 앞 것은 바로 바뀜 */
@@ -812,7 +816,7 @@ function toggleClo(id, silent){
   persist("clo", id, {done:to}, {kind:"clo", id, name:cloName(c), from, to, synced: c.done===null});
   /* 전투 세트 완료 알림(제제 2026-12-03): 이 옷을 완료해서 내가 저장한 전투 세트(ui/btsets)의 옷이 액세서리 빼고 전부 완료되면 "[장르] 전투 세트 N 완료"를 같이 알린다 */
   const setsDone = !to ? [] : (S.btSets || []).filter(b => { const L = (b.clothes || []).map(x => DATA.clo.find(k => String(k.id) === String(x))).filter(k => k && k.site?.kind !== "액세서리");
-    return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `[${b.g}] ${setNm(`b${b.n}`) || `전투 세트 ${b.n}`} 완료`);
+    return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `⚔${setNm(`b${b.n}`) || `${b.g} ${b.n}`}`);  /* 멘트는 짧게(제제 2026-12-17) */
   if (!silent) toast([`${cloName(c)} ${to?"완료":"미완료"}`, ...setsDone].join(" · "), () => toggleClo(id, true));
   /* 만든 옷 수가 다음 랭크 조건(만든 옷 개수 N)을 채웠으면 안내 끝에 랭크 아이콘 하나(제제 2026-12-17). 다른 조건(매출·품질·점원)은 노트가 알 수 없음 */
   if (!silent && to){ const need = rankCloNeed(); const n = DATA.clo.filter(cloDone).length; if (need && n >= need){ const i = document.createElement("i"); if (n === need) $("#toast").classList.add("cheer");  /* 막 채운 순간만 코디 완성처럼 통통 + 테두리 반짝 */ i.className = "toast-rk"; i.textContent = "R"; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
@@ -828,14 +832,14 @@ function toggleClo(id, silent){
        체크된 곳이 하나도 없으면 셀 기준이 없으니, 남은 옷이 없을 때만 품 */
     const got = optSources(o).filter(x => spSrcDone(o, x)).length, made = DATA.clo.filter(k => k.o === o && cloDone(k)).length;
     if ((got > 0 && made >= got) || !DATA.clo.some(k => k.o === o && !cloDone(k) && inSel(k))){ S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render();
-      if (!silent){ const m = $("#toastMsg"); m.insertBefore(document.createTextNode(` · ★ ${o} 선택 해제${got > 0 ? ` (${made}/${got})` : ""}`), m.querySelector(".toast-rk")); } } }
+      if (!silent) toastAdd(`★${o} 해제${got > 0 ? ` ${made}/${got}` : ""}`); } }
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
   /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
   if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
-    toastAct("코디로 이동", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); });
-    if (to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
+    toastAct("코디", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); });
+    if (to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
   else if (!silent && to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
-    toastAct("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`${SP_OPTS.includes(o) ? "★ " : ""}${o} 옵션 선택 해제`); });
+    toastAct("해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`★${o} 해제`); });
 }
 function renameFac(id, nn){
   const f = DATA.fac.find(x => x.id === id); const from = facName(f);
@@ -3948,7 +3952,7 @@ function mqNotify(){
   /* 장르·개수 없이 '마네킹 완성'만(제제 2026-11-26) */
   if (![...cur].some(k => !prev.has(k))) return;
   const t = $("#toast");
-  if (undoFn && t.classList.contains("show")){ const el = $("#toastMsg"); if (!el.textContent.includes("마네킹 완성")) el.textContent += " · 마네킹 완성"; }
+  if (undoFn && t.classList.contains("show")){ const el = $("#toastMsg"); if (!el.textContent.includes("마네킹")) toastAdd("마네킹"); }
   else toast("마네킹 완성");
 }
 /* 접기·펼치기 표시(제제 2026-12-04): 작은 삼각형 글자(▴▾) 대신 또렷한 화살괄호 아이콘. 글자는 코드에 그대로 두고 그릴 때 바꿈 */

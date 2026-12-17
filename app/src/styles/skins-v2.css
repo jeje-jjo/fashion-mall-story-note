@@ -931,3 +931,8 @@ html:not(#_):not(#_):not(#_) .needopt .needun .npills { flex: 0 0 100%; margin-t
 html:not(#_):not(#_):not(#_) .needopt .npill.un, html:not(#_):not(#_):not(#_) .needopt .npill.un.on { color: var(--fg2); background: transparent; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-style: solid; }
 /* 스티치: 모든 점선을 1px로(제제 2026-12-17) — 다음 랭크 표시 칩도 */
 html:not(#_):not(#_):not(#_)[data-skin="stitch"] .cfoldchips .chip[data-next]:not(.on) { border-width: 1px !important; }
+/* 아래 안내 글: 토막 사이에서만 줄바꿈 + 두 줄이면 길이를 고르게(2026-12-17) */
+html:not(#_):not(#_):not(#_) .toast #toastMsg { text-wrap: balance; line-height: 1.4; }
+html:not(#_):not(#_):not(#_) .toast .tseg { display: inline-block; max-width: 100%; margin-right: .3em; }
+html:not(#_):not(#_):not(#_) .toast .tsep { font-style: normal; color: var(--fg3); }
+html:not(#_):not(#_):not(#_) .toast.solo #toastMsg { text-align: center; }
