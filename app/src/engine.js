@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.3";
+const APP_VER = "1.0.4";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3623,7 +3623,7 @@ function progChart(F, M, keys){
   const curN = pgRunNo(RUN), prevN = pgRunNo(S.prevRun), cands = []; for (let n = curN - 1; n >= Math.max(1, curN - 5); n--) cands.push(n);
   if (!S.pgCmp) S.pgCmp = prevN ? [prevN] : [];
   const runData = n => n === prevN ? (S.monthsPrev || {}) : (S.pgRuns?.[n] || {});
-  const cmp = S.pgCmp.filter(n => cands.includes(n) || n === prevN).map(n => { const P = runData(n); return { n, P, pkeys: Object.keys(P).sort((a, b) => mOrd(a) - mOrd(b)), dash: PG_DASH[(curN - 1 - n) % PG_DASH.length] }; });
+  const cmp = S.pgCmp.filter(n => cands.includes(n) || n === prevN).map(n => { const P = runData(n); return { n, P, pkeys: Object.keys(P).sort((a, b) => mOrd(a) - mOrd(b)), dash: PG_DASH[(curN - 1 - n) % PG_DASH.length], col: pgCol(curN, n) }; });
   const pLast = Math.max(-1, ...cmp.filter(c => c.pkeys.length).map(c => mOrd(c.pkeys[c.pkeys.length - 1])));
   const all = [...new Set(keys.map(mOrd))].sort((a, b) => a - b), first = all[0], lastRec = all[all.length - 1];
   const R = S.pgRange || (S.pgRange = {mode: "all"}), mode = PG_MODES.some(m => m[0] === R.mode) ? R.mode : "all";
@@ -3642,7 +3642,7 @@ function progChart(F, M, keys){
   const ownOrds = all.filter(inR);
   /* 짚어 볼 수 있는 달 = 내 기록 + 견주는 회차 기록(앞으로의 달 포함) */
   const ords = [...new Set([...ownOrds, ...cmp.flatMap(c => c.pkeys.map(mOrd).filter(inR))])].sort((a, b) => a - b);
-  PGC = { x0, span, cur: {}, cmp: cmp.map(c => ({ n: c.n, v: {} })), units: {}, ords, last: ownOrds[ownOrds.length - 1] };
+  PGC = { x0, span, cur: {}, cmp: cmp.map(c => ({ n: c.n, v: {}, col: c.col })), units: {}, ords, last: ownOrds[ownOrds.length - 1] };
   const cards = F.map(([f, l, u]) => {
     const pts = keys.filter(k => M[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), M[k][f]]);
     const pps = cmp.map(c => c.pkeys.filter(k => c.P[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), c.P[k][f]]));
@@ -3655,7 +3655,7 @@ function progChart(F, M, keys){
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
       <div class="pgc-plot"><span class="pgc-top">${top}${u}</span>
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid.map(o => `<path class="pgc-g" d="M${px(o)} 0V${H}"/>`).join("")}<path class="pgc-b" d="M0 ${H - .5}H${W}"/>
-          ${pps.map((pp, i) => pp.length > 1 ? `<path class="pgc-l prev" style="stroke-dasharray:${cmp[i].dash}" d="${line(pp)}"/>` : "").join("")}
+          ${pps.map((pp, i) => pp.length > 1 ? `<path class="pgc-l prev" style="stroke:${cmp[i].col};stroke-dasharray:none;opacity:1" d="${line(pp)}"/>${(() => { const e = pp[pp.length - 1]; return `<path class="pgc-dot" style="stroke:${cmp[i].col};stroke-width:5" d="M${px(e[0])} ${py(e[1])}h0"/>`; })()}` : "").join("")}
           ${pts.length > 1 ? `<path class="pgc-l" d="${line(pts)}"/>` : ""}
           ${end ? `<path class="pgc-dot" d="M${px(end[0])} ${py(end[1])}h0"/>` : ""}
         </svg><i class="pgc-x"></i></div>
@@ -3667,13 +3667,16 @@ function progChart(F, M, keys){
     <div class="sec-h"><h2>흐름</h2><span class="pgc-when" data-rest="${rest}">${rest}</span></div>
     <div class="pgc-ctl"><div class="pillseg">${PG_MODES.map(([k, t]) => `<button class="${mode === k ? "on" : ""}" data-pgmode="${k}" aria-pressed="${mode === k}">${t}</button>`).join("")}</div>
       ${mode === "pick" ? `<span class="pgc-pick"><select data-pgsel="a" aria-label="시작 달">${opts(x0)}</select><i>~</i><select data-pgsel="b" aria-label="끝 달">${opts(x1)}</select></span>` : ""}</div>
-    <div class="pgc-leg"><span><i></i>이번 회차</span>${cands.length ? `<span class="pgc-cmp"><em>견주기</em>${cands.map(n => { const on = S.pgCmp.includes(n); return `<button type="button" class="chip sm ${on ? "on" : ""}" data-pgcmp="${n}" aria-pressed="${on}"><svg viewBox="0 0 18 4" aria-hidden="true"><path d="M0 2H18" style="stroke-dasharray:${PG_DASH[(curN - 1 - n) % PG_DASH.length]}"/></svg>${n}회차</button>`; }).join("")}</span>` : ""}<span class="pgc-tip">그래프를 짚으면 그 달 값을 보여줘요</span></div>
+    <div class="pgc-leg"><span><i></i>이번 회차</span>${cands.length ? `<span class="pgc-cmp"><em>견주기</em>${cands.map(n => { const on = S.pgCmp.includes(n); return `<button type="button" class="chip sm ${on ? "on" : ""}" data-pgcmp="${n}" aria-pressed="${on}"><svg viewBox="0 0 18 4" aria-hidden="true"><path d="M0 2H18" style="stroke:${pgCol(curN, n)};stroke-width:3"/></svg>${n}회차</button>`; }).join("")}</span>` : ""}<span class="pgc-tip">그래프를 짚으면 그 달 값을 보여줘요</span></div>
     <div class="pgc-grid">${cards}</div>
   </section>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-pgmode]"); if (!b) return;
   const all = Object.keys(S.months || {}).map(mOrd); S.pgRange = {mode: b.dataset.pgmode, a: Math.min(...all), b: Math.max(...all)}; render(); });
 const pgRunNo = p => { const m = /r(\d+)$/.exec(p || ""); return m ? +m[1] : 0; };
+/* 견주는 회차는 점선 대신 색으로 구분(제제 2026-12-17: 점선으로는 어느 회차인지 알기 어려움). 색맹에도 구분되는 5색, 회차 번호에 고정 */
+const PG_COL = ["#E69F00", "#56B4E9", "#009E73", "#CC79A7", "#D55E00"];
+const pgCol = (curN, n) => PG_COL[(((curN - 1 - n) % PG_COL.length) + PG_COL.length) % PG_COL.length];
 const PG_DASH = ["3 3", "1 3", "8 3", "8 3 1 3", "14 4"];
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-pgcmp]"); if (!b) return;
   const n = +b.dataset.pgcmp, cur = S.pgCmp || [];
@@ -3689,7 +3692,7 @@ function pgcAt(e){
   const o = PGC.ords.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a, PGC.ords[0]);
   document.querySelectorAll(".pgc").forEach(c => { const f = c.dataset.pgc, u = PGC.units[f], v = PGC.cur[f][o];
     c.querySelector(".pgc-v").textContent = v != null ? v + u : "-";
-    c.querySelector(".pgc-p").textContent = PGC.cmp.filter(x => x.v[f]?.[o] != null).map(x => `${x.n}회 ${x.v[f][o]}${u}`).join(" · ");
+    c.querySelector(".pgc-p").innerHTML = PGC.cmp.filter(x => x.v[f]?.[o] != null).map(x => `<span style="color:${x.col}">${x.n}회 <b>${x.v[f][o]}${u}</b></span>`).join(" ");
     const x = c.querySelector(".pgc-x"); x.style.left = `${(o - PGC.x0) / PGC.span * 100}%`; x.classList.add("on"); });
   const w = document.querySelector(".pgc-when"); if (w) w.textContent = pgLabel(o);
   return true;

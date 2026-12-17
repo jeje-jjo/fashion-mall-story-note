@@ -862,3 +862,8 @@ html:not(#_):not(#_):not(#_) .appver { display: block; margin-top: 3px; font-siz
 /* 전체 랭크 조건 줄 앞에 그 랭크에서 열리는 장르·옷본(2026-12-17) */
 html:not(#_):not(#_):not(#_) .rn-u { padding: 2px 7px; border-radius: 6px; font-weight: 700; white-space: nowrap; background: var(--blue-soft); color: var(--blue-ink); }
 html:not(#_):not(#_):not(#_) .rn-u.rn-ub { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
+/* 흐름 그래프: 견주는 회차를 색으로(2026-12-17) */
+html:not(#_):not(#_):not(#_) .pgc-l:not(.prev) { stroke-width: 2.6; }
+html:not(#_):not(#_):not(#_) .pgc-cmp .chip:not(.on) { opacity: .45; }
+html:not(#_):not(#_):not(#_) .pgc-p { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+html:not(#_):not(#_):not(#_) .pgc-p b { font-weight: 700; }
