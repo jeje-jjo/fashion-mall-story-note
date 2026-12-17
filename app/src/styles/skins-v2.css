@@ -964,6 +964,8 @@ html:not(#_):not(#_):not(#_) .optsp .chip.spchip.on { background: color-mix(in s
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip.on b { color: var(--sp-chip) !important; opacity: .8; }
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone { background: color-mix(in srgb, var(--sp-chip) 38%, var(--card)) !important; border-color: var(--sp-chip) !important; color: color-mix(in srgb, var(--sp-chip) 80%, var(--fg)) !important; }
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone b { color: color-mix(in srgb, var(--sp-chip) 80%, var(--fg)) !important; opacity: .8; }
+/* 스티치: 다 만든 특수옵션 칩은 선택이 풀려도 점선(제제 2026-12-17 "그게 귀여우니까") */
+html:not(#_):not(#_):not(#_)[data-skin="stitch"] .optsp .chip.spchip.spdone { border-style: dashed !important; border-width: 1px !important; }
 /* 특수옵션 선택이 풀릴 때 그 옷 줄: 먼저 옅어지고 이어서 접힘(2026-12-17). 시간은 engine.js SP_OUT_MS와 같게 */
 @keyframes spRowOut { 0% { opacity: 1; max-height: 140px; } 55% { opacity: 0; max-height: 140px; } 100% { opacity: 0; max-height: 0; } }
 html:not(#_):not(#_):not(#_) #clothesList > .sp-out { overflow: hidden; pointer-events: none; animation: spRowOut 480ms ease both; }
