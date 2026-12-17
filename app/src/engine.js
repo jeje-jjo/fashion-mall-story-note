@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.5";
+const APP_VER = "1.0.6";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3656,8 +3656,11 @@ function progChart(F, M, keys){
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
       <div class="pgc-plot"><span class="pgc-top">${top}${u}</span><span class="pgc-top pgc-bot">${lo}${u}</span>
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid.map(o => `<path class="pgc-g" d="M${px(o)} 0V${H}"/>`).join("")}<path class="pgc-b" d="M0 ${H - .5}H${W}"/>
+          ${/* 가로 보조선: 최댓값·중간(12-17) */ [top, (top + lo) / 2].map(v => `<path class="pgc-hg" d="M0 ${py(v)}H${W}"/>`).join("")}
+          ${/* 이번 회차 선 아래를 옅게 채움 */ pts.length > 1 ? `<path class="pgc-a" d="${line(pts)} L${px(end[0])} ${H} L${px(pts[0][0])} ${H} Z"/>` : ""}
           ${pps.map((pp, i) => pp.length > 1 ? `<path class="pgc-l prev" style="stroke:${cmp[i].col};stroke-dasharray:none;opacity:1" d="${line(pp)}"/>${(() => { const e = pp[pp.length - 1]; return `<path class="pgc-dot" style="stroke:${cmp[i].col};stroke-width:5" d="M${px(e[0])} ${py(e[1])}h0"/>`; })()}` : "").join("")}
           ${pts.length > 1 ? `<path class="pgc-l" d="${line(pts)}"/>` : ""}
+          ${/* 달마다 점: 크게 볼 때만 보임 */ pps.map((pp, i) => pp.map(([o, v]) => `<path class="pgc-pt" style="stroke:${cmp[i].col}" d="M${px(o)} ${py(v)}h0"/>`).join("")).join("")}${pts.map(([o, v]) => `<path class="pgc-pt cur" d="M${px(o)} ${py(v)}h0"/>`).join("")}
           ${end ? `<path class="pgc-dot" d="M${px(end[0])} ${py(end[1])}h0"/>` : ""}
         </svg><i class="pgc-x"></i></div>
       <div class="pgc-ax">${ticks.filter(([o]) => (o - x0) / span <= .9).map(([o, t]) => `<span style="left:${((o - x0) / span * 100).toFixed(2)}%">${t}</span>`).join("")}</div>
@@ -3676,7 +3679,7 @@ document.addEventListener("click", e => { const b = e.target.closest?.("[data-pg
   const all = Object.keys(S.months || {}).map(mOrd); S.pgRange = {mode: b.dataset.pgmode, a: Math.min(...all), b: Math.max(...all)}; render(); });
 const pgRunNo = p => { const m = /r(\d+)$/.exec(p || ""); return m ? +m[1] : 0; };
 /* 견주는 회차는 점선 대신 색으로 구분(제제 2026-12-17: 점선으로는 어느 회차인지 알기 어려움). 색맹에도 구분되는 5색, 회차 번호에 고정 */
-const PG_COL = ["#E69F00", "#56B4E9", "#009E73", "#CC79A7", "#D55E00"];
+const PG_COL = ["#D99A2B", "#5AA9D6", "#3FA98A", "#C987AD", "#CF6B3A"];  /* 12-17: 테마에 맞게 채도를 조금 낮춤 */
 const pgCol = (curN, n) => PG_COL[(((curN - 1 - n) % PG_COL.length) + PG_COL.length) % PG_COL.length];
 const PG_DASH = ["3 3", "1 3", "8 3", "8 3 1 3", "14 4"];
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-pgcmp]"); if (!b) return;
@@ -3713,7 +3716,10 @@ document.addEventListener("click", e => {
   if (!PG_ZOOM.hidden){ if (!e.target.closest?.(".pgz-box") || e.target.closest?.(".pgz-x")){ PG_ZOOM.hidden = true; PG_ZOOM.innerHTML = ""; pgcRest(); } return; }
   const c = e.target.closest?.("#view .pgc"); if (!c) return;
   pgcRest();
-  PG_ZOOM.innerHTML = `<div class="pgz-box"><button type="button" class="pgz-x" aria-label="닫기">${ICON.x}</button>${c.outerHTML}<div class="hint">${esc(document.querySelector(".pgc-when")?.dataset.rest || "")} · 그래프를 짚으면 그 달 값</div></div>`;
+  /* 크게 볼 때는 짚지 않아도 달마다 값을 표로(제제 2026-12-17) */
+  const f = c.dataset.pgc, u = PGC?.units[f] ?? "", fmt = v => v != null ? v + u : "·";
+  const tbl = PGC ? `<div class="pgz-tblw"><table class="pgz-tbl"><thead><tr><th></th><th class="cur">이번</th>${PGC.cmp.map(x => `<th style="color:${x.col}">${x.n}회</th>`).join("")}</tr></thead><tbody>${PGC.ords.map(o => `<tr class="${o === PGC.last ? "now" : o > PGC.last ? "fut" : ""}"><td>${pgLabel(o)}</td><td class="cur">${fmt(PGC.cur[f]?.[o])}</td>${PGC.cmp.map(x => `<td style="color:${x.col}">${fmt(x.v[f]?.[o])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+  PG_ZOOM.innerHTML = `<div class="pgz-box"><button type="button" class="pgz-x" aria-label="닫기">${ICON.x}</button>${c.outerHTML}${tbl}</div>`;
   PG_ZOOM.hidden = false;
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !PG_ZOOM.hidden){ PG_ZOOM.hidden = true; PG_ZOOM.innerHTML = ""; } });
