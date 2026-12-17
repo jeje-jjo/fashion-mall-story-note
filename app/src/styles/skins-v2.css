@@ -867,3 +867,4 @@ html:not(#_):not(#_):not(#_) .pgc-l:not(.prev) { stroke-width: 2.6; }
 html:not(#_):not(#_):not(#_) .pgc-cmp .chip:not(.on) { opacity: .45; }
 html:not(#_):not(#_):not(#_) .pgc-p { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 html:not(#_):not(#_):not(#_) .pgc-p b { font-weight: 700; }
+html:not(#_):not(#_):not(#_) .pgc-top.pgc-bot { top: auto; bottom: 2px; }

@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.4";
+const APP_VER = "1.0.5";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3647,13 +3647,14 @@ function progChart(F, M, keys){
     const pts = keys.filter(k => M[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), M[k][f]]);
     const pps = cmp.map(c => c.pkeys.filter(k => c.P[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), c.P[k][f]]));
     PGC.cur[f] = Object.fromEntries(pts); pps.forEach((pp, i) => { PGC.cmp[i].v[f] = Object.fromEntries(pp); }); PGC.units[f] = u;
-    const top = u === "%" ? 100 : Math.max(1, ...pts.map(p => p[1]), ...pps.flat().map(p => p[1]));
-    const py = v => +(H - 3 - v / top * (H - 8)).toFixed(1);
+    /* 세로 눈금은 0부터가 아니라 보이는 구간의 가장 작은 값 ~ 가장 큰 값(제제 2026-12-17: 회차 차이가 1~2라 선이 붙어 보임 → 차이를 크게) */
+    const vals = [...pts, ...pps.flat()].map(p => p[1]), lo = vals.length ? Math.min(...vals) : 0, top = vals.length ? Math.max(Math.max(...vals), lo + 1) : 1;
+    const py = v => +(H - 3 - (v - lo) / (top - lo) * (H - 8)).toFixed(1);
     const line = a => a.map(([o, v], i) => `${i ? "L" : "M"}${px(o)} ${py(v)}`).join(" ");
     const end = pts[pts.length - 1];
     return `<div class="pgc" data-pgc="${f}">
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
-      <div class="pgc-plot"><span class="pgc-top">${top}${u}</span>
+      <div class="pgc-plot"><span class="pgc-top">${top}${u}</span><span class="pgc-top pgc-bot">${lo}${u}</span>
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid.map(o => `<path class="pgc-g" d="M${px(o)} 0V${H}"/>`).join("")}<path class="pgc-b" d="M0 ${H - .5}H${W}"/>
           ${pps.map((pp, i) => pp.length > 1 ? `<path class="pgc-l prev" style="stroke:${cmp[i].col};stroke-dasharray:none;opacity:1" d="${line(pp)}"/>${(() => { const e = pp[pp.length - 1]; return `<path class="pgc-dot" style="stroke:${cmp[i].col};stroke-width:5" d="M${px(e[0])} ${py(e[1])}h0"/>`; })()}` : "").join("")}
           ${pts.length > 1 ? `<path class="pgc-l" d="${line(pts)}"/>` : ""}
