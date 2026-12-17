@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.33";
+const APP_VER = "1.0.34";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1191,14 +1191,14 @@ async function toggleFcDone(oi){
   const on = !fcDone(oi), rec = {...(S.chkscore[oi]||{})};
   if (on) rec.doneRun = RUN; else delete rec.doneRun;
   let rw = applyFcReward(oi, on);
-  /* 마지막 패션 체크(20)를 완료하는 순간(제제 2026-12-17): 의류 목록에서 고른 것(장르·옷본·재료·옵션)을 다 풀어 전체 목록이 보이게 하고, 특수옵션 자동을 수동으로 */
+  /* 마지막 패션 체크(20)를 완료하는 순간(제제 2026-12-17): 의류 목록을 특수옵션 옷만 보이게(특수옵션 [전체]를 누른 것과 같게, 다른 줄에서 고른 것은 풂) 하고, 특수옵션 자동을 수동으로 */
   const last = on && oi + 1 === FC_MAX;
-  if (last){ S.cloCat = []; S.cloPat = []; S.cloMat = []; S.cloOpt = []; S.spOut = null; S.spAuto = false; remember(); }
+  if (last){ S.cloCat = []; S.cloPat = []; S.cloMat = []; S.cloOpt = [...SP_OPTS]; if (!S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, opt:true}; S.spOut = null; S.spAuto = false; remember(); }
   /* 완료하면 시설 탭에서 골라 둔 그 패션 체크를 빼고 번호판을 접는다(제제 2026-11-18) */
   /* 완료하면 다음 번호(아직 안 한 것)를 골라 둠(제제 2026-11-19) */
   if (on && (S.facFcSel || []).includes(oi + 1)){ let nx = null; for (let n = oi + 2; n <= FC_MAX; n++) if (!fcDone(n-1)){ nx = n; break; }
     S.facFcSel = [...S.facFcSel.filter(n => n !== oi + 1), ...(nx && !S.facFcSel.includes(nx) ? [nx] : [])]; remember(); }  /* 목록(1~20)은 접지 않음(제제 2026-11-19) */
-  S.chkscore = {...S.chkscore, [oi]:rec}; render(); toast(last ? `패션 체크 ${oi+1} 완료 · 전체 목록 · 수동` : on ? `패션 체크 ${oi+1} 완료${rw ? ` · 의류 필터에 ${rw} 선택` : ""}` : `패션 체크 ${oi+1} 완료 취소${rw ? ` · ${rw} 선택 해제` : ""}`, on ? () => { if (fcDone(oi)) toggleFcDone(oi); } : null);
+  S.chkscore = {...S.chkscore, [oi]:rec}; render(); toast(last ? `패션 체크 ${oi+1} 완료 · ★전체 · 수동` : on ? `패션 체크 ${oi+1} 완료${rw ? ` · 의류 필터에 ${rw} 선택` : ""}` : `패션 체크 ${oi+1} 완료 취소${rw ? ` · ${rw} 선택 해제` : ""}`, on ? () => { if (fcDone(oi)) toggleFcDone(oi); } : null);
   if (on && rw) goCloSoon(() => fcDone(oi)); else clearTimeout(goCloT);
   if (db) try{ await writeSerial(`chkscore/k${oi}`, {...rec, t:Date.now(), by:"app"}); }catch(e){ showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
 }
