@@ -720,6 +720,8 @@ const BI = {
   /* 특수옵션(제제 2026-12-04): 칩의 ★ 글자 대신, 옷 줄에 다른 표시들과 나란히 붙는 반짝이 아이콘 */
   sp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15.5v5M16 18h5"/></svg>`,
 };
+/* 랭크 조건 글자 → 칩. 전체 랭크 조건 펼치기(제제 2026-12-17)에서도 같이 씀 */
+const rnCondChips = cond => String(cond || "").split(",").map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?)\s*([\d,]+)$/); return `<span class="rn-c">${m ? `${esc(m[1])} <b>${nf0(+m[2].replace(/,/g, ""))}</b>` : esc(x)}</span>`; }).join("");
 const LOCK_IC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`;
 const BI_C = {guest:"var(--bi-guest)", guestn:"var(--bi-guestn)", unlock:"var(--bi-unlock)", req:"var(--bi-req)", mq:"var(--bi-mq)", sp:"var(--bi-sp)"};
 const biIcon = k => `<i class="bi bi-${k}" style="color:${BI_C[k]}">${BI[k === "guestn" ? "guest" : k]}</i>`;
@@ -1844,7 +1846,7 @@ function viewClo(){
     ${rows.length>200?`<div class="empty" style="padding:12px">200벌까지 보여요. 검색으로 좁혀 주세요.</div>`:""}
     <div class="optcnt-sub">${cntBox}</div>
   </section>
-  ${/* 랭크 안내는 목록 아래 따로(제제 2026-11-27). '다음에 만들 옷' 카드는 안 써서 없앰 */ rankStep ? `<section class="card rankcard"><div class="ranknext"><button type="button" class="rn-k" data-act="quick" data-q="rank" title="현재 랭크 고르기">${curRank()!=null?`현재 ${curRank()} · `:""}다음 랭크 ${gRank(rankStep.rank)} <span class="rn-tri" aria-hidden="true">▾</span></button><span class="rn-v">배틀 ${esc(rankStep.battle)} → ${esc(rankStep.char)} → <b>${esc(rankStep.genre)}</b>${rankStep.base?` · 옷본 <b>${esc(rankStep.base)}</b>`:""}${rankStep.study?` · 스터디 ${esc(rankStep.study)}${rankStep.studyItems?.length?`(<b>${rankStep.studyItems.map(esc).join("·")}</b>)`:""}`:""}</span><span class="rn-h">'다음' 점선 칩이 다음에 열리는 것 · 모두 고르면 다음 단계</span></div>${/* 다음 랭크 조건(제제 2026-12-10): 사이트 랭크 표의 조건만 아래 줄에 */ rankStep.cond && rankStep.cond !== "—" ? `<div class="rn-cond"><span class="rn-ck">랭크 ${gRank(rankStep.rank)} 조건</span>${rankStep.cond.split(",").map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?)\s*([\d,]+)$/); return `<span class="rn-c">${m ? `${esc(m[1])} <b>${nf0(+m[2].replace(/,/g, ""))}</b>` : esc(x)}</span>`; }).join("")}</div>` : ""}</section>` : ""}`;
+  ${/* 랭크 안내는 목록 아래 따로(제제 2026-11-27). '다음에 만들 옷' 카드는 안 써서 없앰 */ rankStep ? `<section class="card rankcard"><div class="ranknext"><button type="button" class="rn-k" data-act="quick" data-q="rank" title="현재 랭크 고르기">${curRank()!=null?`현재 ${curRank()} · `:""}다음 랭크 ${gRank(rankStep.rank)} <span class="rn-tri" aria-hidden="true">▾</span></button><span class="rn-v">배틀 ${esc(rankStep.battle)} → ${esc(rankStep.char)} → <b>${esc(rankStep.genre)}</b>${rankStep.base?` · 옷본 <b>${esc(rankStep.base)}</b>`:""}${rankStep.study?` · 스터디 ${esc(rankStep.study)}${rankStep.studyItems?.length?`(<b>${rankStep.studyItems.map(esc).join("·")}</b>)`:""}`:""}</span><span class="rn-h">'다음' 점선 칩이 다음에 열리는 것 · 모두 고르면 다음 단계</span></div>${/* 다음 랭크 조건(제제 2026-12-10): 사이트 랭크 표의 조건만 아래 줄에 */ rankStep.cond && rankStep.cond !== "—" ? `<button type="button" class="rn-cond rn-condbtn" data-act="rncond" aria-expanded="${!!S.rnCondAll}" title="누르면 전체 랭크 조건"><span class="rn-ck">랭크 ${gRank(rankStep.rank)} 조건</span>${rnCondChips(rankStep.cond)}<span class="rn-tri" aria-hidden="true">${S.rnCondAll ? "▴" : "▾"}</span></button>${S.rnCondAll ? `<div class="rn-all">${(DATA.rankPlan || []).filter(p => p.rank != null && p.cond && p.cond !== "—").sort((a, b) => a.rank - b.rank).map(p => { const k = gRank(p.rank), cur = k === curRank(); return `<div class="rn-ar ${cur ? "cur" : ""} ${curRank() != null && k < curRank() ? "past" : ""}"><span class="rn-ak">${k}${cur ? `<em>현재</em>` : ""}</span><span class="rn-av">${rnCondChips(p.cond)}</span></div>`; }).join("")}</div>` : ""}` : ""}</section>` : ""}`;
 }
 
 /* 코디 요청 수정: 제목이 바뀐 경우(새 제목 저장) / 잘못된 정보(표시만, 노트 전용). coordfix/k{id} */
@@ -4320,6 +4322,7 @@ document.addEventListener("click", e => {
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
   if (d.act === "rowlock"){ if (!S.rowLock && curRank() == null){ toast("랭크를 먼저 정해 주세요(탭 줄 [랭크])"); return; } S.rowLock = !S.rowLock; remember(); render(); toast(S.rowLock ? `현재 ${curRank()}랭크까지 열린 것만 고를 수 있어요` : "전체를 고를 수 있어요"); return; }
+  if (d.act === "rncond"){ S.rnCondAll = !S.rnCondAll; render(); return; }
   if (d.act === "logfold"){ S.logOpen = !S.logOpen; render(); return; }
   if (d.act === "syncfold"){ S.syncOpen = !S.syncOpen; render(); return; }
   if (d.act === "rupfold"){ S.uflCardOpen = !S.uflCardOpen; remember(); render(); return; }

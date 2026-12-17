@@ -837,3 +837,15 @@ html:not(#_):not(#_):not(#_) .goal-cyc.s1 .c1 svg, html:not(#_):not(#_):not(#_) 
 html:not(#_):not(#_):not(#_) .chip.lk { opacity: .3; pointer-events: none; }
 html:not(#_):not(#_):not(#_) .chip.sm.rowlock { width: 30px; padding: 0 !important; justify-content: center; display: inline-flex; align-items: center; }
 html:not(#_):not(#_):not(#_) .chip.sm.rowlock svg { width: 14px; height: 14px; }
+/* 전체 랭크 조건 펼치기(2026-12-17) */
+html:not(#_):not(#_):not(#_) .rn-condbtn { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+html:not(#_):not(#_):not(#_) .rn-condbtn .rn-tri { margin-left: auto; opacity: .6; }
+html:not(#_):not(#_):not(#_) .rn-all { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
+html:not(#_):not(#_):not(#_) .rn-ar { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 7px; }
+html:not(#_):not(#_):not(#_) .rn-ar.cur { background: color-mix(in srgb, var(--blue) 16%, transparent); }
+html:not(#_):not(#_):not(#_) .rn-ar.past { opacity: .5; }
+html:not(#_):not(#_):not(#_) .rn-ak { flex: none; width: 3.4em; font-weight: 700; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#_):not(#_) .rn-ar.cur .rn-ak { color: var(--blue-ink); }
+html:not(#_):not(#_):not(#_) .rn-ak em { font-style: normal; font-weight: 600; font-size: 9.5px; margin-left: 3px; }
+html:not(#_):not(#_):not(#_) .rn-av { display: flex; flex-wrap: wrap; gap: 3px 4px; min-width: 0; }
+html:not(#_):not(#_):not(#_) .rn-all .rn-c { padding: 2px 6px; }
