@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.23";
+const APP_VER = "1.0.24";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -422,6 +422,8 @@ function toastAdd(t){ const m = $("#toastMsg"), last = [...m.querySelectorAll(".
   const e = document.createElement("span"); e.className = "tseg"; String(t).split(/★\s*/).forEach((x, i) => { if (i) e.insertAdjacentHTML("beforeend", spIc()); e.append(x); }); m.insertBefore(e, m.querySelector(".toast-rk")); }
 const spIc = () => `<i class="bi bi-sp spi" aria-label="특수옵션">${BI.sp}</i>`;
 /* 부가 알림은 글 대신 아이콘 하나씩(제제 2026-12-17): 칼 = 전투 세트 완료, 반짝 = 특수옵션 선택 자동 해제, 트로피 = 마네킹 완성, R = 랭크의 만든 옷 조건 */
+/* 랭크 아이콘도 다른 아이콘처럼 선 그림(제제 2026-12-17): 둥근 네모 안의 R */
+const RK_IC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.5 16.5v-9h3.2a2.6 2.6 0 0 1 0 5.2H9.5m3.4 0 2.3 3.8"/></svg>`;
 function toastIc(k, html, title){ const m = $("#toastMsg"); if (m.querySelector(`.toast-ic.ti-${k}`)) return; const e = document.createElement("i"); e.className = `toast-ic ti-${k}`; e.innerHTML = html; e.title = title; m.insertBefore(e, m.querySelector(".toast-rk")); }
 function toast(msg, undo){
   if (S.sheet && S.sheet.kind!=="fc" && S.sheet.kind!=="clo" && S.sheet.kind!=="coord"){ S.sheet = null; render(); }
@@ -825,7 +827,7 @@ function toggleClo(id, silent){
     return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `${setNm(`b${b.n}`) || `${b.g} 전투 세트 ${b.n}`} 완료`);  /* 멘트는 짧게(제제 2026-12-17) */
   if (!silent){ toast(`${cloName(c)} ${to?"완료":"미완료"}`, () => toggleClo(id, true)); if (setsDone.length) toastIc("set", ICON.sword, setsDone.join(", ")); }
   /* 만든 옷 수가 다음 랭크 조건(만든 옷 개수 N)을 채웠으면 안내 끝에 랭크 아이콘 하나(제제 2026-12-17). 다른 조건(매출·품질·점원)은 노트가 알 수 없음 */
-  if (!silent && to){ const need = rankCloNeed(); const n = DATA.clo.filter(cloDone).length; if (need && n >= need){ const i = document.createElement("i"); if (n === need) $("#toast").classList.add("cheer");  /* 막 채운 순간만 코디 완성처럼 통통 + 테두리 반짝 */ i.className = "toast-rk"; i.textContent = "R"; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
+  if (!silent && to){ const need = rankCloNeed(); const n = DATA.clo.filter(cloDone).length; if (need && n >= need){ const i = document.createElement("i"); if (n === need) $("#toast").classList.add("cheer");  /* 막 채운 순간만 코디 완성처럼 통통 + 테두리 반짝 */ i.className = "toast-ic toast-rk"; i.innerHTML = RK_IC; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
   /* 특수옵션을 [전체]로 다 골라 둔 동안에는 [옵션 해제]를 안 붙임(제제 2026-12-17: 막바지엔 전부 켜 놓고 봄) */

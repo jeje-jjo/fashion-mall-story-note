@@ -953,3 +953,5 @@ html:not(#_):not(#_):not(#_) .bilegend .lg-pop > span { display: inline-flex; al
 html:not(#_):not(#_):not(#_) .spi { display: inline-flex; width: 1.05em; height: 1.05em; margin-right: .2em; vertical-align: -.14em; color: var(--bi-sp); background: none; }
 html:not(#_):not(#_):not(#_) .spi svg { width: 100%; height: 100%; }
 html:not(#_):not(#_):not(#_) .tag .spi, html:not(#_):not(#_):not(#_) .goal-sp .spi { color: currentColor; }
+/* 랭크 아이콘을 다른 알림 아이콘과 같은 선 그림으로(2026-12-17) */
+html:not(#_):not(#_):not(#_) .toast .toast-ic.toast-rk, html:not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-rk { width: 16px; height: 16px; margin-left: 5px; border: 0; border-radius: 0; background: none; color: var(--blue-ink); top: -1px; }
