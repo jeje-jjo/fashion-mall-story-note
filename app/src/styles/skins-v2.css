@@ -888,16 +888,19 @@ html:not(#_):not(#_):not(#_) .pgz-tbl .cur { color: var(--blue-ink); font-weight
 html:not(#_):not(#_):not(#_) .pgz-tbl tr.now td { background: color-mix(in srgb, var(--blue) 12%, transparent); }
 html:not(#_):not(#_):not(#_) .pgz-tbl tr.fut td:first-child { opacity: .7; }
 html:not(#_):not(#_):not(#_) .pgz-tbl tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
-/* 랭크 흐름은 띠 그래프(2026-12-17) */
-html:not(#_):not(#_):not(#_) .pgc-plot.pgr { display: flex; flex-direction: column; justify-content: center; gap: 3px; }
-html:not(#_):not(#_):not(#_) .pgr-row { position: relative; flex: 1 1 0; max-height: 16px; min-height: 8px; }
-html:not(#_):not(#_):not(#_) .pgr-row:first-of-type { flex-grow: 1.5; max-height: 22px; }
-html:not(#_):not(#_):not(#_) .pgr-s { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-left: 1.5px solid var(--v-pop-solid, var(--card)); border-radius: 3px; font-style: normal; font-size: 9px; line-height: 1; font-weight: 700; display: flex; align-items: center; padding-left: 3px; color: var(--fg); overflow: hidden; font-variant-numeric: tabular-nums; }
-html:not(#_):not(#_):not(#_) .pgr-s.dk { color: #fff; }
+/* 랭크 흐름은 띠 그래프(2026-12-17). 작은 카드는 가는 줄 + 이번 회차 위에만 랭크 숫자, 확대하면 칸 안에 숫자 */
+html:not(#_):not(#_):not(#_) .pgc-plot.pgr { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-top: 11px; box-sizing: border-box; }
+html:not(#_):not(#_):not(#_) .pgr-row { position: relative; flex: none; height: 4px; }
+html:not(#_):not(#_):not(#_) .pgr-row:first-of-type { height: 6px; }
+html:not(#_):not(#_):not(#_) .pgr-s { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-left: 1.5px solid var(--v-pop-solid, var(--card)); border-radius: 99px; font-style: normal; }
+html:not(#_):not(#_):not(#_) .pgr-s b { display: none; font-size: 9px; line-height: 1; font-weight: 600; color: var(--fg3); font-variant-numeric: tabular-nums; }
+html:not(#_):not(#_):not(#_) .pgr-row:first-of-type .pgr-s b { display: block; position: absolute; left: 2px; top: -11px; }
 html:not(#_):not(#_):not(#_) .pgr-n { display: none; }
-html:not(#_):not(#_):not(#_) .pgz-box .pgc-plot.pgr { height: auto; gap: 6px; padding: 6px 0; }
-html:not(#_):not(#_):not(#_) .pgz-box .pgr-row { flex: none; height: 26px; max-height: none; margin-left: 40px; }
-html:not(#_):not(#_):not(#_) .pgz-box .pgr-row:first-of-type { height: 34px; max-height: none; }
+html:not(#_):not(#_):not(#_) .pgz-box .pgc-plot.pgr { height: auto; gap: 7px; padding: 6px 0; }
+html:not(#_):not(#_):not(#_) .pgz-box .pgr-row { height: 14px; margin-left: 40px; }
+html:not(#_):not(#_):not(#_) .pgz-box .pgr-row:first-of-type { height: 18px; }
 html:not(#_):not(#_):not(#_) .pgz-box .pgr-n { display: block; position: absolute; left: -40px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--fg3); }
-html:not(#_):not(#_):not(#_) .pgz-box .pgr-s { font-size: 12px; padding-left: 6px; border-radius: 5px; }
+html:not(#_):not(#_):not(#_) .pgz-box .pgr-s { border-radius: 4px; display: flex; align-items: center; padding-left: 5px; overflow: hidden; }
+html:not(#_):not(#_):not(#_) .pgz-box .pgr-s b, html:not(#_):not(#_):not(#_) .pgz-box .pgr-row:first-of-type .pgr-s b { display: block; position: static; font-size: 10.5px; font-weight: 700; color: var(--fg); }
+html:not(#_):not(#_):not(#_) .pgz-box .pgr-s.dk b, html:not(#_):not(#_):not(#_) .pgz-box .pgr-row:first-of-type .pgr-s.dk b { color: #fff; }
 html:not(#_):not(#_):not(#_) .pgz-box .pgc-rank .pgc-ax { margin-left: 40px; }
