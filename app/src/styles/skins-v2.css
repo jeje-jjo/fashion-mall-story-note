@@ -955,7 +955,10 @@ html:not(#_):not(#_):not(#_) .spi svg { width: 100%; height: 100%; }
 html:not(#_):not(#_):not(#_) .tag .spi, html:not(#_):not(#_):not(#_) .goal-sp .spi { color: currentColor; }
 /* 랭크 아이콘을 다른 알림 아이콘과 같은 선 그림으로(2026-12-17) */
 html:not(#_):not(#_):not(#_) .toast .toast-ic.toast-rk, html:not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-rk { width: 16px; height: 16px; margin-left: 5px; border: 0; border-radius: 0; background: none; color: var(--blue-ink); top: -1px; }
-/* 옷을 전부 만든 특수옵션 칩은 특수옵션 아이콘 색(보라, 2026-12-17). 고른 상태여도 유지 */
-html:not(#_):not(#_):not(#_) .optsp .chip.spdone, html:not(#_):not(#_):not(#_) .optsp .chip.spdone.on { background: color-mix(in srgb, var(--bi-sp) 14%, var(--card)) !important; border-color: color-mix(in srgb, var(--bi-sp) 55%, var(--line)) !important; color: var(--bi-sp) !important; opacity: 1; }
-html:not(#_):not(#_):not(#_) .optsp .chip.spdone b { color: var(--bi-sp) !important; opacity: .85; }
-html:not(#_):not(#_):not(#_) .optsp .chip.spdone.on { box-shadow: inset 0 0 0 1px var(--bi-sp); }
+/* 특수옵션 칩은 기본이 특수옵션 아이콘 색(보라). 옷을 전부 만든 칩은 톤만 낮춘다. 테두리 모양(점선 등)은 디자인 것을 그대로 둔다(제제 2026-12-17) */
+html:not(#_):not(#_):not(#_) .optsp .chip.spchip { background: color-mix(in srgb, var(--bi-sp) 10%, var(--card)) !important; border-color: color-mix(in srgb, var(--bi-sp) 42%, var(--line)) !important; color: var(--bi-sp) !important; }
+html:not(#_):not(#_):not(#_) .optsp .chip.spchip b { color: var(--bi-sp) !important; opacity: .8; }
+html:not(#_):not(#_):not(#_) .optsp .chip.spchip.on { background: color-mix(in srgb, var(--bi-sp) 26%, var(--card)) !important; border-color: color-mix(in srgb, var(--bi-sp) 80%, var(--line)) !important; }
+html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone { background: color-mix(in srgb, var(--bi-sp) 4%, var(--card)) !important; border-color: color-mix(in srgb, var(--bi-sp) 16%, var(--line)) !important; color: color-mix(in srgb, var(--bi-sp) 38%, var(--fg3)) !important; }
+html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone b { color: color-mix(in srgb, var(--bi-sp) 38%, var(--fg3)) !important; }
+html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone.on { background: color-mix(in srgb, var(--bi-sp) 13%, var(--card)) !important; border-color: color-mix(in srgb, var(--bi-sp) 45%, var(--line)) !important; }
