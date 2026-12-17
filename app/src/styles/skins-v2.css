@@ -908,3 +908,10 @@ html:not(#_):not(#_):not(#_) .pgc-p { flex: 0 0 100%; margin: 0; height: 13px; l
 html:not(#_):not(#_):not(#_) .pgz-box .pgc-p { height: 16px; line-height: 16px; font-size: 12px; margin: 0; gap: 10px; }
 /* 지금 보이는 옷 개수(아이콘 설명 앞, 2026-12-17) */
 html:not(#_):not(#_):not(#_) .bilegend .clo-n { color: var(--fg2); gap: 2px; } html:not(#_):not(#_):not(#_) .bilegend .clo-n b { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 이번 회차는 글자색(가장 진한 무채색) 굵은 선, 지난 회차는 가늘고 옅은 색 선(제제 2026-12-17: 진하기가 비슷해 헷갈림) */
+html:not(#_):not(#_):not(#_) .pgc-plot .pgc-l:not(.prev) { stroke: var(--fg); stroke-width: 3; }
+html:not(#_):not(#_):not(#_) .pgc-plot .pgc-l.prev { stroke-width: 1.5; }
+html:not(#_):not(#_):not(#_) .pgc-plot .pgc-dot:not([style]), html:not(#_):not(#_):not(#_) .pgc-plot .pgc-pt.cur { stroke: var(--fg); }
+html:not(#_):not(#_):not(#_) .pgc-plot .pgc-a { fill: var(--fg); opacity: .07; }
+html:not(#_):not(#_):not(#_) .pgc-leg i { border-top: 3px solid var(--fg); }
+html:not(#_):not(#_):not(#_) .pgz-tbl .cur { color: var(--fg); }
