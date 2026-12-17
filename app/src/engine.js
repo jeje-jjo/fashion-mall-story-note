@@ -806,12 +806,14 @@ function toggleClo(id, silent){
   if (!silent) toast([`${cloName(c)} ${to?"완료":"미완료"}`, ...setsDone].join(" · "), () => toggleClo(id, true));
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
+  /* 특수옵션을 [전체]로 다 골라 둔 동안에는 [옵션 해제]를 안 붙임(제제 2026-12-17: 막바지엔 전부 켜 놓고 봄) */
+  const spAllOn = (() => { const sp = (S.rowAvail?.opt || []).filter(k => SP_OPTS.includes(k)); return sp.length > 0 && sp.every(k => (S.cloOpt || []).includes(k)); })();
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
   /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
   if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
     toastAct("코디로 이동", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); });
-    if (to && o && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
-  else if (!silent && to && o && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
+    if (to && o && !spAllOn && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
+  else if (!silent && to && o && !spAllOn && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
     toastAct("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`${SP_OPTS.includes(o) ? "★ " : ""}${o} 옵션 선택 해제`); });
 }
 function renameFac(id, nn){
