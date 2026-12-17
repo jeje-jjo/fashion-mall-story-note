@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.6";
+const APP_VER = "1.0.7";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3652,6 +3652,18 @@ function progChart(F, M, keys){
     const py = v => +(H - 3 - (v - lo) / (top - lo) * (H - 8)).toFixed(1);
     const line = a => a.map(([o, v], i) => `${i ? "L" : "M"}${px(o)} ${py(v)}`).join(" ");
     const end = pts[pts.length - 1];
+    /* 랭크는 꺾은선 대신 띠(제제 2026-12-17): 실제 기록을 보면 모든 회차가 0→10 계단이고 차이는 '몇 월에 올랐나'뿐이라 선이 겹친다.
+       회차마다 한 줄, 같은 랭크인 달을 한 칸으로 묶고 랭크가 높을수록 진하게 → 칸 경계가 위아래로 어긋난 만큼이 빠르고 늦은 정도 */
+    if (f === "rank"){
+      const pct = o => Math.max(0, Math.min(100, (o - x0) / span * 100));
+      const strip = (a, col, lab) => { const segs = []; a.forEach(([o, v]) => { const L = segs[segs.length - 1]; if (L && L.v === v) L.b = o; else segs.push({v, a: o, b: o}); });
+        return `<div class="pgr-row"><span class="pgr-n">${lab}</span>${segs.map((g, i) => { const l = pct(i ? g.a - .5 : g.a - .5), r = pct(i < segs.length - 1 ? g.b + .5 : g.b + .5), w = r - l, al = (.16 + g.v / RANK_MAX * .74).toFixed(2);
+          return `<i class="pgr-s ${g.v / RANK_MAX > .5 ? "dk" : ""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;background:color-mix(in srgb, ${col} ${Math.round(al * 100)}%, transparent)">${w > 5 ? g.v : ""}</i>`; }).join("")}</div>`; };
+      return `<div class="pgc pgc-rank" data-pgc="${f}">
+      <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
+      <div class="pgc-plot pgr">${pts.length ? strip(pts, "var(--blue)", "이번") : ""}${pps.map((pp, i) => pp.length ? strip(pp, cmp[i].col, `${cmp[i].n}회`) : "").join("")}<i class="pgc-x"></i></div>
+      <div class="pgc-ax">${ticks.filter(([o]) => (o - x0) / span <= .9).map(([o, t]) => `<span style="left:${((o - x0) / span * 100).toFixed(2)}%">${t}</span>`).join("")}</div>
+    </div>`; }
     return `<div class="pgc" data-pgc="${f}">
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p"></small></div>
       <div class="pgc-plot"><span class="pgc-top">${top}${u}</span><span class="pgc-top pgc-bot">${lo}${u}</span>
