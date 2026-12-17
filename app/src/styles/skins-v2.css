@@ -510,7 +510,7 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
   .card:not(.subnav) { position: relative; padding: 18px 16px; }
   @media (max-width: 739px) { .card:not(.subnav) { padding: 18px 12px; } }  /* 휴대폰: 위쪽 도구 줄이 한 줄에 고르게 들어가게 */
   @media (min-width: 740px) { .card:not(.subnav) { padding: 22px; } nav.tabs::after { content: none; } nav.tabs button.on { background: transparent !important; box-shadow: none !important; } }
-  .card:not(.subnav)::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, var(--v-thread) 55%, transparent); border-radius: calc(var(--v-r) - 5px); pointer-events: none; }
+  .card:not(.subnav)::after { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--v-thread) 55%, transparent); border-radius: calc(var(--v-r) - 5px); pointer-events: none; }
   .fx-nav > * { animation-name: fx-patch; }
 
   /* 소제목: 손글씨 느낌 고딕 + 실 한 땀 */
@@ -518,9 +518,9 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
   #ttl { font-size: 15px; }
 
   /* 칩 = 라벨. 고르면 테두리가 박음질로 바뀐다 */
-  .chip.on, .chip[aria-pressed="true"], .chip[aria-selected="true"] { border-style: dashed; border-width: 1.5px; padding-left: calc(var(--chip-pl, 9px) - .5px); }
+  .chip.on, .chip[aria-pressed="true"], .chip[aria-selected="true"] { border-style: dashed; border-width: 1px; padding-left: calc(var(--chip-pl, 9px) - .5px); }
   .chip.on:is([data-ccat], [data-cpat], [data-cmat], [data-copt]) { background: color-mix(in srgb, var(--rc, var(--blue)) 13%, var(--card)); }
-  .seg button.on::before, .pillseg button.on::before { border: 1.5px dashed var(--v-thread); box-sizing: border-box; }
+  .seg button.on::before, .pillseg button.on::before { border: 1px dashed var(--v-thread); box-sizing: border-box; }
 
   /* 체크 = 단추. 네 구멍이 있고, 채우면 실이 두 줄 걸린다 */
   .ck { width: 22px; height: 22px; border-width: 1.5px; position: relative;
@@ -541,12 +541,12 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
   .pill[aria-pressed="true"] { border-style: dashed; }
 
   /* 펼친 상세 = 케어 라벨: 위에 뜯는 선 */
-  .list > div > .detail { background: var(--v-inset); box-shadow: none; border: 1px solid var(--line); border-top: 1.5px dashed var(--v-thread); border-radius: 0 0 6px 6px; }
+  .list > div > .detail { background: var(--v-inset); box-shadow: none; border: 1px solid var(--line); border-top: 1px dashed var(--v-thread); border-radius: 0 0 6px 6px; }
   .detail .dvi { border-radius: 3px; background: var(--soft); }
 
-  .fccard { border-style: dashed !important; border-color: color-mix(in srgb, var(--v-thread) 55%, transparent) !important; border-width: 1.5px !important; }
+  .fccard { border-style: dashed !important; border-color: color-mix(in srgb, var(--v-thread) 55%, transparent) !important; border-width: 1px !important; }
   .fact-rows > div { border-bottom: 1px dashed var(--line); }
-  .numpad button.on { border-style: dashed; border-width: 1.5px; }
+  .numpad button.on { border-style: dashed; border-width: 1px; }
 
   /* 아래 탭 = 줄자: 윗변에 눈금, 고른 탭에 박음질 상자가 미끄러진다 */
   nav.tabs { border-top: 0; box-shadow: 0 -1px 0 var(--line); }
@@ -554,15 +554,15 @@ html[data-skin="stitch"]:not(#_):not(#_):not(#_) {
     background: repeating-linear-gradient(90deg, var(--fg3) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, var(--fg2) 0 1px, transparent 1px 40px) 0 0 / 100% 7px no-repeat; }
   nav.tabs button { isolation: isolate; }
   nav.tabs button.on { color: var(--v-on-ink); }
-  nav.tabs button.on::after { content: ""; display: block; position: absolute; inset: 9px 8px 1px; top: 9px; width: auto; height: auto; z-index: -1; border-radius: 8px; background: var(--v-on); border: 1.5px dashed var(--v-thread); }
+  nav.tabs button.on::after { content: ""; display: block; position: absolute; inset: 9px 8px 1px; top: 9px; width: auto; height: auto; z-index: -1; border-radius: 8px; background: var(--v-on); border: 1px dashed var(--v-thread); }
 
   /* 둥근 버튼 = 큰 단추 */
   .fab button { border-radius: 50%; box-shadow: var(--v-float-shadow), inset 0 0 0 3px var(--v-float), inset 0 0 0 4.5px color-mix(in srgb, var(--v-thread) 50%, transparent); }
   .fab button.on { box-shadow: var(--v-float-shadow), inset 0 0 0 3px var(--blue), inset 0 0 0 4.5px color-mix(in srgb, #fff 45%, transparent); }
 
-  #quick, .comodal, .setpop { outline: 1.5px dashed color-mix(in srgb, var(--v-thread) 60%, transparent); outline-offset: -6px; }
+  #quick, .comodal, .setpop { outline: 1px dashed color-mix(in srgb, var(--v-thread) 60%, transparent); outline-offset: -6px; }
   .comodal .request-entry { border: 1px solid var(--line); }
-  .toast { outline: 1.5px dashed color-mix(in srgb, var(--v-thread) 60%, transparent); outline-offset: -5px; }
+  .toast { outline: 1px dashed color-mix(in srgb, var(--v-thread) 60%, transparent); outline-offset: -5px; }
   .hbtn { border-radius: 50%; }
 }
 @keyframes fx-patch { from { opacity: 0; transform: translateY(12px) rotate(-.8deg) scale(.985); } }
@@ -929,3 +929,5 @@ html:not(#_):not(#_):not(#_) .toast.cheer .toast-rk { background: var(--blue); b
 html:not(#_):not(#_):not(#_) .needopt .needun { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 html:not(#_):not(#_):not(#_) .needopt .needun .npills { flex: 0 0 100%; margin-top: 6px; }
 html:not(#_):not(#_):not(#_) .needopt .npill.un, html:not(#_):not(#_):not(#_) .needopt .npill.un.on { color: var(--fg2); background: transparent; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-style: solid; }
+/* 스티치: 모든 점선을 1px로(제제 2026-12-17) — 다음 랭크 표시 칩도 */
+html:not(#_):not(#_):not(#_)[data-skin="stitch"] .cfoldchips .chip[data-next]:not(.on) { border-width: 1px !important; }
