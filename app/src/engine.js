@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.10";
+const APP_VER = "1.0.11";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1826,7 +1826,7 @@ function viewClo(){
     </div>`; })()}
     <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체</button>${(() => { const on = rec.length > 0; return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
-    ${LEGEND}
+    ${LEGEND.replace('<span>', `<span class="clo-n">옷 <b>${rows.length}</b>개</span><span>`)}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
       /* 모든 옷 체크(제제 2026-12-02): 일반 옷도 완료 체크 칸. 보기 구분(옵션기준/전체기준, 추천 종류)은 그대로 */
       const tr = true, d = cloDone(c), bdg = cloBadgeData(c), opened = S.cloOpen===c.id && bdg.length > 0;

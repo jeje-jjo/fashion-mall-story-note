@@ -906,3 +906,5 @@ html:not(#_):not(#_):not(#_) .pgz-box .pgc-rank .pgc-ax { margin-left: 40px; }
 html:not(#_):not(#_):not(#_) .pgc-h { flex-wrap: wrap; row-gap: 1px; }
 html:not(#_):not(#_):not(#_) .pgc-p { flex: 0 0 100%; margin: 0; height: 13px; line-height: 13px; font-size: 10px; display: flex; flex-wrap: nowrap; gap: 7px; justify-content: flex-start; overflow: hidden; white-space: nowrap; }
 html:not(#_):not(#_):not(#_) .pgz-box .pgc-p { height: 16px; line-height: 16px; font-size: 12px; margin: 0; gap: 10px; }
+/* 지금 보이는 옷 개수(아이콘 설명 앞, 2026-12-17) */
+html:not(#_):not(#_):not(#_) .bilegend .clo-n { color: var(--fg2); gap: 2px; } html:not(#_):not(#_):not(#_) .bilegend .clo-n b { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
