@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.19";
+const APP_VER = "1.0.20";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -558,7 +558,7 @@ const chipBtn = ([k,label,meta], cur, attr, key) => `<button class="chip ${isOn(
 const spBlock = (list, cur) => { const sp = list.filter(([k]) => SP_OPTS.includes(k)); if (!sp.length) return "";
   const all = sp.every(([k]) => cur.includes(k)), n = sp.filter(([k]) => cur.includes(k)).length;
   const fo = !!S.spFold;
-  return `<div class="optsp ${fo?"is-folded":""}"><div class="optsp-h"><span class="sublbl" style="margin:0">${biIcon("sp")}특수옵션</span><span class="hint">${n}/${sp.length} 선택</span><button class="chip sm fold" data-act="spfold" aria-expanded="${!fo}">${fo?`<span class="ph-x">펼치기 </span>▾`:`<span class="ph-x">접기 </span>▴`}</button><button class="chip sm" data-act="spnone" ${n ? "" : "disabled"}>해제</button><button class="chip sm spchip ${all?"on":""}" data-act="spall" aria-pressed="${all}">전체</button></div>${fo ? "" : `<div class="chips cfoldchips is-expanded" aria-label="특수옵션 선택">${sp.map(x => chipBtn(x, cur, "copt", "opt")).join("")}</div>`}</div>`; };
+  return `<div class="optsp ${fo?"is-folded":""}"><div class="optsp-h"><span class="sublbl" style="margin:0">${biIcon("sp")}특수옵션</span><span class="hint">${n}/${sp.length} 선택</span><button class="chip sm fold" data-act="spfold" aria-expanded="${!fo}">${fo?`<span class="ph-x">펼치기 </span>▾`:`<span class="ph-x">접기 </span>▴`}</button><button class="chip sm spauto ${S.spAuto ? "on" : ""}" data-act="spauto" aria-pressed="${!!S.spAuto}" title="${S.spAuto ? "자동: 그 옵션 옷을 다 만들면 선택이 저절로 풀려요" : "수동: 선택은 직접 풀어요"}">${S.spAuto ? "자동" : "수동"}</button><button class="chip sm" data-act="spnone" ${n ? "" : "disabled"}>해제</button><button class="chip sm spchip ${all?"on":""}" data-act="spall" aria-pressed="${all}">전체</button></div>${fo ? "" : `<div class="chips cfoldchips is-expanded" aria-label="특수옵션 선택">${sp.map(x => chipBtn(x, cur, "copt", "opt")).join("")}</div>`}</div>`; };
 
 const cloName = c => S.names.clo[c.id] || c.n;
 const cloRenamed = () => { const m = {}; DATA.clo.forEach(c => { const nn = S.names.clo[c.id]; if (nn && nn !== c.n) m[c.n] = nn; }); return m; };
@@ -820,12 +820,18 @@ function toggleClo(id, silent){
   const o = c.o;
   /* 특수옵션을 [전체]로 다 골라 둔 동안에는 [옵션 해제]를 안 붙임(제제 2026-12-17: 막바지엔 전부 켜 놓고 봄) */
   const spAllOn = (() => { const sp = (S.rowAvail?.opt || []).filter(k => SP_OPTS.includes(k)); return sp.length > 0 && sp.every(k => (S.cloOpt || []).includes(k)); })();
+  /* 특수옵션 자동 해제(제제 2026-12-17): [자동]이면, 고른 특수옵션의 옷을 칩에 보이던 수만큼 다 만든 순간(= 지금 고른 장르·옷본·재료 안에서 그 옵션의 미완료 옷이 0) 그 칩 선택을 저절로 푼다.
+     [수동]이면 예전처럼 안내의 [옵션 해제]를 직접 누름. 특수옵션을 [전체]로 켜 둔 동안에는 자동으로도 안 품 */
+  if (to && o && S.spAuto && !spAllOn && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)){
+    const inSel = k => (!(S.cloCat || []).length || S.cloCat.includes(k.c)) && (isAcc(k) || !(S.cloPat || []).length || S.cloPat.includes(k.p || "없음")) && (!(S.cloMat || []).length || S.cloMat.includes(k.m || "없음"));
+    if (!DATA.clo.some(k => k.o === o && !cloDone(k) && inSel(k))){ S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render();
+      if (!silent){ const m = $("#toastMsg"); m.insertBefore(document.createTextNode(` · ★ ${o} 선택 해제`), m.querySelector(".toast-rk")); } } }
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
   /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
   if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
     toastAct("코디로 이동", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); });
-    if (to && o && !spAllOn && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
-  else if (!silent && to && o && !spAllOn && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
+    if (to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
+  else if (!silent && to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
     toastAct("옵션 해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`${SP_OPTS.includes(o) ? "★ " : ""}${o} 옵션 선택 해제`); });
 }
 function renameFac(id, nn){
@@ -4530,6 +4536,7 @@ document.addEventListener("click", e => {
   if (d.slotmenu){ S.slotOpen = S.slotOpen===d.slotmenu ? null : d.slotmenu; render(); return; }
   if (d.uflrk != null){ S.uflRk = S.uflRk === d.uflrk ? null : d.uflrk; render(); return; }
   if (d.act==="spfold"){ S.spFold = !S.spFold; remember(); render(); return; }
+  if (d.act==="spauto"){ S.spAuto = !S.spAuto; remember(); render(); toast(S.spAuto ? "자동: 특수옵션 옷을 다 만들면 선택이 저절로 풀려요" : "수동: 특수옵션 선택은 직접 풀어요"); return; }
   /* 의류 검색은 돋보기를 눌러야 열림(제제 2026-11-19). 닫으면 검색어도 지움 */
   if (d.act==="cloqopen"){ const open = !(S.cloQOpen || S.cloQ.trim()); S.cloQOpen = open; if (!open) S.cloQ = ""; render(); if (open) $("#cloQ")?.focus(); return; }
   if (d.act==="allpickshow"){ S.cloAllShow = !S.cloAllShow; remember(); render(); return; }
