@@ -921,7 +921,10 @@ html:not(#_):not(#_):not(#_)[data-theme="dark"] { --pg-cur: var(--fg); }
 @media (prefers-color-scheme: dark) { html:not(#_):not(#_):not(#_):not([data-theme="light"]) { --pg-cur: var(--fg); } }
 html:not(#_):not(#_):not(#_) .pgc-plot .pgc-a { opacity: .1; }
 /* 옷 완료 안내 끝의 랭크 아이콘: 다음 랭크의 만든 옷 조건을 채움(2026-12-17) */
-html:not(#_):not(#_):not(#_) .toast .toast-rk { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 6px; border: 1.5px solid currentColor; border-radius: 4px; font-style: normal; font-size: 9.5px; font-weight: 800; line-height: 1; vertical-align: -2px; }
+html:not(#_):not(#_):not(#_) .toast .toast-rk { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 6px; border: 1.5px solid currentColor; border-radius: 4px; font-style: normal; font-size: 9.5px; font-weight: 800; line-height: 1; vertical-align: middle; position: relative; top: -2px; box-sizing: border-box; }
+html:not(#_):not(#_):not(#_) .toast.cheer .toast-rk { background: var(--blue); border-color: var(--blue); color: #fff; animation: toastRkPop .9s ease-in-out infinite; }
+@keyframes toastRkPop { 0%, 100% { scale: 1; } 50% { scale: 1.25; } }
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#_):not(#_) .toast.cheer .toast-rk { animation: none; } }
 /* 필요한 옵션 아래 안 쓰는 옵션(2026-12-17) */
 html:not(#_):not(#_):not(#_) .needopt .needun { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 html:not(#_):not(#_):not(#_) .needopt .needun .npills { flex: 0 0 100%; margin-top: 6px; }
