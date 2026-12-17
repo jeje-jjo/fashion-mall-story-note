@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.1";
+const APP_VER = "1.0.2";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3615,6 +3615,7 @@ let PGC = null;
 /* 달 순번(1년 4월 = 0) → "N년 M월". 게임의 해는 1월에 바뀐다(1년은 4~12월) */
 const pgLabel = o => `${Math.floor((o + 3) / 12) + 1}년 ${(o + 3) % 12 + 1}월`;
 /* 기간(제제 12-03): 기록이 시작된 달부터 그린다. 전체 · 최근 12달 · 최근 6달 · 직접(시작 달~끝 달 고르기) */
+const PG_AHEAD = 3;
 const PG_MODES = [["all", "전체"], ["12", "12달"], ["6", "6달"], ["3", "3달"], ["pick", "직접"]];  /* 3달 추가(제제 2026-12-16) */
 function progChart(F, M, keys){
   if (!keys.length) return "";
@@ -3627,7 +3628,8 @@ function progChart(F, M, keys){
   const all = [...new Set(keys.map(mOrd))].sort((a, b) => a - b), first = all[0], lastRec = all[all.length - 1];
   const R = S.pgRange || (S.pgRange = {mode: "all"}), mode = PG_MODES.some(m => m[0] === R.mode) ? R.mode : "all";
   let x0 = first, x1 = lastRec;
-  if (mode === "12" || mode === "6" || mode === "3") x0 = Math.max(first, lastRec - (+mode - 1));
+  /* 최근 N달 보기에서도 지난 회차는 지금 달보다 3달 앞까지 그린다(제제 2026-12-17: 앞으로 어떻게 따라가야 하는지 보려고) */
+  if (mode === "12" || mode === "6" || mode === "3"){ x0 = Math.max(first, lastRec - (+mode - 1)); if (pLast > lastRec) x1 = Math.min(pLast, lastRec + PG_AHEAD); }
   else if (mode === "pick"){ const a = all.includes(R.a) ? R.a : first, b = all.includes(R.b) ? R.b : lastRec; x0 = Math.min(a, b); x1 = Math.max(a, b); }
   else if (pLast >= 0) x1 = Math.max(lastRec, pLast);  /* 전체: 지난 회차가 그 뒤로 어떻게 갔는지도 끝까지 */
   const inR = o => o >= x0 && o <= x1, span = Math.max(1, x1 - x0);
@@ -3637,8 +3639,10 @@ function progChart(F, M, keys){
   if (span > 18){ const stepY = span > 78 ? 2 : 1; for (let o = x0; o <= x1; o++) { const y = Math.floor((o + 3) / 12); if ((o === x0 && (o + 3) % 12 < 9) || ((o + 3) % 12 === 0 && y % stepY === 0)) ticks.push([o, `${y + 1}년`]); } }
   else { const st = span <= 6 ? 1 : span <= 12 ? 2 : 3; for (let o = x0; o <= x1; o += st) ticks.push([o, `${(o + 3) % 12 + 1}월`]); }
   const grid = []; for (let o = x0 + 1; o < x1; o++) if ((o + 3) % 12 === 0) grid.push(o);
-  const ords = all.filter(inR);
-  PGC = { x0, span, cur: {}, cmp: cmp.map(c => ({ n: c.n, v: {} })), units: {}, ords };
+  const ownOrds = all.filter(inR);
+  /* 짚어 볼 수 있는 달 = 내 기록 + 견주는 회차 기록(앞으로의 달 포함) */
+  const ords = [...new Set([...ownOrds, ...cmp.flatMap(c => c.pkeys.map(mOrd).filter(inR))])].sort((a, b) => a - b);
+  PGC = { x0, span, cur: {}, cmp: cmp.map(c => ({ n: c.n, v: {} })), units: {}, ords, last: ownOrds[ownOrds.length - 1] };
   const cards = F.map(([f, l, u]) => {
     const pts = keys.filter(k => M[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), M[k][f]]);
     const pps = cmp.map(c => c.pkeys.filter(k => c.P[k][f] != null && inR(mOrd(k))).map(k => [mOrd(k), c.P[k][f]]));
@@ -3657,7 +3661,7 @@ function progChart(F, M, keys){
         </svg><i class="pgc-x"></i></div>
       <div class="pgc-ax">${ticks.filter(([o]) => (o - x0) / span <= .9).map(([o, t]) => `<span style="left:${((o - x0) / span * 100).toFixed(2)}%">${t}</span>`).join("")}</div>
     </div>`; }).join("");
-  const lastOrd = ords[ords.length - 1], rest = ords.length > 1 ? `${pgLabel(ords[0])} ~ ${pgLabel(lastOrd)}` : pgLabel(lastOrd);
+  const lastOrd = ownOrds[ownOrds.length - 1], rest = (ownOrds.length > 1 ? `${pgLabel(ownOrds[0])} ~ ${pgLabel(lastOrd)}` : pgLabel(lastOrd)) + (x1 > lastOrd ? ` · 지난 회차는 ${pgLabel(x1)}까지` : "");
   const opts = sel => all.map(o => `<option value="${o}" ${o === sel ? "selected" : ""}>${pgLabel(o)}</option>`).join("");
   return `<section class="card prog">
     <div class="sec-h"><h2>흐름</h2><span class="pgc-when" data-rest="${rest}">${rest}</span></div>
@@ -3692,7 +3696,7 @@ function pgcAt(e){
 }
 function pgcRest(){
   if (!PGC || !document.querySelector(".pgc-x.on")) return;
-  const o = PGC.ords[PGC.ords.length - 1];
+  const o = PGC.last;
   document.querySelectorAll(".pgc").forEach(c => { const f = c.dataset.pgc, v = PGC.cur[f][o];
     c.querySelector(".pgc-v").textContent = v != null ? v + PGC.units[f] : "-"; c.querySelector(".pgc-p").textContent = ""; c.querySelector(".pgc-x").classList.remove("on"); });
   const w = document.querySelector(".pgc-when"); if (w) w.textContent = w.dataset.rest;
