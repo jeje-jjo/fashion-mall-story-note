@@ -859,3 +859,6 @@ html:not(#_):not(#_):not(#_) .rb-full { background: var(--blue-soft); color: var
 html:not(#_):not(#_):not(#_) .rb-row .chip.sm { height: 24px !important; min-height: 0 !important; padding: 0 9px !important; font-size: 11px !important; }
 /* 앱 버전 표시(2026-12-17) */
 html:not(#_):not(#_):not(#_) .appver { display: block; margin-top: 3px; font-size: 10px; opacity: .7; font-variant-numeric: tabular-nums; }
+/* 전체 랭크 조건 줄 앞에 그 랭크에서 열리는 장르·옷본(2026-12-17) */
+html:not(#_):not(#_):not(#_) .rn-u { padding: 2px 7px; border-radius: 6px; font-weight: 700; white-space: nowrap; background: var(--blue-soft); color: var(--blue-ink); }
+html:not(#_):not(#_):not(#_) .rn-u.rn-ub { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
