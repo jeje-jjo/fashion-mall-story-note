@@ -955,14 +955,14 @@ html:not(#_):not(#_):not(#_) .spi svg { width: 100%; height: 100%; }
 html:not(#_):not(#_):not(#_) .tag .spi, html:not(#_):not(#_):not(#_) .goal-sp .spi { color: currentColor; }
 /* 랭크 아이콘을 다른 알림 아이콘과 같은 선 그림으로(2026-12-17) */
 html:not(#_):not(#_):not(#_) .toast .toast-ic.toast-rk, html:not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-rk { width: 16px; height: 16px; margin-left: 5px; border: 0; border-radius: 0; background: none; color: var(--blue-ink); top: -1px; }
-/* 특수옵션 칩은 기본이 옵션 줄 색(금색 --r-opt; 보라는 옷본 줄과 겹쳐서 바꿈). 옷을 전부 만든 칩은 톤만 낮춘다. 테두리 모양(점선 등)은 디자인 것을 그대로 둔다(제제 2026-12-17) */
+/* 특수옵션 칩은 기본이 화면 강조색(--blue-ink, 스티치는 와인. 보라는 옷본 줄, 금색은 옵션 줄과 겹쳐서 제제가 후보 중 고름). 옷을 전부 만든 칩은 톤만 낮춘다. 테두리 모양(점선 등)은 디자인 것을 그대로 둔다(제제 2026-12-17) */
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip { background: color-mix(in srgb, var(--sp-chip) 10%, var(--card)) !important; border-color: color-mix(in srgb, var(--sp-chip) 42%, var(--line)) !important; color: var(--sp-chip) !important; }
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip b { color: var(--sp-chip) !important; opacity: .8; }
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip.on { background: color-mix(in srgb, var(--sp-chip) 26%, var(--card)) !important; border-color: color-mix(in srgb, var(--sp-chip) 80%, var(--line)) !important; }
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone { background: color-mix(in srgb, var(--sp-chip) 4%, var(--card)) !important; border-color: color-mix(in srgb, var(--sp-chip) 16%, var(--line)) !important; color: color-mix(in srgb, var(--sp-chip) 38%, var(--fg3)) !important; }
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone b { color: color-mix(in srgb, var(--sp-chip) 38%, var(--fg3)) !important; }
 html:not(#_):not(#_):not(#_) .optsp .chip.spchip.spdone.on { background: color-mix(in srgb, var(--sp-chip) 13%, var(--card)) !important; border-color: color-mix(in srgb, var(--sp-chip) 45%, var(--line)) !important; }
-html:not(#_):not(#_):not(#_) { --sp-chip: color-mix(in srgb, var(--r-opt) 82%, var(--fg)); }
+html:not(#_):not(#_):not(#_) { --sp-chip: var(--blue-ink); }
 /* 특수옵션 선택이 풀릴 때 그 옷 줄: 먼저 옅어지고 이어서 접힘(2026-12-17). 시간은 engine.js SP_OUT_MS와 같게 */
 @keyframes spRowOut { 0% { opacity: 1; max-height: 140px; } 55% { opacity: 0; max-height: 140px; } 100% { opacity: 0; max-height: 0; } }
 html:not(#_):not(#_):not(#_) #clothesList > .sp-out { overflow: hidden; pointer-events: none; animation: spRowOut 480ms ease both; }
