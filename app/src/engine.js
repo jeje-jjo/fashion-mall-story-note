@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.14";
+const APP_VER = "1.0.15";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -802,6 +802,10 @@ async function saveOpt(id, guest, like, likeType, likeDetail){
   } else toast(`${cloName(c)} 새 추가옵션 저장`);
   if (db) try{ await writeSerial(`${RUN}/clo/c${id}`, S.clo[id]); }catch(e){ showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
 }
+/* 다음 랭크 조건의 '만든 옷 개수' (랭크를 안 정했거나 최고 랭크면 0) */
+function rankCloNeed(){ const R = curRank(); if (R == null) return 0;
+  const p = (DATA.rankPlan || []).filter(p => p.rank != null && gRank(p.rank) > R).sort((a, b) => a.rank - b.rank)[0];
+  const m = String(p?.cond || "").match(/만든\s*옷\s*개수\s*([\d,]+)/); return m ? +m[1].replace(/,/g, "") : 0; }
 function toggleClo(id, silent){
   const c = DATA.clo.find(x => x.id === id); const from = cloDone(c), to = !from;
   /* 추가옵션이 없는 특수 옵션 옷은 노트 전용: 시트 반영 목록에 안 올림 */
@@ -810,6 +814,8 @@ function toggleClo(id, silent){
   const setsDone = !to ? [] : (S.btSets || []).filter(b => { const L = (b.clothes || []).map(x => DATA.clo.find(k => String(k.id) === String(x))).filter(k => k && k.site?.kind !== "액세서리");
     return L.some(k => k.id === c.id) && L.every(cloDone); }).map(b => `[${b.g}] ${setNm(`b${b.n}`) || `전투 세트 ${b.n}`} 완료`);
   if (!silent) toast([`${cloName(c)} ${to?"완료":"미완료"}`, ...setsDone].join(" · "), () => toggleClo(id, true));
+  /* 만든 옷 수가 다음 랭크 조건(만든 옷 개수 N)을 채웠으면 안내 끝에 랭크 아이콘 하나(제제 2026-12-17). 다른 조건(매출·품질·점원)은 노트가 알 수 없음 */
+  if (!silent && to){ const need = rankCloNeed(); if (need && DATA.clo.filter(cloDone).length >= need){ const i = document.createElement("i"); i.className = "toast-rk"; i.textContent = "R"; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
   /* 특수옵션을 [전체]로 다 골라 둔 동안에는 [옵션 해제]를 안 붙임(제제 2026-12-17: 막바지엔 전부 켜 놓고 봄) */
