@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.11";
+const APP_VER = "1.0.12";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3565,7 +3565,7 @@ const mKey = (y, m) => `${y}-${m}`, mOrd = k => { const [y, m] = k.split("-").ma
 function progNow(){
   const fd = DATA.fac.filter(facDone).length, tr = DATA.clo.filter(c => c.done !== null), cd = tr.filter(cloDone).length;
   let fc = 0; for (let n = 1; n <= FC_MAX; n++) if (fcDone(n-1)) fc++;
-  return { rank: curRank(), fc, bt: DATA.battles.filter((b, i) => btDone(i)).length, fac: Math.round(fd / (DATA.fac.length || 1) * 100), clo: Math.round(cd / (tr.length || 1) * 100), co: (S.coordDone || []).length, cq: coordReqDone() };
+  return { rank: curRank(), fc, bt: DATA.battles.filter((b, i) => btDone(i)).length, fac: Math.round(fd / (DATA.fac.length || 1) * 100), clo: Math.round(cd / (tr.length || 1) * 100), ca: Math.round(DATA.clo.filter(cloDone).length / (DATA.clo.length || 1) * 100), co: (S.coordDone || []).length, cq: coordReqDone() };
 }
 /* 코디 요청 완료 수 = 최종 완료한 손님의 요청 전부 + 진행 중인 손님의 단계 수 */
 function coordReqDone(){ const per = {}; DATA.coord.forEach(r => { const n = curPerson(r.pb); per[n] = (per[n] || 0) + 1; });
@@ -3583,7 +3583,7 @@ function viewProg(){
   const g = gameDate(), pct = gamePct(g), now = progNow(), M = S.months || {};
   const keys = Object.keys(M).sort((a, b) => mOrd(a) - mOrd(b));
   const cur = g ? mKey(g.y, g.m || 4) : null, pv = cur ? prevAt(cur) : null;
-  const F = [["rank","랭크","",""],["fc","패션 체크","","체크"],["bt","챌린지","","챌린지"],["fac","시설","%","시설"],["clo","신규 손님 옷","%","옷"],["co","코디 손님","","코디"],["cq","코디 요청","","요청"]];
+  const F = [["rank","랭크","",""],["fc","패션 체크","","체크"],["bt","챌린지","","챌린지"],["fac","시설","%","시설"],["clo","신규 손님 옷","%","옷"],["ca","전체 옷","%","전체옷"],["co","코디 손님","","코디"],["cq","코디 요청","","요청"]];
   const dv = (a, b, unit, zero = true) => { if (a == null || b == null) return ""; const d = a - b; return d ? `<small class="pg-d ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${d}${unit}</small>` : zero ? `<small class="pg-d">±0</small>` : ""; };
   const cmp = `<div class="pg-cmp">${F.map(([k, l, u]) => `<div class="pg-c"><span class="pg-k">${l}</span><b>${now[k] ?? "-"}${now[k] != null ? u : ""}</b>${pv ? `<span class="pg-p">지난 회차 ${pv[k] ?? "-"}${pv[k] != null ? u : ""} ${dv(now[k], pv[k], u)}</span>` : ""}</div>`).join("")}</div>`;
   /* 해마다 마지막 기록 */
