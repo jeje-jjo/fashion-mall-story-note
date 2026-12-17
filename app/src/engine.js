@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.27";
+const APP_VER = "1.0.28";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -820,6 +820,17 @@ async function saveOpt(id, guest, like, likeType, likeDetail){
 function rankCloNeed(){ const R = curRank(); if (R == null) return 0;
   const p = (DATA.rankPlan || []).filter(p => p.rank != null && gRank(p.rank) > R).sort((a, b) => a.rank - b.rank)[0];
   const m = String(p?.cond || "").match(/만든\s*옷\s*개수\s*([\d,]+)/); return m ? +m[1].replace(/,/g, "") : 0; }
+/* 특수옵션 선택이 풀릴 때 그 옵션 옷 줄이 한꺼번에 툭 사라지지 않게(제제 2026-12-17): 잠깐 옅어지며 접힌 뒤에 선택을 푼다.
+   화면이 중간에 다시 그려져도 이어지도록, 시작 시각을 두고 줄마다 animation-delay를 음수로 줘서 지난 만큼 건너뛴다 */
+const SP_OUT_MS = 480;
+const spOutOn = c => !!S.spOut && c.o === S.spOut.o;
+function spRelease(o){
+  const drop = () => { S.cloOpt = (S.cloOpt || []).filter(x => x !== o); };
+  /* 그 옵션만 골라 둔 상태면 풀어도 줄이 사라지지 않으니 바로 */
+  if ((S.cloOpt || []).length <= 1 || S.tab !== "clo" || matchMedia("(prefers-reduced-motion: reduce)").matches){ drop(); S.spOut = null; remember(); render(); return; }
+  S.spOut = {o, t: Date.now()}; render();
+  setTimeout(() => { if (S.spOut?.o !== o) return; S.spOut = null; drop(); remember(); render(); }, SP_OUT_MS);
+}
 function toggleClo(id, silent){
   const c = DATA.clo.find(x => x.id === id); const from = cloDone(c), to = !from;
   /* 추가옵션이 없는 특수 옵션 옷은 노트 전용: 시트 반영 목록에 안 올림 */
@@ -841,15 +852,15 @@ function toggleClo(id, silent){
     /* 수량 기준(제제 2026-12-17 정정): 특수옵션 경로에서 체크된 곳 수(직접 체크 + 패션 체크·챌린지 자동 체크) = 그 옵션을 얻은 개수. 그 옵션으로 만든 옷 수가 그만큼 되면 품.
        체크된 곳이 하나도 없으면 셀 기준이 없으니, 남은 옷이 없을 때만 품 */
     const got = optSources(o).filter(x => spSrcDone(o, x)).length, made = DATA.clo.filter(k => k.o === o && cloDone(k)).length;
-    if ((got > 0 && made >= got) || !DATA.clo.some(k => k.o === o && !cloDone(k) && inSel(k))){ S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render();
+    if ((got > 0 && made >= got) || !DATA.clo.some(k => k.o === o && !cloDone(k) && inSel(k))){ spRelease(o);
       if (!silent) toastIc("sp", BI.sp, `${o} 선택 해제${got > 0 ? ` (${made}/${got})` : ""}`); } }
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
   /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
   if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
     toastAct("코디", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); });
-    if (to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); }); }
+    if (to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("해제", () => spRelease(o)); }
   else if (!silent && to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
-    toastAct("해제", () => { S.cloOpt = S.cloOpt.filter(x => x !== o); remember(); render(); toast(`★${o} 해제`); });
+    toastAct("해제", () => { spRelease(o); toast(`★${o} 해제`); });
 }
 function renameFac(id, nn){
   const f = DATA.fac.find(x => x.id === id); const from = facName(f);
@@ -1866,7 +1877,7 @@ function viewClo(){
       const X = withNames(c.x);
       const want = X.match(/\[원함\]([^→\s]+(?: [^→\s\[]+)?)/);
       const shop = X.match(/^([^\[]+)\[([^\]]+)\]/);
-      return `<div class="${opened?"open":""}">
+      return `<div class="${opened?"open":""} ${spOutOn(c)?"sp-out":""}"${spOutOn(c)?` style="animation-delay:-${Math.min(SP_OUT_MS, Date.now() - S.spOut.t)}ms"`:""}>
         <div class="row ${d?"done":""} ${btOn && btHits(c)===btCs.length && btCs.length ? "btfull" : ""}">
           ${tr ? `<button data-tclo="${c.id}" aria-pressed="${!!d}" aria-label="${esc(cloName(c))} 완료 바꾸기">${ck(d)}</button>` : `<span style="width:26px;flex:none"></span>`}
           <button class="body" data-oclo="${c.id}" aria-expanded="${opened}" style="text-align:left">
