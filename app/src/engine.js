@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.13";
+const APP_VER = "1.0.14";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3662,7 +3662,7 @@ function progChart(F, M, keys){
           return `<i class="pgr-s ${g.v / RANK_MAX > .5 ? "dk" : ""}" style="left:${l.toFixed(2)}%;width:calc(${w.toFixed(2)}% - 2px);background:color-mix(in srgb, ${col} ${Math.round(al * 100)}%, transparent)">${w > 5 ? `<b>${g.v}</b>` : ""}</i>`; }).join("")}</div>`; };
       return `<div class="pgc pgc-rank" data-pgc="${f}">
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p">${pgcP(f, PGC.last)}</small></div>
-      <div class="pgc-plot pgr ${1 + pps.filter(pp => pp.length).length <= 4 ? "few" : ""}">${pts.length ? strip(pts, "var(--fg)", "이번") : ""}${pps.map((pp, i) => pp.length ? strip(pp, cmp[i].col, `${cmp[i].n}회`) : "").join("")}<i class="pgc-x"></i></div>
+      <div class="pgc-plot pgr ${1 + pps.filter(pp => pp.length).length <= 4 ? "few" : ""}">${pts.length ? strip(pts, "var(--pg-cur)", "이번") : ""}${pps.map((pp, i) => pp.length ? strip(pp, cmp[i].col, `${cmp[i].n}회`) : "").join("")}<i class="pgc-x"></i></div>
       <div class="pgc-ax">${ticks.filter(([o]) => (o - x0) / span <= .9).map(([o, t]) => `<span style="left:${((o - x0) / span * 100).toFixed(2)}%">${t}</span>`).join("")}</div>
     </div>`; }
     return `<div class="pgc" data-pgc="${f}">
