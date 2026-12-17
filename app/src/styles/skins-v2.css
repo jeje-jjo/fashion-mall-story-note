@@ -928,4 +928,4 @@ html:not(#_):not(#_):not(#_) .toast.cheer .toast-rk { background: var(--blue); b
 /* 필요한 옵션 아래 안 쓰는 옵션(2026-12-17) */
 html:not(#_):not(#_):not(#_) .needopt .needun { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 html:not(#_):not(#_):not(#_) .needopt .needun .npills { flex: 0 0 100%; margin-top: 6px; }
-html:not(#_):not(#_):not(#_) .needopt .npill.un { color: var(--fg3); }
+html:not(#_):not(#_):not(#_) .needopt .npill.un, html:not(#_):not(#_):not(#_) .needopt .npill.un.on { color: var(--fg2); background: transparent; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-style: solid; }
