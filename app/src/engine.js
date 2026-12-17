@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.24";
+const APP_VER = "1.0.25";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -563,7 +563,9 @@ const foldChips = (list, cur, attr, key) => {
   const L = list.filter(([k]) => k!=="전체" && !(key==="opt" && SP_OPTS.includes(k)));  /* 특수옵션은 따로 카드(제제 2026-11-27) */
   return `<div class="chips cfoldchips ${S.cloExp[key]?"is-expanded":"is-strip"}" aria-label="${({cat:"장르",pat:"옷본",mat:"재료",opt:"옵션"})[key]} 선택">${L.map(x => chipBtn(x, cur, attr, key)).join("")}</div>`;
 };
-const chipBtn = ([k,label,meta], cur, attr, key) => `<button class="chip ${isOn(k,cur)?"on":""} ${!isOn(k,cur) && chipLocked(key, k) ? "lk" : ""} ${attr==="copt" && SP_OPTS.includes(k)?"spchip":""} ${meta===0?"zero":""}" data-${attr}="${esc(k)}" aria-pressed="${isOn(k,cur)}" ${S.nextTgt?.[key]?.includes(k)&&!isOn(k,cur)?'data-next="1" title="다음 랭크에서 열려요"':""}>${label}${meta!==""&&meta!=null?`<b>${meta}</b>`:""}</button>`;
+/* 그 특수옵션의 옷을 전부 만들었는지(고른 장르·옷본과 상관없이 전체 기준). 다 만든 칩은 색을 다르게(제제 2026-12-17) */
+const spAllDone = k => { const L = DATA.clo.filter(c => c.o === k); return L.length > 0 && L.every(cloDone); };
+const chipBtn = ([k,label,meta], cur, attr, key) => `<button class="chip ${isOn(k,cur)?"on":""} ${!isOn(k,cur) && chipLocked(key, k) ? "lk" : ""} ${attr==="copt" && SP_OPTS.includes(k)?`spchip ${spAllDone(k) ? "spdone" : ""}`:""} ${meta===0?"zero":""}" data-${attr}="${esc(k)}" aria-pressed="${isOn(k,cur)}" ${S.nextTgt?.[key]?.includes(k)&&!isOn(k,cur)?'data-next="1" title="다음 랭크에서 열려요"':""}>${label}${meta!==""&&meta!=null?`<b>${meta}</b>`:""}</button>`;
 /* 특수옵션은 옵션 줄 안에서 따로 묶음(제제 2026-11-19). 몇 개 안 돼서 늘 펼쳐 둔다 */
 const spBlock = (list, cur) => { const sp = list.filter(([k]) => SP_OPTS.includes(k)); if (!sp.length) return "";
   const all = sp.every(([k]) => cur.includes(k)), n = sp.filter(([k]) => cur.includes(k)).length;

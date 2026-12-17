@@ -955,3 +955,10 @@ html:not(#_):not(#_):not(#_) .spi svg { width: 100%; height: 100%; }
 html:not(#_):not(#_):not(#_) .tag .spi, html:not(#_):not(#_):not(#_) .goal-sp .spi { color: currentColor; }
 /* 랭크 아이콘을 다른 알림 아이콘과 같은 선 그림으로(2026-12-17) */
 html:not(#_):not(#_):not(#_) .toast .toast-ic.toast-rk, html:not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-rk { width: 16px; height: 16px; margin-left: 5px; border: 0; border-radius: 0; background: none; color: var(--blue-ink); top: -1px; }
+/* 옷을 전부 만든 특수옵션 칩은 초록(2026-12-17). 고른 상태여도 초록 유지 */
+html:not(#_):not(#_):not(#_) { --sp-done: #3F8F6B; }
+html:not(#_):not(#_):not(#_) [data-theme="dark"] { --sp-done: #7CC6A2; }
+@media (prefers-color-scheme: dark) { html:not(#_):not(#_):not(#_):not([data-theme="light"]) { --sp-done: #7CC6A2; } }
+html:not(#_):not(#_):not(#_) .optsp .chip.spdone, html:not(#_):not(#_):not(#_) .optsp .chip.spdone.on { background: color-mix(in srgb, var(--sp-done) 14%, var(--card)) !important; border-color: color-mix(in srgb, var(--sp-done) 55%, var(--line)) !important; color: var(--sp-done) !important; opacity: 1; }
+html:not(#_):not(#_):not(#_) .optsp .chip.spdone b { color: var(--sp-done) !important; opacity: .85; }
+html:not(#_):not(#_):not(#_) .optsp .chip.spdone.on { box-shadow: inset 0 0 0 1px var(--sp-done); }
