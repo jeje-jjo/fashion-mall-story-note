@@ -849,3 +849,11 @@ html:not(#_):not(#_):not(#_) .rn-ar.cur .rn-ak { color: var(--blue-ink); }
 html:not(#_):not(#_):not(#_) .rn-ak em { font-style: normal; font-weight: 600; font-size: 9.5px; margin-left: 3px; }
 html:not(#_):not(#_):not(#_) .rn-av { display: flex; flex-wrap: wrap; gap: 3px 4px; min-width: 0; }
 html:not(#_):not(#_):not(#_) .rn-all .rn-c { padding: 2px 6px; }
+/* 달 기점으로 되돌리기(2026-12-17) */
+html:not(#_):not(#_):not(#_) .rb-list { display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow: auto; }
+html:not(#_):not(#_):not(#_) .rb-row { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 8px; font-size: 12px; }
+html:not(#_):not(#_):not(#_) .rb-row.ask { background: color-mix(in srgb, var(--blue) 12%, transparent); }
+html:not(#_):not(#_):not(#_) .rb-l { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+html:not(#_):not(#_):not(#_) .rb-l small { font-size: 10.5px; color: var(--fg3); }
+html:not(#_):not(#_):not(#_) .rb-full { background: var(--blue-soft); color: var(--blue-ink); }
+html:not(#_):not(#_):not(#_) .rb-row .chip.sm { height: 24px !important; min-height: 0 !important; padding: 0 9px !important; font-size: 11px !important; }

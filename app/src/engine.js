@@ -317,6 +317,7 @@ function showNotice(msg){ const n=$("#notice");
   db.doc(`${RUN}/ui/months`).onSnapshot(s => { S.months = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
   if (S.prevRun) db.doc(`${S.prevRun}/ui/months`).onSnapshot(s => { S.monthsPrev = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
   db.doc("ui/examreq").onSnapshot(s => { S.examReq = ((s.exists && s.data()) || {}).req || {}; render(); }, () => {});
+  db.doc(`${RUN}/ui/snapidx`).onSnapshot(s => { S.snapIdx = ((s.exists && s.data()) || {}).list || []; render(); }, () => {});
   db.doc(`${RUN}/ui/exams`).onSnapshot(s => { S.exams = ((s.exists && s.data()) || {}).done || []; render(); }, () => {});
   db.doc("ui/btsets").onSnapshot(s => { S.btSets = ((s.exists && s.data()) || {}).list || []; render(); }, () => {});
   db.doc(`${RUN}/ui/trendcol`).onSnapshot(s => { S.trendCol = ((s.exists && s.data()) || {}).m || {}; render(); }, () => {});
@@ -2814,6 +2815,83 @@ async function backupRestore(){
   if (slow) clearTimeout(slow);
   S.bk = { msg: bad ? `${bad}건을 되돌리지 못했어요` : `${w.length}건을 되돌렸어요` }; render();
 }
+/* ---------- 달 기점으로 되돌리기(제제 2026-12-17) ----------
+   게임을 예전 저장으로 돌렸을 때 노트도 그 달 시작 상태로. 날짜를 다른 달로 넘길 때마다(monthSnap) 이번 회차 진행 전체를 한 문서에 담아 둔다.
+   담는 것: 회차 폴더의 옷·시설·마네킹·화면 값(ui)·코디(misc) 전부 + 챌린지 승리/목표 채움·패션 체크 완료 표시(공용 문서라 표시만).
+   저장: ${RUN}/snap/m{년}-{월} {kind, y, m, t, j: JSON 글자}. 목록은 ${RUN}/ui/snapidx(되돌려도 안 바뀌게 묶음에서는 뺌).
+   되돌리기 직전 상태는 ${RUN}/snap/before 에 한 번 더 저장 → 잘못 되돌렸으면 다시 올 수 있음 */
+const SNAP_COLS = () => [`${RUN}/clo`, `${RUN}/fac`, `${RUN}/mannequins`, `${RUN}/ui`, `${RUN}/misc`];
+const snapSkip = p => p === `${RUN}/ui/snapidx`;
+async function snapCollect(){
+  const docs = {};
+  for (const c of SNAP_COLS()){ const s = await db.collection(c).getLocal(); s.docs.forEach(d => { const q = `${c}/${d.id}`; if (d.exists !== false && !snapSkip(q)) docs[q] = d.data(); }); }
+  const bt = {}, fc = {};
+  Object.entries(S.battleRec || {}).forEach(([k, r]) => { if (r && (r.doneRun === RUN || r.readyRun === RUN)) bt[k] = {d: r.doneRun === RUN, r: r.readyRun === RUN}; });
+  Object.entries(S.chkscore || {}).forEach(([k, r]) => { if (r && r.doneRun === RUN) fc[k] = 1; });
+  return {run: RUN, docs, bt, fc};
+}
+async function snapSave(key, meta){
+  if (!db) return false;
+  try{ const data = await snapCollect(), t = Date.now();
+    const list = [...(S.snapIdx || []).filter(x => x.k !== key), {k: key, ...meta, t}]; S.snapIdx = list;
+    await Promise.all([writeSerial(`${RUN}/snap/${key}`, {...meta, key, t, j: JSON.stringify(data)}), writeSerial(`${RUN}/ui/snapidx`, {list, t})]);
+    return true; }catch(e){ return false; }
+}
+const docOnce = path => new Promise((res, rej) => { let off = null, done = false; off = db.doc(path).onSnapshot(x => { if (done) return; done = true; setTimeout(() => off?.(), 0); res(x); }, rej); });
+async function snapRestore(key){
+  if (!db) return;
+  S.rb = {busy: "되돌리는 중…"}; render();
+  try{
+    const sn = await docOnce(`${RUN}/snap/${key}`); if (!sn.exists) throw new Error("none");
+    const data = JSON.parse(sn.data().j); if (data.run !== RUN) throw new Error("run");
+    if (key !== "before") await Promise.race([snapSave("before", {kind: "before", from: key, g: gameDate()}), new Promise(r => setTimeout(r, 8000))]);
+    const w = [];
+    for (const c of SNAP_COLS()){ const cur = await db.collection(c).getLocal(); cur.docs.forEach(d => { const q = `${c}/${d.id}`; if (!snapSkip(q) && !(q in data.docs)) w.push(db.collection(c).doc(d.id).delete()); }); }
+    Object.entries(data.docs).forEach(([q, d]) => { if (q.startsWith(RUN + "/") && !snapSkip(q)) w.push(writeSerial(q, d)); });
+    new Set([...Object.keys(S.battleRec || {}), ...Object.keys(data.bt || {})]).forEach(k => { const r = {...(S.battleRec[k] || {})}, want = data.bt?.[k] || {}, hadD = r.doneRun === RUN, hadR = r.readyRun === RUN;
+      if (hadD === !!want.d && hadR === !!want.r) return;
+      if (want.d) r.doneRun = RUN; else if (hadD) delete r.doneRun;
+      if (want.r) r.readyRun = RUN; else if (hadR) delete r.readyRun;
+      w.push(writeSerial(`battles/b${k}`, {...r, t: Date.now(), by: "app"})); });
+    new Set([...Object.keys(S.chkscore || {}), ...Object.keys(data.fc || {})]).forEach(k => { const r = {...(S.chkscore[k] || {})}, had = r.doneRun === RUN, want = !!data.fc?.[k];
+      if (had === want) return; if (want) r.doneRun = RUN; else delete r.doneRun;
+      w.push(writeSerial(`chkscore/k${k}`, {...r, t: Date.now(), by: "app"})); });
+    let slow = setTimeout(() => { slow = null; S.rb = {busy: `${w.length}건을 이 기기에 되돌렸어요. 서버로 보내는 중이에요`}; render(); }, 6000);
+    const res = await Promise.allSettled(w), bad = res.filter(x => x.status === "rejected").length; if (slow) clearTimeout(slow);
+    if (bad){ S.rb = {msg: `${bad}건을 되돌리지 못했어요. 다시 눌러 주세요`}; render(); return; }
+    toast("되돌렸어요"); setTimeout(() => location.reload(), 700);
+  }catch(e){ S.rb = {msg: "되돌리지 못했어요. 잠시 뒤 다시 해 주세요"}; render(); }
+}
+/* 통째 저장이 없는 지난 달(이 기능 전에 넘긴 달): 변경 기록(log)을 거꾸로 되감아 옷·시설 완료 체크만. 날짜·랭크는 그 달 기록 값으로 */
+async function logRewind(k){
+  if (!db) return; const rec = S.months?.[k]; if (!rec?.t) return;
+  S.rb = {busy: "되감는 중…"}; render();
+  try{
+    await Promise.race([snapSave("before", {kind: "before", from: `log:${k}`, g: gameDate()}), new Promise(r => setTimeout(r, 8000))]);
+    let L; try{ L = (await db.collection("log").orderBy("t", "desc").limit(3000).getServer()).docs.map(d => d.data()); }catch(e){ L = S.logs || []; }
+    const first = {}; L.filter(l => (l.kind === "fac" || l.kind === "clo") && l.t > rec.t && typeof l.from === "boolean").sort((a, b) => b.t - a.t).forEach(l => { first[`${l.kind}|${l.id}`] = l.from; });
+    const w = []; Object.entries(first).forEach(([key, from]) => { const [kind, id] = key.split("|"), store = kind === "fac" ? S.fac : S.clo, cur = store[id] || {};
+      if (!!cur.done !== from) w.push(writeSerial(`${RUN}/${kind}/${kind[0]}${id}`, {...cur, done: from})); });
+    const [y, m] = k.split("-").map(Number), M = Object.fromEntries(Object.entries(S.months).filter(([q]) => mOrd(q) <= mOrd(k)));
+    w.push(writeSerial(`${RUN}/ui/now`, {...mqNow(), year: y, month: m, ...(rec.rank != null ? {rank: rec.rank} : {}), t: Date.now()}), writeSerial(`${RUN}/ui/months`, {m: M, t: Date.now()}));
+    const res = await Promise.allSettled(w), bad = res.filter(x => x.status === "rejected").length;
+    if (bad){ S.rb = {msg: `${bad}건을 되돌리지 못했어요. 다시 눌러 주세요`}; render(); return; }
+    toast(`옷·시설 ${w.length - 2}건을 되돌렸어요`); setTimeout(() => location.reload(), 700);
+  }catch(e){ S.rb = {msg: "되돌리지 못했어요. 잠시 뒤 다시 해 주세요"}; render(); }
+}
+function rollbackCard(){
+  const r = S.rb || {}, idx = S.snapIdx || [], has = new Set(idx.filter(x => x.kind === "month").map(x => x.k));
+  const keys = Object.keys(S.months || {}).sort((a, b) => mOrd(b) - mOrd(a)), before = idx.find(x => x.k === "before");
+  const when = t => t ? new Date(t).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "";
+  const row = (id, label, sub, full) => { const ask = S.rbAsk === id;
+    return `<div class="rb-row ${ask ? "ask" : ""}"><span class="rb-l"><b>${label}</b><small>${sub}</small></span>${full ? `<span class="tag rb-full">전체</span>` : `<span class="tag plain">옷·시설만</span>`}${ask ? `<button type="button" class="chip sm" data-act="rbno">취소</button><button type="button" class="chip sm on rb-go" data-rbok="${id}">되돌리기</button>` : `<button type="button" class="chip sm" data-rbask="${id}" ${r.busy ? "disabled" : ""}>되돌리기</button>`}</div>`; };
+  return `<section class="card rbcard">
+    <div class="sec-h"><h2>달 기점으로 되돌리기</h2><button type="button" class="chip sm" data-act="rbfold" aria-expanded="${!!S.rbOpen}">${keys.length}달 ${S.rbOpen ? "접기 ▴" : "펼치기 ▾"}</button></div>
+    ${!S.rbOpen ? "" : `<p class="hint" style="margin:0 0 8px">게임을 예전 저장으로 돌렸을 때, 노트도 그 달을 시작할 때의 상태로 되돌려요. <b>전체</b> = 옷·시설·아이템·코디·챌린지·패션 체크·랭크·날짜까지 전부, <b>옷·시설만</b> = 통째 저장이 없던 달이라 옷·시설 완료 체크와 날짜·랭크만. 되돌리기 직전 상태는 따로 저장해 둬요.</p>
+    ${r.busy ? `<p class="hint" style="margin:0 0 8px">${esc(r.busy)}</p>` : ""}${r.msg ? `<p class="hint" style="margin:0 0 8px">${esc(r.msg)}</p>` : ""}
+    <div class="rb-list">${before ? row("s:before", "되돌리기 직전 상태", `${when(before.t)} 저장${before.g?.y ? ` · ${before.g.y}년 ${before.g.m || "?"}월` : ""}`, true) : ""}${keys.map(k => { const [y, m] = k.split("-"), full = has.has(`m${k}`); return row(full ? `s:m${k}` : `l:${k}`, `${y}년 ${m}월 시작`, when(S.months[k].t), full); }).join("") || `<div class="hint">아직 넘긴 달이 없어요</div>`}</div>`}
+  </section>`;
+}
 function backupCard(){
   const b = S.bk || {};
   return `<section class="card">
@@ -3464,7 +3542,7 @@ function viewTool(){
 }
 /* 저장(제제 2026-11-19): 흩어져 있던 저장 기능을 한곳에. 진행 백업 파일 · 클릭 기록 · 의류 선택 · 서버에 지금 저장 */
 function viewSave(){
-  return `${backupCard()}${clickLogCard()}${selSaveCard()}${saveNowCard()}`;
+  return `${rollbackCard()}${backupCard()}${clickLogCard()}${selSaveCard()}${saveNowCard()}`;
 }
 function saveNowCard(){
   return `<section class="card prefs-card">
@@ -3489,6 +3567,8 @@ function monthSnap(y, m){
   if (!y || !m) return;
   S.months = {...(S.months || {}), [mKey(y, m)]: {...progNow(), t: Date.now()}};
   if (db) writeSerial(`${RUN}/ui/months`, {m: S.months, t: Date.now()}).catch(() => {});
+  /* 그 달 시작 상태를 통째로 저장(되돌리기용). 방금 쓴 날짜·달 기록이 기기 캐시에 들어간 뒤에 */
+  if (db) setTimeout(() => snapSave(`m${y}-${m}`, {kind: "month", y, m}), 500);
 }
 /* 지난 회차에서 같은 달(없으면 그 전 가장 가까운 달) 기록 */
 const prevAt = k => { const P = S.monthsPrev || {}, o = mOrd(k); const ks = Object.keys(P).filter(x => mOrd(x) <= o).sort((a, b) => mOrd(b) - mOrd(a)); return ks.length ? P[ks[0]] : null; };
@@ -4322,6 +4402,10 @@ document.addEventListener("click", e => {
   if (d.act==="hct"){ S.homeCt = !S.homeCt; render(); return; }
   if (d.act==="hclear"){ S.homeQ = ""; S.homeOpen = ""; render(); document.getElementById("homeQ")?.focus(); return; }
   if (d.act === "rowlock"){ if (!S.rowLock && curRank() == null){ toast("랭크를 먼저 정해 주세요(탭 줄 [랭크])"); return; } S.rowLock = !S.rowLock; remember(); render(); toast(S.rowLock ? `현재 ${curRank()}랭크까지 열린 것만 고를 수 있어요` : "전체를 고를 수 있어요"); return; }
+  if (d.act === "rbfold"){ S.rbOpen = !S.rbOpen; S.rbAsk = null; render(); return; }
+  if (d.rbask){ S.rbAsk = d.rbask; render(); return; }
+  if (d.act === "rbno"){ S.rbAsk = null; render(); return; }
+  if (d.rbok){ const [kind, key] = [d.rbok.slice(0, 1), d.rbok.slice(2)]; S.rbAsk = null; if (kind === "s") snapRestore(key); else logRewind(key); return; }
   if (d.act === "rncond"){ S.rnCondAll = !S.rnCondAll; render(); return; }
   if (d.act === "logfold"){ S.logOpen = !S.logOpen; render(); return; }
   if (d.act === "syncfold"){ S.syncOpen = !S.syncOpen; render(); return; }
