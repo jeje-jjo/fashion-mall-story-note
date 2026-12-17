@@ -2828,7 +2828,8 @@ async function snapCollect(){
   const bt = {}, fc = {};
   Object.entries(S.battleRec || {}).forEach(([k, r]) => { if (r && (r.doneRun === RUN || r.readyRun === RUN)) bt[k] = {d: r.doneRun === RUN, r: r.readyRun === RUN}; });
   Object.entries(S.chkscore || {}).forEach(([k, r]) => { if (r && r.doneRun === RUN) fc[k] = 1; });
-  return {run: RUN, docs, bt, fc};
+  /* 의류 선택 줄에서 골라 둔 칩(장르·옷본·재료·옵션)도 같이(제제 2026-12-17). 공용 문서 ui/slots의 all 칸이라 따로 담음 */
+  return {run: RUN, docs, bt, fc, sel: curSel()};
 }
 async function snapSave(key, meta){
   if (!db) return false;
@@ -2856,6 +2857,9 @@ async function snapRestore(key){
     new Set([...Object.keys(S.chkscore || {}), ...Object.keys(data.fc || {})]).forEach(k => { const r = {...(S.chkscore[k] || {})}, had = r.doneRun === RUN, want = !!data.fc?.[k];
       if (had === want) return; if (want) r.doneRun = RUN; else delete r.doneRun;
       w.push(writeSerial(`chkscore/k${k}`, {...r, t: Date.now(), by: "app"})); });
+    if (data.sel){ const a = {cat: data.sel.cat || [], pat: data.sel.pat || [], mat: data.sel.mat || [], opt: data.sel.opt || []};
+      clearTimeout(selTimer); selPending = false; Object.entries(ROWF).forEach(([k, f]) => { S[f] = [...a[k]]; }); selSig = JSON.stringify(curSel());
+      S.cloSlot = {...S.cloSlot, all: a, ...a}; w.push(writeSerial("ui/slots", {slot: S.cloSlot})); }
     let slow = setTimeout(() => { slow = null; S.rb = {busy: `${w.length}건을 이 기기에 되돌렸어요. 서버로 보내는 중이에요`}; render(); }, 6000);
     const res = await Promise.allSettled(w), bad = res.filter(x => x.status === "rejected").length; if (slow) clearTimeout(slow);
     if (bad){ S.rb = {msg: `${bad}건을 되돌리지 못했어요. 다시 눌러 주세요`}; render(); return; }
@@ -2887,7 +2891,7 @@ function rollbackCard(){
     return `<div class="rb-row ${ask ? "ask" : ""}"><span class="rb-l"><b>${label}</b><small>${sub}</small></span>${full ? `<span class="tag rb-full">전체</span>` : `<span class="tag plain">옷·시설만</span>`}${ask ? `<button type="button" class="chip sm" data-act="rbno">취소</button><button type="button" class="chip sm on rb-go" data-rbok="${id}">되돌리기</button>` : `<button type="button" class="chip sm" data-rbask="${id}" ${r.busy ? "disabled" : ""}>되돌리기</button>`}</div>`; };
   return `<section class="card rbcard">
     <div class="sec-h"><h2>달 기점으로 되돌리기</h2><button type="button" class="chip sm" data-act="rbfold" aria-expanded="${!!S.rbOpen}">${keys.length}달 ${S.rbOpen ? "접기 ▴" : "펼치기 ▾"}</button></div>
-    ${!S.rbOpen ? "" : `<p class="hint" style="margin:0 0 8px">게임을 예전 저장으로 돌렸을 때, 노트도 그 달을 시작할 때의 상태로 되돌려요. <b>전체</b> = 옷·시설·아이템·코디·챌린지·패션 체크·랭크·날짜까지 전부, <b>옷·시설만</b> = 통째 저장이 없던 달이라 옷·시설 완료 체크와 날짜·랭크만. 되돌리기 직전 상태는 따로 저장해 둬요.</p>
+    ${!S.rbOpen ? "" : `<p class="hint" style="margin:0 0 8px">게임을 예전 저장으로 돌렸을 때, 노트도 그 달을 시작할 때의 상태로 되돌려요. <b>전체</b> = 옷·시설·아이템·코디·챌린지·패션 체크·랭크·날짜·의류 선택 칩까지 전부, <b>옷·시설만</b> = 통째 저장이 없던 달이라 옷·시설 완료 체크와 날짜·랭크만. 되돌리기 직전 상태는 따로 저장해 둬요.</p>
     ${r.busy ? `<p class="hint" style="margin:0 0 8px">${esc(r.busy)}</p>` : ""}${r.msg ? `<p class="hint" style="margin:0 0 8px">${esc(r.msg)}</p>` : ""}
     <div class="rb-list">${before ? row("s:before", "되돌리기 직전 상태", `${when(before.t)} 저장${before.g?.y ? ` · ${before.g.y}년 ${before.g.m || "?"}월` : ""}`, true) : ""}${keys.map(k => { const [y, m] = k.split("-"), full = has.has(`m${k}`); return row(full ? `s:m${k}` : `l:${k}`, `${y}년 ${m}월 시작`, when(S.months[k].t), full); }).join("") || `<div class="hint">아직 넘긴 달이 없어요</div>`}</div>`}
   </section>`;
