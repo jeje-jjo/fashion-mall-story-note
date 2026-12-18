@@ -55,6 +55,8 @@ export function restoreAppearance() {
     document.documentElement.dataset.skin = validSkin(pref.skin);
     document.documentElement.dataset.font = validFont(pref.font); loadFontCss(validFont(pref.font));
     document.documentElement.dataset.motion = pref.motion === "short" ? "short" : "normal";
+    document.documentElement.dataset.segst = ["line", "stitch", "box"].includes(pref.segst) ? pref.segst : "auto";
+    document.documentElement.dataset.btnst = ["round", "square", "line"].includes(pref.btnst) ? pref.btnst : "auto";
     const forced = SKIN_MODE[validSkin(pref.skin)];
     if (forced) document.documentElement.dataset.theme = forced;
     else if (pref.mode === "light" || pref.mode === "dark") document.documentElement.dataset.theme = pref.mode;

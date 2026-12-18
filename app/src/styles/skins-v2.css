@@ -1185,3 +1185,27 @@ html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin=
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) nav.tabs button.on::after { border-radius: 3px; }
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.filter-grid, .needopt, .tag.cat, .tag.sem, .biicons, .lg-btn, .rn-u) { filter: saturate(.55); }
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .chip.on:is([data-ccat], [data-cpat], [data-cmat], [data-copt]) { background: color-mix(in srgb, var(--rc, var(--blue)) 10%, var(--card)) !important; border-color: color-mix(in srgb, var(--rc, var(--blue)) 38%, var(--line)) !important; }
+
+/* ---------- 모양 고르기(제제 2026-12-18, 도구 > 화면): 선택 줄 data-segst = line 밑줄 | stitch 박음질 | box 칸, 버튼 data-btnst = round | square | line.
+   auto(기본)는 디자인이 정한 모양 그대로. 모든 디자인에 적용 ---------- */
+html:is([data-segst="line"], [data-segst="stitch"], [data-segst="box"]):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; gap: 2px; }
+html:is([data-segst="line"], [data-segst="stitch"], [data-segst="box"]):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding-left: 9px; padding-right: 9px; color: var(--fg3); }
+html:is([data-segst="line"], [data-segst="stitch"], [data-segst="box"]):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on { color: var(--fg) !important; font-weight: 700; }
+html:is([data-segst="line"], [data-segst="stitch"], [data-segst="box"]):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on::before { inset: auto 4px 0 4px !important; height: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; border-bottom: 2px solid var(--v-on-ink, var(--blue-ink, var(--blue))) !important; }
+html[data-segst="line"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) { border-bottom: 1px solid var(--line) !important; }
+html[data-segst="line"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on { box-shadow: inset 0 -2px 0 var(--v-on-ink, var(--blue-ink, var(--blue))) !important; }
+html[data-segst="line"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on::before { content: none !important; }
+/* 박음질: 바닥에 옅은 시접선(점선), 고른 칸 아래는 굵은 땀 + 양 끝 매듭 점 */
+html[data-segst="stitch"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) { border-bottom: 1px dashed var(--line) !important; }
+html[data-segst="stitch"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on { background: linear-gradient(var(--v-on-ink, var(--blue-ink, var(--blue))), var(--v-on-ink, var(--blue-ink, var(--blue)))) 4px 100% / 3px 3px no-repeat, linear-gradient(var(--v-on-ink, var(--blue-ink, var(--blue))), var(--v-on-ink, var(--blue-ink, var(--blue)))) calc(100% - 4px) 100% / 3px 3px no-repeat !important; }
+html[data-segst="stitch"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on::before { content: "" !important; position: absolute; inset: auto 9px 1px 9px !important; border-bottom: 2px dashed var(--v-on-ink, var(--blue-ink, var(--blue))) !important; }
+/* 칸: 통 없이 붙은 네모 칸, 고른 칸만 채움 */
+html[data-segst="box"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) { gap: 0; }
+html[data-segst="box"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button { border: 1px solid var(--line) !important; margin-left: -1px; }
+html[data-segst="box"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button:first-child { margin-left: 0; }
+html[data-segst="box"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on { background: color-mix(in srgb, var(--blue) 14%, var(--card)) !important; border-color: color-mix(in srgb, var(--blue) 60%, var(--line)) !important; z-index: 1; }
+html[data-segst="box"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on::before { content: none !important; }
+html[data-btnst="round"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .pill, .npill) { border-radius: 999px !important; }
+html[data-btnst="square"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .pill, .npill) { border-radius: 2px !important; }
+html[data-btnst="line"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .npill):not(.sm):not(.lg-btn) { border-radius: 0 !important; background: transparent !important; border-top-color: transparent !important; border-left-color: transparent !important; border-right-color: transparent !important; box-shadow: none !important; }
+html[data-btnst="line"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .npill):not(.sm):not(.lg-btn):is(.on, [aria-pressed="true"]) { border-bottom-width: 2px !important; border-bottom-color: var(--v-on-ink, var(--blue-ink, var(--blue))) !important; color: var(--fg) !important; font-weight: 700; }

@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.46";
+const APP_VER = "1.0.47";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3858,6 +3858,8 @@ function viewSet(){
     ${row("테마", segB("mode", [["system","시스템"],["light","라이트"],["dark","다크"]]))}
     ${row("글꼴", segB("font", FONT_OPTS))}
     ${row("움직임", segB("motion", [["normal","기본"],["short","짧게"]]))}
+    ${/* 모양 고르기(제제 2026-12-18): 고르는 줄(전체 옷/추가옵션…, 미완료/완료/전체)과 칩 버튼의 모양. 기본 = 디자인이 정한 모양 */ row("선택 줄", segB("segst", [["auto","기본"],["line","밑줄"],["stitch","박음질"],["box","칸"]]))}
+    ${row("버튼", segB("btnst", [["auto","기본"],["round","둥글게"],["square","각지게"],["line","밑줄"]]))}
     ${row("탭 메뉴 말풍선", `<div class="seg">${[0, 2, 3, 4, 5].map(n => `<button type="button" class="${subPopSec() === n ? "on" : ""}" data-subsec="${n}" aria-pressed="${subPopSec() === n}">${n ? n + "초" : "없음"}</button>`).join("")}</div>`)}
     ${row("화면 글씨", segB("lang", [["ko","한글"],["en","English"]]))}
     ${row("메인 색상", `<div class="pals">${[["rose","#955F64","빈티지 로즈"],["red","#994F53","뮤트 레드"],["taupe","#8E706E","로즈 토프"],["green","#3D6E53","세이지 그린"],["dracula","#BD93F9","드라큘라"],["mauve","#86708F","모브 라벤더"],["clay","#A06B58","테라코타"],["olive","#6F7048","올리브"],["charcoal","#5F5B5E","차콜"],["blue","#3182F6","기존 블루"]].map(([k,c,l]) => `<button type="button" class="pal" data-pal="${k}" style="--p:${c}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>`)}
@@ -4770,6 +4772,8 @@ const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive",
     /* 움직임 길이(제제 12-03): 기본 | 짧게(절반). 움직임이 있는 디자인(오로라·런웨이·스티치)에서만 차이가 난다 */
     const mk = pref.motion === "short" ? "short" : "normal"; root.setAttribute("data-motion", mk);
     document.querySelectorAll("button[data-motion]").forEach(b => { const on = b.dataset.motion === mk; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    for (const [k, ok] of [["segst", ["line","stitch","box"]], ["btnst", ["round","square","line"]]]){ const v = ok.includes(pref[k]) ? pref[k] : "auto"; root.setAttribute(`data-${k}`, v);
+      document.querySelectorAll(`button[data-${k}]`).forEach(b => { const on = b.dataset[k] === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }); }
     document.querySelectorAll("button[data-lang]").forEach(b => { const on = b.dataset.lang === (pref.lang === "en" ? "en" : "ko"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     root.setAttribute("data-skin", pref.skin);
     document.querySelectorAll("button[data-skin]").forEach(b => { const on = b.dataset.skin === pref.skin; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
@@ -4780,10 +4784,12 @@ const ICON_PALS = ["green", "red", "taupe", "dracula", "mauve", "clay", "olive",
     try{ localStorage.setItem("fms-theme", JSON.stringify(pref)); }catch(e){}
   }
   document.addEventListener("click", e => {
-    const b = e.target.closest("button[data-mode],button[data-pal],button[data-device],button[data-skin],button[data-lang],button[data-font],button[data-motion]"); if (!b) return;
+    const b = e.target.closest("button[data-mode],button[data-pal],button[data-device],button[data-skin],button[data-lang],button[data-font],button[data-motion],button[data-segst],button[data-btnst]"); if (!b) return;
     if (b.dataset.act==="palopen") palOpen = !palOpen;
     else if (b.dataset.skin) pref.skin = validSkin(b.dataset.skin);
     else if (b.dataset.font){ pref.font = b.dataset.font; apply(); return; }
+    else if (b.dataset.segst){ pref.segst = b.dataset.segst; apply(); return; }
+    else if (b.dataset.btnst){ pref.btnst = b.dataset.btnst; apply(); return; }
     else if (b.dataset.motion){ pref.motion = b.dataset.motion === "short" ? "short" : "normal"; apply(); return; }
     else if (b.dataset.lang){ pref.lang = b.dataset.lang === "en" ? "en" : "ko"; apply(); render(); return; }
     else if (b.dataset.mode) pref.mode = b.dataset.mode; else if (b.dataset.design){ pref.design = b.dataset.design; S.sheet = null; } else if (b.dataset.device) pref.device = b.dataset.device; else pref.pal = b.dataset.pal;
