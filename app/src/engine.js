@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.39";
+const APP_VER = "1.0.40";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1780,8 +1780,10 @@ function viewClo(){
   const optChips = [["전체","전체 옵션",rows.length], ...opts.map(([k,v]) => [k, k, v])];
   /* 전부 고른 상태(카드가 접힘)에서도 목록은 고른 것만(특수옵션을 안 골랐으면 특수옵션 옷은 안 보임). 개수만 전체 기준으로 센다(제제 2026-12-18 정정) */
   const allRows = allPicked ? DATA.clo.filter(c => base(c) && (!S.cloSp || isSp(c))) : null;
-  if (S.cloOpt.length) rows = rows.filter(c => S.cloOpt.includes(optName(c)));
   const q = S.cloQ.trim();
+  /* 옵션 줄에서 아무것도 안 골랐으면 목록은 비움(제제 2026-12-18: "안 나오는 게 맞음"). 검색 중에는 옵션과 상관없이 찾을 수 있게 그대로 둠 */
+  const noOpt = !S.cloOpt.length && !q;
+  if (S.cloOpt.length) rows = rows.filter(c => S.cloOpt.includes(optName(c))); else if (noOpt) rows = [];
   const qHit = c => [c.n,cloName(c),c.p,c.m,c.o,withNames(c.x),c.tg,c.col,optOf(c).guest,optOf(c).like,optOf(c).likeDetail].some(v => (v||"").includes(q));
   /* 목록 위 개수(제제 2026-12-18): 지금 고른 것(검색 포함) 안에서 미완료·완료 수. 미완료/완료/전체 보기와 상관없이 둘 다. 전부 고른 상태면 특수옵션까지 다 고른 것으로 치고 센다 */
   let cloCnt = (() => { const B = allRows || rows, L = q ? B.filter(qHit) : B, d = L.filter(cloDone).length; return [L.length - d, d]; })();
@@ -1906,7 +1908,7 @@ function viewClo(){
           ${bdg.length ? `<button class="iconbtn row-chev" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>` : `<span class="row-chev-sp" aria-hidden="true"></span>`}
         </div>
         ${opened ? `<div class="detail item-detail dv-host clotags">${cloBadgeRows(bdg)}</div>` : ""}
-      </div>`; }).join("") : `<div class="empty">조건에 맞는 옷이 없어요</div>`}</div>
+      </div>`; }).join("") : `<div class="empty">${noOpt ? "옵션을 고르면 옷이 나와요" : "조건에 맞는 옷이 없어요"}</div>`}</div>
     ${rows.length>200?`<div class="empty" style="padding:12px">200벌까지 보여요. 검색으로 좁혀 주세요.</div>`:""}
     <div class="optcnt-sub">${cntBox}</div>
   </section>
