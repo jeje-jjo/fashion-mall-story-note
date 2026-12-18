@@ -991,7 +991,7 @@ html[data-skin="fog"]:not(#_):not(#_):not(#_) {
   --fg3: var(--L, #79807a) var(--D, #858c87);
   --line: var(--L, rgba(57, 64, 60, .10)) var(--D, rgba(223, 228, 224, .10));
   --tabbar: var(--v-float);
-  --v-r: 18px; --v-rs: 10px; --v-ck-r: 8px; --v-tag-r: 999px;
+  --v-r: 6px; --v-rs: 3px; --v-ck-r: 3px; --v-tag-r: 2px;
   --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
   --v-card: var(--card); --v-card-bd: 0 solid transparent; --v-shadow: none;
   --v-inset: var(--L, #f1f3ef) var(--D, #2b302d);
@@ -1012,7 +1012,7 @@ html[data-skin="fog"]:not(#_):not(#_):not(#_) {
   .chip.on:not(.sm)::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: var(--v-on-ink); vertical-align: middle; }
   /* 목록은 줄마다 떨어진 둥근 조각으로(다른 디자인은 괘선으로 이어진 한 장) */
   #clothesList { display: grid; gap: 6px; }
-  #clothesList > div { border: 0; border-radius: 14px; background: var(--v-inset); padding: 0 10px; }
+  #clothesList > div { border: 0; border-radius: 6px; background: var(--v-inset); padding: 0 10px; }
   #clothesList > div > .row { border: 0; }
   .sec-h h2, .sublbl { letter-spacing: .02em; }
 }
@@ -1027,7 +1027,7 @@ html[data-skin="kraft"]:not(#_):not(#_):not(#_) {
   --fg3: var(--L, #857863) var(--D, #91866f);
   --line: var(--L, #d2c6ae) var(--D, #40382d);
   --tabbar: var(--v-float);
-  --v-r: 6px; --v-rs: 4px; --v-ck-r: 3px; --v-tag-r: 3px;
+  --v-r: 3px; --v-rs: 2px; --v-ck-r: 2px; --v-tag-r: 2px;
   --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
   --v-card: var(--card); --v-card-bd: 1px solid var(--line); --v-shadow: none;
   --v-inset: var(--L, #f2ebdc) var(--D, #2c261f);
@@ -1060,7 +1060,7 @@ html[data-skin="slate"]:not(#_):not(#_):not(#_) {
   --fg3: var(--L, #727c88) var(--D, #7f8994);
   --line: var(--L, rgba(52, 59, 69, .15)) var(--D, rgba(221, 227, 234, .13));
   --tabbar: var(--v-float);
-  --v-r: 10px; --v-rs: 8px; --v-ck-r: 5px; --v-tag-r: 5px;
+  --v-r: 4px; --v-rs: 3px; --v-ck-r: 3px; --v-tag-r: 2px;
   --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
   --v-card: var(--card); --v-card-bd: 1px solid var(--line); --v-shadow: none;
   --v-inset: var(--L, #edf0f3) var(--D, #252b32);
@@ -1091,7 +1091,7 @@ html[data-skin="dusk"]:not(#_):not(#_):not(#_) {
   --fg3: var(--L, #6c655d) var(--D, #8c8478);
   --line: var(--L, rgba(47, 43, 39, .14)) var(--D, rgba(232, 225, 216, .12));
   --tabbar: var(--v-float);
-  --v-r: 14px; --v-rs: 8px; --v-ck-r: 6px; --v-tag-r: 6px;
+  --v-r: 6px; --v-rs: 3px; --v-ck-r: 3px; --v-tag-r: 2px;
   --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
   --v-card: var(--card); --v-card-bd: 0 solid transparent; --v-shadow: var(--L, 0 1px 2px rgba(47, 43, 39, .08)) var(--D, 0 6px 16px rgba(0, 0, 0, .25));
   --v-inset: var(--L, #dfdad3) var(--D, #2e2a26);
@@ -1152,7 +1152,7 @@ html[data-skin="dusk"]:not(#_):not(#_):not(#_) {
   html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) body { padding-left: calc(56px + env(safe-area-inset-left, 0px)) !important; padding-bottom: 28px !important; }
   html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs { left: 0 !important; right: auto !important; top: 0 !important; bottom: 0 !important; width: calc(48px + env(safe-area-inset-left, 0px)); height: auto !important; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important; border: 0 !important; border-right: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; display: flex; align-items: center; }
   html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs .in { display: grid !important; grid-template-columns: 1fr !important; gap: 8px; width: 100%; max-width: none; padding: 0 3px !important; }
-  html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs button { padding: 8px 0 6px !important; border-radius: 12px !important; min-width: 0; }
+  html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs button { padding: 8px 0 6px !important; border-radius: 4px !important; min-width: 0; }
   html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs button > span:not(.tic) { font-size: 9px; white-space: nowrap; }
   html[data-skin="dusk"]:not(#_):not(#_):not(#_):not(#_) body { padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important; padding-bottom: 28px !important; }
   html[data-skin="dusk"]:not(#_):not(#_):not(#_):not(#_) nav.tabs { top: 0 !important; bottom: auto !important; padding-top: env(safe-area-inset-top, 0px) !important; padding-bottom: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; }
@@ -1163,7 +1163,7 @@ html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) .filter-grid .chips.cfol
 html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .body { position: relative; padding-left: 50px; min-height: 44px; }
 html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .t .li-img { position: absolute; left: 0; top: 50%; translate: 0 -50%; width: 42px; height: 42px; border-radius: 4px; }
 html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
-html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList > div { border: 1px solid var(--line); border-radius: 10px; background: var(--v-inset); min-width: 0; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList > div { border: 1px solid var(--line); border-radius: 4px; background: var(--v-inset); min-width: 0; }
 html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList > :is(.open, .empty) { grid-column: 1 / -1; }
 html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row { flex-direction: column; align-items: stretch; position: relative; padding: 12px 6px 8px; border: 0; }
 html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row > button:first-child { position: absolute; left: 0; top: 0; z-index: 1; }
@@ -1173,3 +1173,15 @@ html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .body 
 html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .t .li-img { width: 56px; height: 56px; margin: 0 0 2px; }
 html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .t .n { white-space: normal; text-align: center; }
 html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .body .s { justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+
+/* ---------- 10~13 공통 다듬기(제제 2026-12-18): 둥근 모양을 걷어 내고, 고르는 줄(전체 옷/추가옵션…, 미완료/완료/전체)은
+   둥근 통 안의 알약 대신 밑줄 탭으로. 의류에서 고르는 칩·태그 색은 채도를 낮춘다 ---------- */
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; padding: 0 !important; gap: 2px; }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button { height: var(--v-seg-h); padding-left: 9px; padding-right: 9px; border-radius: 0 !important; color: var(--fg3); }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on { color: var(--fg) !important; font-weight: 700; }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.seg, .pillseg) button.on::before { inset: auto 4px -1px 4px !important; height: 2px !important; border: 0 !important; border-radius: 0 !important; background: var(--v-on-ink) !important; box-shadow: none !important; }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.chip, .pill, .npill, .btn, .iconbtn, .field, select, input) { border-radius: var(--v-rs); }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .fab button { border-radius: 4px; }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) nav.tabs button.on::after { border-radius: 3px; }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.filter-grid, .needopt, .tag.cat, .tag.sem, .biicons, .lg-btn, .rn-u) { filter: saturate(.55); }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .chip.on:is([data-ccat], [data-cpat], [data-cmat], [data-copt]) { background: color-mix(in srgb, var(--rc, var(--blue)) 10%, var(--card)) !important; border-color: color-mix(in srgb, var(--rc, var(--blue)) 38%, var(--line)) !important; }
