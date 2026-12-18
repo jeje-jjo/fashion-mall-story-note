@@ -1238,3 +1238,8 @@ html:not(#_):not(#_):not(#_):not(#_) .facview-below ~ .filterline { font-size: 1
 html:not(#_):not(#_):not(#_):not(#_) .bulkput { font-size: 11.5px; padding: 6px 10px; }
 html:not(#_):not(#_):not(#_):not(#_) .bulkput .btn.sm { font-size: 11px; min-height: 0; height: 26px; padding: 0 10px; }
 html:not(#_):not(#_):not(#_):not(#_) #facQ { font-size: 12px; }
+
+/* 흐름 > 견주기 회차 칩 작게(제제 2026-12-18: 혼자 너무 큼) */
+html:not(#_):not(#_):not(#_):not(#_) .pgc-cmp .chip.sm { height: 21px !important; min-height: 0 !important; min-width: 0; padding: 0 6px !important; font-size: 10.5px; gap: 4px; }
+html:not(#_):not(#_):not(#_):not(#_) .pgc-cmp .chip.sm svg { width: 12px; }
+html:not(#_):not(#_):not(#_):not(#_) .pgc-cmp { gap: 4px; }
