@@ -1254,3 +1254,24 @@ html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin=
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) { --rdy: light-dark(#9C8456, #B5A078); }
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.goal-win.goal-rdy.on, .goal-rdytag) { background: color-mix(in srgb, var(--rdy) 16%, var(--card)); border-color: color-mix(in srgb, var(--rdy) 50%, var(--line)); }
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.goal-acts .goal-win.goal-rdy.on, .goal-lg.rdy, .goal-cyc.s1 .c1, .goal-cyc.s2 .c1) { color: var(--rdy); }
+
+/* 손님 요청 팝업: 넓은 화면(패드·맥)에서 쓸데없이 큼(제제 2026-12-18) → 폭 460px, 안쪽 여백 촘촘하게 */
+@media (min-width: 740px) {
+  html:not(#_):not(#_):not(#_):not(#_) .comodal { width: min(460px, 100%); }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-h { padding: 8px 12px; gap: 6px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-h .chip.sm { height: 26px !important; padding: 0 8px; font-size: 11px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-h .iconbtn { width: 28px; height: 28px; min-width: 0; min-height: 0; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b { padding: 8px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .request-grid { gap: 6px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .request-entry { padding: 9px 12px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .request-heading { margin: 0 0 6px; padding-bottom: 5px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .request-heading h3 { font-size: 12px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .request-stage { font-size: 13px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .req-text { margin: 0 0 6px; font-size: 11.5px; line-height: 1.45; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .fact-rows { gap: 2px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .fact-rows > div { grid-template-columns: 34px minmax(0,1fr); }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .fact-rows dt { font-size: 10.5px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .fact-rows dd { font-size: 11.5px; line-height: 1.35; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .request-entry button { font-size: 11px; }
+  html:not(#_):not(#_):not(#_):not(#_) .comodal-b .req-got-h { margin: 2px 2px 0; }
+}
