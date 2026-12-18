@@ -29,7 +29,7 @@ html:is([data-font="noto"], [data-font="pretendard"], [data-font="suit"], [data-
 :root:root:root .needopt .npill.on { background: color-mix(in srgb, var(--blue) 20%, var(--card)); border: 1px dashed color-mix(in srgb, var(--blue) 80%, var(--line)); color: var(--fg); font-weight: inherit; box-shadow: none; }  /* 굵기는 그대로(색·점선으로 충분히 구분됨). 강조 선은 1px 점선(제제 12-03), 색은 그대로 */
 :root:root:root .needopt .npill.on b { color: var(--blue-ink); }
 
-html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]):not(#_):not(#_) {
+html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"], [data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_) {
   --fx: 1;
   --L: initial; --D: ;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -335,8 +335,8 @@ html[data-skin="aurora"]:not(#_):not(#_):not(#_) {
 @keyframes fx-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 55%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
 
 @media (prefers-reduced-motion: reduce) {
-  html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]) body::before,
-  html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"]) body::after { animation: none !important; }
+  html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"], [data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]) body::before,
+  html:is([data-skin="aurora"], [data-skin="runway"], [data-skin="stitch"], [data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]) body::after { animation: none !important; }
 }
 
 /* =====================================================================
@@ -974,3 +974,171 @@ html:not(#_):not(#_):not(#_) .pgc.pgc-full > * { opacity: .38; transition: opaci
 html:not(#_):not(#_):not(#_) .pgc.pgc-full:is(:hover, :focus-within, .on, .zoom) > * { opacity: 1; }
 html:not(#_):not(#_):not(#_) .clo-n .clo-sl { font-style: normal; color: var(--fg3); margin: 0 1px; }
 html:not(#_):not(#_):not(#_) .clo-n .clo-all { font-style: normal; color: var(--fg3); margin-left: 1px; }
+
+/* =====================================================================
+   10~13 눈이 편한 라이트 4종(제제 2026-12-18): 라이트 모드를 좋아하지만 흰 화면은 눈이 아픔 →
+   흰색(#fff)을 어디에도 안 쓰고 바탕 밝기를 낮춘다. 글자는 검정 대신 짙은 회색(대비 9:1 안팎), 선·그림자는 최소.
+   10 안개(회녹색, 테두리 없이 면으로) · 11 크라프트(누런 종이, 장부 느낌) · 12 흐린 날(청회색, 가는 선) · 13 저녁빛(밝기를 한 단계 더 낮춘 라이트)
+   ===================================================================== */
+
+html[data-skin="fog"]:not(#_):not(#_):not(#_) {
+  --bg: var(--L, color-mix(in srgb, var(--blue) 5%, #e2e5e0)) var(--D, #1c1f1e);
+  --card: var(--L, #ecefea) var(--D, #252927);
+  --soft: var(--L, #e3e7e2) var(--D, #2c312f);
+  --soft2: var(--L, #d7dcd6) var(--D, #39403d);
+  --fg: var(--L, #39403c) var(--D, #dfe4e0);
+  --fg2: var(--L, #5f6661) var(--D, #b3bab5);
+  --fg3: var(--L, #79807a) var(--D, #858c87);
+  --line: var(--L, rgba(57, 64, 60, .10)) var(--D, rgba(223, 228, 224, .10));
+  --tabbar: var(--v-float);
+  --v-r: 18px; --v-rs: 10px; --v-ck-r: 8px; --v-tag-r: 999px;
+  --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
+  --v-card: var(--card); --v-card-bd: 0 solid transparent; --v-shadow: none;
+  --v-inset: var(--L, #f1f3ef) var(--D, #2b302d);
+  --v-rule: var(--line);
+  --v-ctl: var(--soft); --v-ctl-bd: transparent;
+  --v-on: color-mix(in srgb, var(--blue) 18%, var(--card));
+  --v-on-bd: transparent;
+  --v-on-ink: var(--L, color-mix(in srgb, var(--blue) 62%, #39403c)) var(--D, color-mix(in srgb, var(--blue) 45%, #fff));
+  --v-seg: var(--soft2); --v-pill: var(--v-inset);
+  --v-pill-shadow: 0 1px 2px var(--L, rgba(40, 40, 40, .10)) var(--D, rgba(0, 0, 0, .4));
+  --v-ck-bd: var(--L, #a3aaa4) var(--D, #66706a);
+  --v-float: var(--L, #ecefea) var(--D, #252927);
+  --v-float-bd: 1px solid var(--line); --v-float-shadow: var(--L, 0 4px 14px rgba(40, 40, 40, .12)) var(--D, 0 4px 14px rgba(0, 0, 0, .45));
+  --v-pop: var(--card); --v-pop-solid: var(--card); --v-pop-shadow: var(--L, 0 18px 46px rgba(40, 40, 40, .20)) var(--D, 0 18px 50px rgba(0, 0, 0, .6));
+  --v-blur: none;
+  /* 면으로만 나눈다: 테두리·그림자 없이 톤 차이로. 고른 칩은 앞에 점 하나 */
+  .chip { border-color: transparent; }
+  .chip.on:not(.sm)::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: var(--v-on-ink); vertical-align: middle; }
+  /* 목록은 줄마다 떨어진 둥근 조각으로(다른 디자인은 괘선으로 이어진 한 장) */
+  #clothesList { display: grid; gap: 6px; }
+  #clothesList > div { border: 0; border-radius: 14px; background: var(--v-inset); padding: 0 10px; }
+  #clothesList > div > .row { border: 0; }
+  .sec-h h2, .sublbl { letter-spacing: .02em; }
+}
+
+html[data-skin="kraft"]:not(#_):not(#_):not(#_) {
+  --bg: var(--L, color-mix(in srgb, var(--blue) 5%, #e5dbc7)) var(--D, #1e1a15);
+  --card: var(--L, #eee6d5) var(--D, #28231c);
+  --soft: var(--L, #e7decb) var(--D, #2f2921);
+  --soft2: var(--L, #dbd0b9) var(--D, #3c352b);
+  --fg: var(--L, #463c30) var(--D, #e9dfcd);
+  --fg2: var(--L, #6b5f50) var(--D, #c2b6a1);
+  --fg3: var(--L, #857863) var(--D, #91866f);
+  --line: var(--L, #d2c6ae) var(--D, #40382d);
+  --tabbar: var(--v-float);
+  --v-r: 6px; --v-rs: 4px; --v-ck-r: 3px; --v-tag-r: 3px;
+  --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
+  --v-card: var(--card); --v-card-bd: 1px solid var(--line); --v-shadow: none;
+  --v-inset: var(--L, #f2ebdc) var(--D, #2c261f);
+  --v-rule: var(--line);
+  --v-ctl: var(--v-inset); --v-ctl-bd: var(--line);
+  --v-on: color-mix(in srgb, var(--blue) 15%, var(--card));
+  --v-on-bd: color-mix(in srgb, var(--blue) 55%, var(--line));
+  --v-on-ink: var(--L, color-mix(in srgb, var(--blue) 62%, #463c30)) var(--D, color-mix(in srgb, var(--blue) 45%, #fff));
+  --v-seg: var(--soft2); --v-pill: var(--v-inset);
+  --v-pill-shadow: 0 1px 2px var(--L, rgba(40, 40, 40, .10)) var(--D, rgba(0, 0, 0, .4));
+  --v-ck-bd: var(--L, #b3a68c) var(--D, #74695b);
+  --v-float: var(--L, #eee6d5) var(--D, #28231c);
+  --v-float-bd: 1px solid var(--line); --v-float-shadow: var(--L, 0 4px 14px rgba(40, 40, 40, .12)) var(--D, 0 4px 14px rgba(0, 0, 0, .45));
+  --v-pop: var(--card); --v-pop-solid: var(--card); --v-pop-shadow: var(--L, 0 18px 46px rgba(40, 40, 40, .20)) var(--D, 0 18px 50px rgba(0, 0, 0, .6));
+  --v-blur: none;
+  /* 장부 느낌: 제목 왼쪽에 굵은 색 띠, 목록은 점선 괘선 */
+  .sec-h h2, .sublbl { border-left: 3px solid var(--blue); padding-left: 7px; }
+  .sublbl .rdot { display: none; }
+  .list > div { border-top-style: dotted; }
+  .fact-rows > div { border-bottom: 1px dotted var(--line); }
+}
+
+html[data-skin="slate"]:not(#_):not(#_):not(#_) {
+  --bg: var(--L, color-mix(in srgb, var(--blue) 4%, #dce1e6)) var(--D, #171b20);
+  --card: var(--L, #e7ebef) var(--D, #1f242a);
+  --soft: var(--L, #dee3e8) var(--D, #262c33);
+  --soft2: var(--L, #d1d7de) var(--D, #333a43);
+  --fg: var(--L, #343b45) var(--D, #dde3ea);
+  --fg2: var(--L, #5a636e) var(--D, #aeb7c2);
+  --fg3: var(--L, #727c88) var(--D, #7f8994);
+  --line: var(--L, rgba(52, 59, 69, .15)) var(--D, rgba(221, 227, 234, .13));
+  --tabbar: var(--v-float);
+  --v-r: 10px; --v-rs: 8px; --v-ck-r: 5px; --v-tag-r: 5px;
+  --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
+  --v-card: var(--card); --v-card-bd: 1px solid var(--line); --v-shadow: none;
+  --v-inset: var(--L, #edf0f3) var(--D, #252b32);
+  --v-rule: var(--line);
+  --v-ctl: transparent; --v-ctl-bd: var(--line);
+  --v-on: color-mix(in srgb, var(--blue) 14%, var(--card));
+  --v-on-bd: color-mix(in srgb, var(--blue) 55%, var(--line));
+  --v-on-ink: var(--L, color-mix(in srgb, var(--blue) 62%, #343b45)) var(--D, color-mix(in srgb, var(--blue) 45%, #fff));
+  --v-seg: var(--soft2); --v-pill: var(--v-inset);
+  --v-pill-shadow: 0 1px 2px var(--L, rgba(40, 40, 40, .10)) var(--D, rgba(0, 0, 0, .4));
+  --v-ck-bd: var(--L, #9aa4b0) var(--D, #5e6874);
+  --v-float: var(--L, #e7ebef) var(--D, #1f242a);
+  --v-float-bd: 1px solid var(--line); --v-float-shadow: var(--L, 0 4px 14px rgba(40, 40, 40, .12)) var(--D, 0 4px 14px rgba(0, 0, 0, .45));
+  --v-pop: var(--card); --v-pop-solid: var(--card); --v-pop-shadow: var(--L, 0 18px 46px rgba(40, 40, 40, .20)) var(--D, 0 18px 50px rgba(0, 0, 0, .6));
+  --v-blur: none;
+  /* 가는 선으로만: 칩은 속이 빈 선, 고르면 옅게 채움. 소제목은 작은 대문자 느낌으로 자간을 벌림 */
+  .sec-h h2, .sublbl { letter-spacing: .06em; color: var(--fg2); }
+  .card:not(.subnav) { box-shadow: none; }
+}
+
+html[data-skin="dusk"]:not(#_):not(#_):not(#_) {
+  --bg: var(--L, color-mix(in srgb, var(--blue) 5%, #cec8c1)) var(--D, #1f1c1a);
+  --card: var(--L, #d9d3cc) var(--D, #292522);
+  --soft: var(--L, #cfc9c2) var(--D, #302b28);
+  --soft2: var(--L, #c2bbb3) var(--D, #3d3733);
+  --fg: var(--L, #2f2b27) var(--D, #e8e1d8);
+  --fg2: var(--L, #524c45) var(--D, #beb5a9);
+  --fg3: var(--L, #6c655d) var(--D, #8c8478);
+  --line: var(--L, rgba(47, 43, 39, .14)) var(--D, rgba(232, 225, 216, .12));
+  --tabbar: var(--v-float);
+  --v-r: 14px; --v-rs: 8px; --v-ck-r: 6px; --v-tag-r: 6px;
+  --v-title: var(--font); --v-title-w: 700; --v-title-ls: -0.01em;
+  --v-card: var(--card); --v-card-bd: 0 solid transparent; --v-shadow: var(--L, 0 1px 2px rgba(47, 43, 39, .08)) var(--D, 0 6px 16px rgba(0, 0, 0, .25));
+  --v-inset: var(--L, #dfdad3) var(--D, #2e2a26);
+  --v-rule: var(--line);
+  --v-ctl: var(--v-inset); --v-ctl-bd: transparent;
+  --v-on: color-mix(in srgb, var(--blue) 20%, var(--card));
+  --v-on-bd: transparent;
+  --v-on-ink: var(--L, color-mix(in srgb, var(--blue) 62%, #2f2b27)) var(--D, color-mix(in srgb, var(--blue) 45%, #fff));
+  --v-seg: var(--soft2); --v-pill: var(--v-inset);
+  --v-pill-shadow: 0 1px 2px var(--L, rgba(40, 40, 40, .10)) var(--D, rgba(0, 0, 0, .4));
+  --v-ck-bd: var(--L, #948b80) var(--D, #74695b);
+  --v-float: var(--L, #d9d3cc) var(--D, #292522);
+  --v-float-bd: 1px solid var(--line); --v-float-shadow: var(--L, 0 4px 14px rgba(40, 40, 40, .12)) var(--D, 0 4px 14px rgba(0, 0, 0, .45));
+  --v-pop: var(--card); --v-pop-solid: var(--card); --v-pop-shadow: var(--L, 0 18px 46px rgba(40, 40, 40, .20)) var(--D, 0 18px 50px rgba(0, 0, 0, .6));
+  --v-blur: none;
+  /* 밝기를 한 단계 낮춘 라이트: 그림·아이콘도 같이 살짝 눌러 준다 */
+  &:not([data-theme="dark"]) :is(.thumb, .cimg, img) { filter: brightness(.94); }
+}
+.preview-fog { border-color: #d7dcd6; background: #e2e5e0; }
+.preview-fog .mini-rail { background: #ecefea; border-right: 1px solid #d7dcd6; }
+.preview-fog .mini-rail i { background: #d7dcd6; }
+.preview-fog .mini-rail i:first-child { background: var(--blue); }
+.preview-fog .mini-heading { background: #5f6661; }
+.preview-fog .mini-panel { background: #ecefea; border: 0; border-radius: 9px; }
+.preview-fog .mini-panel i { background: color-mix(in srgb, var(--blue) 28%, #ecefea); border-radius: 2px; }
+.preview-fog .mini-lines i { background: #d7dcd6; }
+.preview-kraft { border-color: #d2c6ae; background: #e5dbc7; }
+.preview-kraft .mini-rail { background: #eee6d5; border-right: 1px solid #d2c6ae; }
+.preview-kraft .mini-rail i { background: #d2c6ae; }
+.preview-kraft .mini-rail i:first-child { background: var(--blue); }
+.preview-kraft .mini-heading { background: #6b5f50; }
+.preview-kraft .mini-panel { background: #eee6d5; border: 1px solid #d2c6ae; border-radius: 3px; }
+.preview-kraft .mini-panel i { background: color-mix(in srgb, var(--blue) 28%, #eee6d5); border-radius: 2px; }
+.preview-kraft .mini-lines i { background: #d2c6ae; }
+.preview-slate { border-color: #c5ccd4; background: #dce1e6; }
+.preview-slate .mini-rail { background: #e7ebef; border-right: 1px solid #c5ccd4; }
+.preview-slate .mini-rail i { background: #c5ccd4; }
+.preview-slate .mini-rail i:first-child { background: var(--blue); }
+.preview-slate .mini-heading { background: #5a636e; }
+.preview-slate .mini-panel { background: #e7ebef; border: 1px solid #c5ccd4; border-radius: 6px; }
+.preview-slate .mini-panel i { background: color-mix(in srgb, var(--blue) 28%, #e7ebef); border-radius: 2px; }
+.preview-slate .mini-lines i { background: #c5ccd4; }
+.preview-dusk { border-color: #bdb6ae; background: #cec8c1; }
+.preview-dusk .mini-rail { background: #d9d3cc; border-right: 1px solid #bdb6ae; }
+.preview-dusk .mini-rail i { background: #bdb6ae; }
+.preview-dusk .mini-rail i:first-child { background: var(--blue); }
+.preview-dusk .mini-heading { background: #524c45; }
+.preview-dusk .mini-panel { background: #d9d3cc; border: 0; border-radius: 8px; }
+.preview-dusk .mini-panel i { background: color-mix(in srgb, var(--blue) 28%, #d9d3cc); border-radius: 2px; }
+.preview-dusk .mini-lines i { background: #bdb6ae; }

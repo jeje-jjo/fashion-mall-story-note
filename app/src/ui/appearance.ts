@@ -9,6 +9,10 @@ export const SKINS = [
   { id: "aurora", name: "오로라", note: "천천히 흐르는 빛 위에 뜬 유리 카드, 미끄러지는 선택 표시", number: "07" },
   { id: "runway", name: "런웨이", note: "패션 매거진 지면, 명조 제목과 가는 괘선, 그어지는 체크", number: "08" },
   { id: "stitch", name: "스티치", note: "린넨 바탕에 박음질한 패치, 단추 체크와 줄자 탭", number: "09" },
+  { id: "fog", name: "안개", note: "눈이 편한 라이트 · 회녹색 바탕, 테두리 없이 면으로만 나눔", number: "10" },
+  { id: "kraft", name: "크라프트", note: "눈이 편한 라이트 · 누런 종이 장부, 색 띠 제목과 점선 괘선", number: "11" },
+  { id: "slate", name: "흐린 날", note: "눈이 편한 라이트 · 청회색 바탕, 가는 선만", number: "12" },
+  { id: "dusk", name: "저녁빛", note: "눈이 편한 라이트 · 밝기를 한 단계 더 낮춘 화면", number: "13" },
 ] as const;
 /** 한쪽 모드 전용 디자인(제제 2026-12-02): 고르면 라이트·다크 설정과 상관없이 이 모드로 */
 export const SKIN_MODE: Record<string, "light" | "dark"> = { night: "dark", scandi: "light" };
