@@ -969,3 +969,6 @@ html:not(#_):not(#_):not(#_)[data-skin="stitch"] .optsp .chip.spchip.spdone { bo
 /* 특수옵션 선택이 풀릴 때 그 옷 줄: 먼저 옅어지고 이어서 접힘(2026-12-17). 시간은 engine.js SP_OUT_MS와 같게 */
 @keyframes spRowOut { 0% { opacity: 1; max-height: 140px; } 55% { opacity: 0; max-height: 140px; } 100% { opacity: 0; max-height: 0; } }
 html:not(#_):not(#_):not(#_) #clothesList > .sp-out { overflow: hidden; pointer-events: none; animation: spRowOut 480ms ease both; }
+/* 흐름 그래프: 이번 회차에 끝까지 채운 항목은 맨 뒤 + 흐리게(2026-12-18). 마우스를 올리거나 누르면 또렷하게 */
+html:not(#_):not(#_):not(#_) .pgc.pgc-full > * { opacity: .38; transition: opacity .15s; }
+html:not(#_):not(#_):not(#_) .pgc.pgc-full:is(:hover, :focus-within, .on, .zoom) > * { opacity: 1; }

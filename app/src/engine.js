@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.34";
+const APP_VER = "1.0.35";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3665,8 +3665,15 @@ const pgLabel = o => `${Math.floor((o + 3) / 12) + 1}년 ${(o + 3) % 12 + 1}월`
 /* 기간(제제 12-03): 기록이 시작된 달부터 그린다. 전체 · 최근 12달 · 최근 6달 · 직접(시작 달~끝 달 고르기) */
 const PG_AHEAD = 3;
 const PG_MODES = [["all", "전체"], ["12", "12달"], ["6", "6달"], ["3", "3달"], ["pick", "직접"]];  /* 3달 추가(제제 2026-12-16) */
+/* 이번 회차에 끝까지 채운 항목(랭크 10, 패션 체크 20, 시설 100% …). 흐름 그래프에서 맨 뒤로 빼고 흐리게(제제 2026-12-18) */
+function progFull(){ const n = progNow(), ppl = new Set(DATA.coord.map(r => curPerson(r.pb))).size;
+  const mx = {rank: RANK_MAX, fc: FC_MAX, bt: DATA.battles.length, fac: 100, clo: 100, ca: 100, co: ppl, cq: DATA.coord.length};
+  /* % 항목은 반올림 때문에 99.6%도 100으로 보이니 실제 개수로 다시 본다 */
+  const real = {fac: DATA.fac.every(facDone), clo: DATA.clo.filter(c => c.done !== null).every(cloDone), ca: DATA.clo.every(cloDone)};
+  return Object.fromEntries(Object.keys(mx).map(k => [k, k in real ? real[k] : mx[k] > 0 && n[k] != null && n[k] >= mx[k]])); }
 function progChart(F, M, keys){
   if (!keys.length) return "";
+  const FULL = progFull(); F = [...F.filter(([f]) => !FULL[f]), ...F.filter(([f]) => FULL[f])];
   /* 견줄 지난 회차(제제 12-03: 여러 회차를 같이): 바로 앞 5개 회차 중 최대 3개를 골라 점선으로. 바로 앞 회차는 이미 받고 있고(monthsPrev), 나머지는 고를 때 한 번만 읽는다 */
   const curN = pgRunNo(RUN), prevN = pgRunNo(S.prevRun), cands = []; for (let n = curN - 1; n >= Math.max(1, curN - 5); n--) cands.push(n);
   /* 기본 세팅(제제 2026-12-17): 3달 + 직전 3회차 */
@@ -3708,12 +3715,12 @@ function progChart(F, M, keys){
       const strip = (a, col, lab) => { const segs = []; a.forEach(([o, v]) => { const L = segs[segs.length - 1]; if (L && L.v === v) L.b = o; else segs.push({v, a: o, b: o}); });
         return `<div class="pgr-row"><span class="pgr-n">${lab}</span>${segs.map((g, i) => { const l = pct(i ? g.a - .5 : g.a - .5), r = pct(i < segs.length - 1 ? g.b + .5 : g.b + .5), w = r - l, al = (.4 + g.v / RANK_MAX * .6).toFixed(2);
           return `<i class="pgr-s ${g.v / RANK_MAX > .5 ? "dk" : ""}" style="left:${l.toFixed(2)}%;width:calc(${w.toFixed(2)}% - 2px);background:color-mix(in srgb, ${col} ${Math.round(al * 100)}%, transparent)">${w > 5 ? `<b>${g.v}</b>` : ""}</i>`; }).join("")}</div>`; };
-      return `<div class="pgc pgc-rank" data-pgc="${f}">
+      return `<div class="pgc pgc-rank ${FULL[f] ? "pgc-full" : ""}" data-pgc="${f}">
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p">${pgcP(f, PGC.last)}</small></div>
       <div class="pgc-plot pgr ${1 + pps.filter(pp => pp.length).length <= 4 ? "few" : ""}">${pts.length ? strip(pts, "var(--pg-cur)", "이번") : ""}${pps.map((pp, i) => pp.length ? strip(pp, cmp[i].col, `${cmp[i].n}회`) : "").join("")}<i class="pgc-x"></i></div>
       <div class="pgc-ax">${ticks.filter(([o]) => (o - x0) / span <= .9).map(([o, t]) => `<span style="left:${((o - x0) / span * 100).toFixed(2)}%">${t}</span>`).join("")}</div>
     </div>`; }
-    return `<div class="pgc" data-pgc="${f}">
+    return `<div class="pgc ${FULL[f] ? "pgc-full" : ""}" data-pgc="${f}">
       <div class="pgc-h"><span class="pgc-k">${l}</span><b class="pgc-v">${end ? end[1] + u : "-"}</b><small class="pgc-p">${pgcP(f, PGC.last)}</small></div>
       <div class="pgc-plot"><span class="pgc-top">${top}${u}</span><span class="pgc-top pgc-bot">${lo}${u}</span>
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid.map(o => `<path class="pgc-g" d="M${px(o)} 0V${H}"/>`).join("")}<path class="pgc-b" d="M0 ${H - .5}H${W}"/>
