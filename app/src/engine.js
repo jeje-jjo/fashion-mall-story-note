@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.42";
+const APP_VER = "1.0.43";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -842,7 +842,7 @@ function toggleClo(id, silent){
   if (!silent){ toast(`${cloName(c)} ${to?"완료":"미완료"}`, () => toggleClo(id, true)); if (setsDone.length) toastIc("set", ICON.sword, setsDone.join(", ")); }
   /* 만든 옷 수가 다음 랭크 조건(만든 옷 개수 N)을 채웠으면 안내 끝에 랭크 아이콘 하나(제제 2026-12-17). 다른 조건(매출·품질·점원)은 노트가 알 수 없음 */
   /* 랭크당 처음 한 번만(제제 2026-12-18): 채운 순간에만 아이콘 + 통통·테두리 반짝. 그 뒤로는 같은 랭크에서 다시 안 띄움(기기별 기억, 회차·현재 랭크 기준) */
-  if (!silent && to){ const need = rankCloNeed(); const n = DATA.clo.filter(cloDone).length, key = `${RUN}:${curRank()}`;
+  if (!silent && to){ const need = rankCloNeed(); /* 게임의 "만든 옷 개수"는 액세서리를 빼고 센다(제제 2026-12-18) */ const n = DATA.clo.filter(k => cloDone(k) && !isAcc(k) && k.site?.kind !== "액세서리").length, key = `${RUN}:${curRank()}`;
     let seen = {}; try { seen = JSON.parse(localStorage.getItem("fms-rkclo") || "{}"); } catch(e){}
     if (need && n >= need && !seen[key]){ try { localStorage.setItem("fms-rkclo", JSON.stringify({[key]: 1})); } catch(e){}
       const i = document.createElement("i"); $("#toast").classList.add("cheer"); i.className = "toast-ic toast-rk"; i.innerHTML = RK_IC; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
