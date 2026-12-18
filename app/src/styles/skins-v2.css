@@ -972,3 +972,4 @@ html:not(#_):not(#_):not(#_) #clothesList > .sp-out { overflow: hidden; pointer-
 /* 흐름 그래프: 이번 회차에 끝까지 채운 항목은 맨 뒤 + 흐리게(2026-12-18). 마우스를 올리거나 누르면 또렷하게 */
 html:not(#_):not(#_):not(#_) .pgc.pgc-full > * { opacity: .38; transition: opacity .15s; }
 html:not(#_):not(#_):not(#_) .pgc.pgc-full:is(:hover, :focus-within, .on, .zoom) > * { opacity: 1; }
+html:not(#_):not(#_):not(#_) .clo-n .clo-sl { font-style: normal; color: var(--fg3); margin: 0 1px; }

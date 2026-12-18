@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.37";
+const APP_VER = "1.0.38";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -748,7 +748,7 @@ const guestHasReq = nm => { const sig = JSON.stringify(S.people || {}); if (!req
   return reqPeople.has(String(nm || "").replace(/\s*\(.*\)\s*$/, "").trim()); };
 /* 아이콘 설명은 버튼 하나로 접고, 누르면 떠 있는 설명(제제 2026-12-17: 패드에서 줄이 길다). 옷 개수 · [아이콘 설명] · 장르 색 보기 */
 const LEGEND_ITEMS = [["guest", "신규 손님(요청 있음)"], ["guestn", "신규 손님(요청 없음)"], ["unlock", "시설 잠금 해제"], ["req", "손님 요청"], ["mq", "전투 마네킹"], ["sp", "특수옵션"]];
-const legendRow = n => `<div class="legend bilegend"><span class="clo-n">옷 <b>${n}</b>개</span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+const legendRow = ([todo, done]) => `<div class="legend bilegend"><span class="clo-n">미완료 <b>${todo}</b> <i class="clo-sl">/</i> 완료 <b>${done}</b></span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
 /* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
 function cloBadgeData(c){
   const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;
@@ -1778,10 +1778,17 @@ function viewClo(){
   const needAll = (key, cur, skip) => { const av = (S.rowAvail[key] || []).filter(k => k!=="없음" && !skip(k)); return av.length > 0 && av.every(k => cur.includes(k)); };
   const allPicked = needAll("cat", S.cloCat, () => false) && needAll("pat", S.cloPat, k => k==="액세서리") && needAll("mat", S.cloMat, () => false) && needAll("opt", S.cloOpt, k => SP_OPTS.includes(k));
   const optChips = [["전체","전체 옵션",rows.length], ...opts.map(([k,v]) => [k, k, v])];
-  if (S.cloOpt.length) rows = rows.filter(c => S.cloOpt.includes(optName(c)));
+  /* 전부 고른 상태(카드가 접힘)는 '전체'로 본다(제제 2026-12-18): 안 골라도 되는 '없음'(재료·옵션) 옷도 다 보이게.
+     특수옵션은 다른 줄과 같은 규칙: 하나도 안 골랐으면 전부, 골랐으면 고른 것만 */
+  if (allPicked){ const spSel = S.cloOpt.filter(k => SP_OPTS.includes(k));
+    rows = DATA.clo.filter(c => base(c) && (!S.cloSp || isSp(c)) && (!SP_OPTS.includes(c.o) || !spSel.length || spSel.includes(c.o))); }
+  else if (S.cloOpt.length) rows = rows.filter(c => S.cloOpt.includes(optName(c)));
+  const q = S.cloQ.trim();
+  const qHit = c => [c.n,cloName(c),c.p,c.m,c.o,withNames(c.x),c.tg,c.col,optOf(c).guest,optOf(c).like,optOf(c).likeDetail].some(v => (v||"").includes(q));
+  /* 목록 위 개수(제제 2026-12-18): 지금 고른 것(검색 포함) 안에서 미완료·완료 수. 미완료/완료/전체 보기와 상관없이 둘 다 */
+  let cloCnt = (() => { const L = q ? rows.filter(qHit) : rows, d = L.filter(cloDone).length; return [L.length - d, d]; })();
   if (S.cloSt==="미완료") rows = rows.filter(c => !cloDone(c));
   if (S.cloSt==="완료") rows = rows.filter(c => cloDone(c));
-  const q = S.cloQ.trim();
   if (q) rows = rows.filter(c => [c.n,cloName(c),c.p,c.m,c.o,withNames(c.x),c.tg,c.col,optOf(c).guest,optOf(c).like,optOf(c).likeDetail].some(v => (v||"").includes(q)));
   /* 정렬: 신규 손님 있는 옷 먼저 > 장르 순서 > 원래 순서 */
   const catOrder = Object.fromEntries(cats.map((k,i) => [k,i]));
@@ -1881,7 +1888,7 @@ function viewClo(){
     </div>`; })()}
     <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체</button>${(() => { const on = rec.length > 0; return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
-    ${legendRow(rows.length)}
+    ${legendRow(cloCnt)}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
       /* 모든 옷 체크(제제 2026-12-02): 일반 옷도 완료 체크 칸. 보기 구분(옵션기준/전체기준, 추천 종류)은 그대로 */
       const tr = true, d = cloDone(c), bdg = cloBadgeData(c), opened = S.cloOpen===c.id && bdg.length > 0;
