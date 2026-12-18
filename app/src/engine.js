@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,cloSort:S.cloSort, needPick:S.needPick,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,cloSort:S.cloSort, needPick:S.needPick, pickAllOnce:S.pickAllOnce,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.60";
+const APP_VER = "1.0.61";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1203,13 +1203,14 @@ async function toggleFcDone(oi){
   if (on) rec.doneRun = RUN; else delete rec.doneRun;
   let rw = applyFcReward(oi, on);
   /* 마지막 패션 체크(20)를 완료하는 순간(제제 2026-12-17): 의류 목록을 특수옵션 옷만 보이게(특수옵션 [전체]를 누른 것과 같게, 다른 줄에서 고른 것은 풂) 하고, 특수옵션 자동을 수동으로 */
+  /* 정정(제제 2026-12-18): 특수옵션만이 아니라 장르·옷본·재료·옵션·특수옵션 전부 체크 + 액세서리도 보이게 */
   const last = on && oi + 1 === FC_MAX;
-  if (last){ S.cloCat = []; S.cloPat = []; S.cloMat = []; S.cloOpt = [...SP_OPTS]; if (!S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, opt:true}; S.spOut = null; S.spAuto = false; remember(); }
+  if (last){ S.spOut = null; S.spAuto = false; S.pickAllOnce = 3; const cur = S.cloKind || []; if (!cur.includes("액세서리")) S.cloKind = [...(cur.length ? cur : ["전체 옷"]), "액세서리"]; pickAllRows(); remember(); saveCloView(); }
   /* 완료하면 시설 탭에서 골라 둔 그 패션 체크를 빼고 번호판을 접는다(제제 2026-11-18) */
   /* 완료하면 다음 번호(아직 안 한 것)를 골라 둠(제제 2026-11-19) */
   if (on && (S.facFcSel || []).includes(oi + 1)){ let nx = null; for (let n = oi + 2; n <= FC_MAX; n++) if (!fcDone(n-1)){ nx = n; break; }
     S.facFcSel = [...S.facFcSel.filter(n => n !== oi + 1), ...(nx && !S.facFcSel.includes(nx) ? [nx] : [])]; remember(); }  /* 목록(1~20)은 접지 않음(제제 2026-11-19) */
-  S.chkscore = {...S.chkscore, [oi]:rec}; render(); toast(last ? `패션 체크 ${oi+1} 완료 · ★전체 · 수동` : on ? `패션 체크 ${oi+1} 완료${rw ? ` · 의류 필터에 ${rw} 선택` : ""}` : `패션 체크 ${oi+1} 완료 취소${rw ? ` · ${rw} 선택 해제` : ""}`, on ? () => { if (fcDone(oi)) toggleFcDone(oi); } : null);
+  S.chkscore = {...S.chkscore, [oi]:rec}; render(); toast(last ? `패션 체크 ${oi+1} 완료 · 옵션 전체 · ★수동` : on ? `패션 체크 ${oi+1} 완료${rw ? ` · 의류 필터에 ${rw} 선택` : ""}` : `패션 체크 ${oi+1} 완료 취소${rw ? ` · ${rw} 선택 해제` : ""}`, on ? () => { if (fcDone(oi)) toggleFcDone(oi); } : null);
   if (on && rw) goCloSoon(() => fcDone(oi)); else clearTimeout(goCloT);
   if (db) try{ await writeSerial(`chkscore/k${oi}`, {...rec, t:Date.now(), by:"app"}); }catch(e){ showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
 }
@@ -1240,6 +1241,11 @@ function fcExtraList(){
 /* 조건 줄이기(제제 2026-12-18): "큐트한 취미 계열" → [큐트][취미], "어른스러운 오락/서비스 계열" → [어른][오락/서비스]. "계열"이 없는 말(자랑하는 시설 등)은 그대로 */
 const fcShort = t => { t = String(t || "").trim(); if (!t) return []; if (!/계열/.test(t)) return [t];
   return t.replace(/\s*계열/g, "").split(/\s+/).map(w => w.replace(/(스러운|한)$/, "")).filter(Boolean); };
+/* 의류 탭의 네 줄을 전부 고른 상태로(잠긴 칸 제외) + 특수옵션 전부. 줄 목록(S.rowAvail)은 의류 탭을 한 번 그려야 생기므로, 없으면 다음에 그릴 때 한다 */
+function pickAllRows(){ if (!S.rowAvail?.opt?.length) return false;
+  S.cloCat = rowAllList("cat"); S.cloPat = rowAllList("pat"); S.cloMat = rowAllList("mat"); S.cloOpt = [...rowAllList("opt"), ...SP_OPTS];
+  if (!S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, cat:true, pat:true, mat:true, opt:true};
+  return true; }
 function fcInfoCard(oi){
   const c = DATA.checks[oi]; if (!c) return "";
   const main = checkMain(oi), alt = checkAlt(oi), n = main.filter(facDone).length;
@@ -1793,6 +1799,8 @@ function viewClo(){
   S.spAvail = opts.map(([k]) => k).filter(k => SP_OPTS.includes(k));
   S.rowAvail = {cat: cats.filter(k => k!=="전체"), pat: pats.map(([k]) => k), mat: mats.map(([k]) => k), opt: opts.map(([k]) => k)};
   const rankStep = nextRankStep(S.rowAvail); S.nextTgt = nextTargets(rankStep, S.rowAvail); S.chipRk = buildChipRk();
+  /* 줄 목록은 앞 줄 선택에 따라 달라지므로(장르 → 옷본 → 재료 → 옵션) 몇 번 다시 그리며 전부 고른다 */
+  if (S.pickAllOnce > 0 && pickAllRows()){ S.pickAllOnce = (+S.pickAllOnce || 1) - 1; remember(); return viewClo(); }
   /* 전부 골랐는지: 장르 전부, 옷본은 액세서리 빼고, 재료, 옵션은 특수옵션 빼고('없음'은 안 골라도 됨) */
   const needAll = (key, cur, skip) => { const av = (S.rowAvail[key] || []).filter(k => k!=="없음" && !skip(k)); return av.length > 0 && av.every(k => cur.includes(k)); };
   const allPicked = needAll("cat", S.cloCat, () => false) && needAll("pat", S.cloPat, k => k==="액세서리") && needAll("mat", S.cloMat, () => false) && needAll("opt", S.cloOpt, k => SP_OPTS.includes(k));
