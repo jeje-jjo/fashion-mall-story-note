@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.35";
+const APP_VER = "1.0.36";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1691,6 +1691,9 @@ function cloNeedBlock(c){
 const RANK_MAX = 10;
 const curRank = () => { const v = S.now?.rank; return v === 0 || v ? +v : null; };
 const gRank = siteRank => siteRank - 1;
+/* 그 랭크 단계에 열리는 옵션(스터디 항목 중 옵션 줄에 있는 것). rkOptRaw는 스터디 항목 원래 글자 */
+const rkOptRaw = st => (st?.studyItems || []).filter(v => { const t = nextTargets({studyItems:[v]}, S.rowAvail || {}); return t.opt.length > 0; });
+const rkOpts = st => nextTargets({studyItems: st?.studyItems || []}, S.rowAvail || {}).opt;
 function nextRankStep(avail){
   const steps = (DATA.rankPlan || []).filter(p => p.rank != null).sort((a,b) => a.rank - b.rank), R = curRank(), opened = S.cloCat || [];
   let list;
@@ -1898,7 +1901,8 @@ function viewClo(){
     ${rows.length>200?`<div class="empty" style="padding:12px">200벌까지 보여요. 검색으로 좁혀 주세요.</div>`:""}
     <div class="optcnt-sub">${cntBox}</div>
   </section>
-  ${/* 랭크 안내는 목록 아래 따로(제제 2026-11-27). '다음에 만들 옷' 카드는 안 써서 없앰 */ rankStep ? `<section class="card rankcard"><div class="ranknext"><button type="button" class="rn-k" data-act="quick" data-q="rank" title="현재 랭크 고르기">${curRank()!=null?`현재 ${curRank()} · `:""}다음 랭크 ${gRank(rankStep.rank)} <span class="rn-tri" aria-hidden="true">▾</span></button><span class="rn-v">배틀 ${esc(rankStep.battle)} → ${esc(rankStep.char)} → <b>${esc(rankStep.genre)}</b>${rankStep.base?` · 옷본 <b>${esc(rankStep.base)}</b>`:""}${rankStep.study?` · 스터디 ${esc(rankStep.study)}${rankStep.studyItems?.length?`(<b>${rankStep.studyItems.map(esc).join("·")}</b>)`:""}`:""}</span><span class="rn-h">'다음' 점선 칩이 다음에 열리는 것 · 모두 고르면 다음 단계</span></div>${/* 다음 랭크 조건(제제 2026-12-10): 사이트 랭크 표의 조건만 아래 줄에 */ rankStep.cond && rankStep.cond !== "—" ? `<button type="button" class="rn-cond rn-condbtn" data-act="rncond" aria-expanded="${!!S.rnCondAll}" title="누르면 전체 랭크 조건"><span class="rn-ck">랭크 ${gRank(rankStep.rank)} 조건</span>${rnCondChips(rankStep.cond)}<span class="rn-tri" aria-hidden="true">${S.rnCondAll ? "▴" : "▾"}</span></button>${S.rnCondAll ? `<div class="rn-all">${(DATA.rankPlan || []).filter(p => p.rank != null && p.cond && p.cond !== "—").sort((a, b) => a.rank - b.rank).map(p => { const k = gRank(p.rank), cur = k === curRank(); return `<div class="rn-ar ${cur ? "cur" : ""} ${curRank() != null && k < curRank() ? "past" : ""}"><span class="rn-ak">${k}${cur ? `<em>현재</em>` : ""}</span><span class="rn-av">${p.genre ? `<span class="rn-u">${esc(p.genre)}</span>` : ""}${p.base ? `<span class="rn-u rn-ub">${esc(p.base)}</span>` : ""}${rnCondChips(p.cond)}</span></div>`; }).join("")}</div>` : ""}` : ""}</section>` : ""}`;
+  ${/* 랭크 안내는 목록 아래 따로(제제 2026-11-27). '다음에 만들 옷' 카드는 안 써서 없앰 */ rankStep ? `<section class="card rankcard"><div class="ranknext"><button type="button" class="rn-k" data-act="quick" data-q="rank" title="현재 랭크 고르기">${curRank()!=null?`현재 ${curRank()} · `:""}다음 랭크 ${gRank(rankStep.rank)} <span class="rn-tri" aria-hidden="true">▾</span></button><span class="rn-v">배틀 ${esc(rankStep.battle)} → ${esc(rankStep.char)} → <b>${esc(rankStep.genre)}</b>${/* 옷본 대신 그 랭크에 열리는 옵션(제제 2026-12-18). 스터디 괄호에는 옵션 말고 남은 것(재료)만 */ (() => { const op = rkOpts(rankStep), rest = (rankStep.studyItems || []).filter(v => !rkOptRaw(rankStep).includes(v));
+      return `${op.length ? ` · 옵션 <b>${op.map(esc).join("·")}</b>` : ""}${rankStep.study ? ` · 스터디 ${esc(rankStep.study)}${rest.length ? `(<b>${rest.map(esc).join("·")}</b>)` : ""}` : ""}`; })()}</span><span class="rn-h">'다음' 점선 칩이 다음에 열리는 것 · 모두 고르면 다음 단계</span></div>${/* 다음 랭크 조건(제제 2026-12-10): 사이트 랭크 표의 조건만 아래 줄에 */ rankStep.cond && rankStep.cond !== "—" ? `<button type="button" class="rn-cond rn-condbtn" data-act="rncond" aria-expanded="${!!S.rnCondAll}" title="누르면 전체 랭크 조건"><span class="rn-ck">랭크 ${gRank(rankStep.rank)} 조건</span>${rnCondChips(rankStep.cond)}<span class="rn-tri" aria-hidden="true">${S.rnCondAll ? "▴" : "▾"}</span></button>${S.rnCondAll ? `<div class="rn-all">${(DATA.rankPlan || []).filter(p => p.rank != null && p.cond && p.cond !== "—").sort((a, b) => a.rank - b.rank).map(p => { const k = gRank(p.rank), cur = k === curRank(); return `<div class="rn-ar ${cur ? "cur" : ""} ${curRank() != null && k < curRank() ? "past" : ""}"><span class="rn-ak">${k}${cur ? `<em>현재</em>` : ""}</span><span class="rn-av">${p.genre ? `<span class="rn-u">${esc(p.genre)}</span>` : ""}${rkOpts(p).map(o => `<span class="rn-u rn-ub">${esc(o)}</span>`).join("")}${rnCondChips(p.cond)}</span></div>`; }).join("")}</div>` : ""}` : ""}</section>` : ""}`;
 }
 
 /* 코디 요청 수정: 제목이 바뀐 경우(새 제목 저장) / 잘못된 정보(표시만, 노트 전용). coordfix/k{id} */
