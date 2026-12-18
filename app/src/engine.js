@@ -110,7 +110,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,cloSort:S.cloSort,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.48";
+const APP_VER = "1.0.49";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -748,7 +748,14 @@ const guestHasReq = nm => { const sig = JSON.stringify(S.people || {}); if (!req
   return reqPeople.has(String(nm || "").replace(/\s*\(.*\)\s*$/, "").trim()); };
 /* 아이콘 설명은 버튼 하나로 접고, 누르면 떠 있는 설명(제제 2026-12-17: 패드에서 줄이 길다). 옷 개수 · [아이콘 설명] · 장르 색 보기 */
 const LEGEND_ITEMS = [["guest", "신규 손님(요청 있음)"], ["guestn", "신규 손님(요청 없음)"], ["unlock", "시설 잠금 해제"], ["req", "손님 요청"], ["mq", "전투 마네킹"], ["sp", "특수옵션"]];
-const legendRow = ([todo, done, cur]) => `<div class="legend bilegend"><span class="clo-n">미완료 <b>${cur}</b>${cur !== todo ? `<i class="clo-all" title="안 고른 특수옵션까지 치면">(${todo})</i>` : ""} <i class="clo-sl">/</i> 완료 <b>${done}</b></span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+/* 의류 정렬 기준(제제 2026-12-18). 화면의 순서 = 견주는 순서 */
+const CLO_SORT = [["tier","묶음(추가옵션·손님 요청·즐겨찾기 먼저)"],["sp","특수옵션 먼저"],["badge","아이콘(신규 손님·해금 먼저)"],["genre","장르 순서"],["pop","인기 높은 순"],["id","번호 순"],["name","이름 순"]];
+const CLO_SORT_DEF = CLO_SORT.map(x => x[0]);
+const cloSortKeys = () => { const L = (Array.isArray(S.cloSort) ? S.cloSort : []).filter((k, i, a) => CLO_SORT_DEF.includes(k) && a.indexOf(k) === i); return [...L, ...CLO_SORT_DEF.filter(k => !L.includes(k))]; };
+const SORT_IC = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 13V3M2.5 5l2-2 2 2M11.5 3v10M9.5 11l2 2 2-2"/></svg>`;
+const sortBtn = () => { const ks = cloSortKeys(), mod = ks.join() !== CLO_SORT_DEF.join();
+  return `<span class="lg-w srt-w"><button type="button" class="chip sm lg-btn srt-btn ${S.sortOpen || mod ? "on" : ""}" data-act="sortpop" aria-expanded="${!!S.sortOpen}" aria-label="정렬 순서" title="정렬 순서">${SORT_IC}</button>${S.sortOpen ? `<div class="lg-pop srt-pop" role="dialog" aria-label="정렬 순서"><div class="srt-h"><b>정렬 순서</b><button type="button" class="chip sm" data-act="sortreset" ${mod ? "" : "disabled"}>초기화</button></div>${ks.map((k, i) => `<div class="srt-r"><span class="srt-i">${i + 1}</span><span class="srt-l">${CLO_SORT.find(x => x[0] === k)[1]}</span><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="-1" aria-label="위로" ${i ? "" : "disabled"}>▲</button><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="1" aria-label="아래로" ${i < ks.length - 1 ? "" : "disabled"}>▼</button></div>`).join("")}</div>` : ""}</span>`; };
+const legendRow = ([todo, done, cur]) => `<div class="legend bilegend"><span class="clo-n">미완료 <b>${cur}</b>${cur !== todo ? `<i class="clo-all" title="안 고른 특수옵션까지 치면">(${todo})</i>` : ""} <i class="clo-sl">/</i> 완료 <b>${done}</b></span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span>${sortBtn()}<button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
 /* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
 function cloBadgeData(c){
   const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;
@@ -1799,11 +1806,12 @@ function viewClo(){
 /* 묶음 안 순서(제제 2026-12-04): 아이콘 순서 그대로 신규 손님 → 시설 잠금 해제 → 손님 요청 → 전투 마네킹 → 일반.
      특수옵션을 여러 개 골라도 이 순서가 먼저고(전에는 붙은 표시 '개수'가 많은 순이라 어긋났음), 그다음 특수옵션별 → 장르 → 번호 */
   const bRank = new Map(rows.map(c => { const ks = cloBadgeData(c).map(x => x[0]); return [c.id, ks.includes("guest") ? 0 : ks.includes("guestn") ? 0.5 /* 코디 요청 있는 손님 먼저(제제 2026-12-16) */ : ks.includes("unlock") ? 1 : ks.includes("req") ? 2 : ks.includes("mq") ? 3 : 4]; }));
-  rows = [...rows].sort((a,b) => (tier(a) - tier(b)) || (isSp(b) - isSp(a))
-    || (bRank.get(a.id) - bRank.get(b.id))
-    || (isSp(a) ? (SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o)) : (catOrder[a.c]-catOrder[b.c]))
-    || ((+b.site?.pop || 0) - (+a.site?.pop || 0))  /* 같은 묶음·장르 안에서는 기본 인기 높은 옷 먼저(제제 2026-12-16) */
-    || a.id-b.id);
+  /* 정렬 기준을 직접 순서대로(제제 2026-12-18): 위에 있는 기준부터 견주고, 같으면 다음 기준으로. 기본 순서는 CLO_SORT_DEF */
+  const SORTF = { tier: (a, b) => tier(a) - tier(b), sp: (a, b) => isSp(b) - isSp(a), badge: (a, b) => bRank.get(a.id) - bRank.get(b.id),
+    genre: (a, b) => isSp(a) && isSp(b) ? SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o) : catOrder[a.c] - catOrder[b.c],
+    pop: (a, b) => (+b.site?.pop || 0) - (+a.site?.pop || 0)  /* 기본 인기 높은 옷 먼저(제제 2026-12-16) */, id: (a, b) => a.id - b.id, name: (a, b) => cloName(a).localeCompare(cloName(b), "ko") };
+  const sortKeys = cloSortKeys();
+  rows = [...rows].sort((a, b) => { for (const k of sortKeys){ const v = SORTF[k](a, b); if (v) return v; } return a.id - b.id; });
   /* 전투 리스트: 다른 조건은 그대로 두고 목록만 바꿔 보여 줌. 장르가 같은 옷 + 이 전투로 추천한 옷, 추천 → 맞는 조건 많은 순 */
   const btOn = false;  /* 전투는 도구 > 자료 > 전투로 옮김(제제 2026-11-19) */
   const btCs = btOn ? bCond(S.cloBt) : [], btHits = c => btCs.filter(t => termHit(c, t)).length;
@@ -1887,7 +1895,7 @@ function viewClo(){
     <div class="filter-row">${rowHead("옵션","opt","copt",S.cloOpt)}${foldChips(optChips, S.cloOpt, "copt", "opt")}</div>
     ${spBlock(optChips, S.cloOpt) ? `<div class="filter-row sp-row">${spBlock(optChips, S.cloOpt)}</div>` : ""}
     </div>`; })()}
-    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체</button>${(() => { const on = rec.length > 0; return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div><div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
+    <div class="tools ctools toolsgap cloview-below"><div class="cloview">${(() => { const qo = !!(S.cloQOpen || S.cloQ.trim()); return `<button type="button" class="iconbtn cloq-btn ${qo?"on":""}" data-act="cloqopen" aria-expanded="${qo}" aria-label="${qo?"검색 닫기":"옷 검색"}" title="옷 검색">${ICON.search}</button>`; })()}${(S.cloQOpen || S.cloQ.trim()) ? (() => { return `<div class="pillseg ck-desk" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체 옷</button>${["추가옵션","손님 요청","즐겨찾기"].map(k => `<button type="button" class="${kinds.includes(k)?"on":""}" data-ckind="${k}" aria-pressed="${kinds.includes(k)}">${k}</button>`).join("")}</div><div class="pillseg ck-phone" role="group" aria-label="보기"><button type="button" class="${allOn?"on":""}" aria-pressed="${allOn}" data-cst="전체 옷">전체</button>${(() => { const on = rec.length > 0; return `<button type="button" class="${on?"on":""}" data-ckall="1" aria-pressed="${on}">추천</button>`; })()}</div><div class="pillseg ck-acc" role="group" aria-label="액세서리"><button type="button" class="${kinds.includes("액세서리")?"on":""}" data-ckind="액세서리" aria-pressed="${kinds.includes("액세서리")}">액세서리</button></div>`; })() : ""}<div class="pillseg" role="group" aria-label="완료 상태">${["미완료","완료","전체"].map(k => `<button type="button" class="${S.cloSt===k?"on":""}" data-cst="${k}" aria-pressed="${S.cloSt===k}">${k}</button>`).join("")}</div></div>${S.cloQOpen || S.cloQ.trim() ? `<input class="search" id="cloQ" placeholder="옷 이름, 옵션, 인물 검색" value="${esc(S.cloQ)}" aria-label="옷 검색">` : ""}</div>
 
     ${legendRow(cloCnt)}
     <div class="list" id="clothesList" tabindex="-1">${shown.length ? shown.map(c => {
@@ -4465,7 +4473,10 @@ document.addEventListener("click", e => {
   if (d.uphl !== undefined){ S.upHl = S.upHl===+d.uphl ? null : +d.uphl; render(); return; }
   if (d.fcrm){ const [key, id] = d.fcrm.split("|"); const oi = +S.sheet.id; const cur = S.fcDraft[oi] || {main:checkMain(oi).map(f=>f.id), alt:checkAlt(oi).map(f=>f.id)}; cur[key] = cur[key].filter(x => x!==+id); S.fcDraft = {...S.fcDraft, [oi]:cur}; render(); return; }
   if (d.fced){ S.fcEdit = {...S.fcEdit, [d.fced]: !S.fcEdit[d.fced]}; render(); return; }
-  if (d.act==="legendpop"){ S.legendOpen = !S.legendOpen; render(); return; }
+  if (d.act==="legendpop"){ S.legendOpen = !S.legendOpen; S.sortOpen = false; render(); return; }
+  if (d.act==="sortpop"){ S.sortOpen = !S.sortOpen; S.legendOpen = false; render(); return; }
+  if (d.act==="sortreset"){ S.cloSort = null; remember(); render(); return; }
+  if (d.act==="sortmv"){ const ks = cloSortKeys(), i = ks.indexOf(d.k), j = i + (+d.dir); if (i < 0 || j < 0 || j >= ks.length) return; [ks[i], ks[j]] = [ks[j], ks[i]]; S.cloSort = ks; remember(); render(); return; }
   if (d.act==="golegend"){ S.tab="tool"; S.recSub="set"; S.homeLegend=true; remember(); render(); setTimeout(() => document.querySelector(".lgic")?.closest(".card")?.scrollIntoView({block:"start",behavior:"smooth"}), 50); return; }
   if (d.act==="hrc"){ S.homeRc = !S.homeRc; render(); return; }
   if (d.act==="hlegend"){ S.homeLegend = !S.homeLegend; render(); return; }
@@ -4598,7 +4609,7 @@ document.addEventListener("click", e => {
   if (d.act==="spfold"){ S.spFold = !S.spFold; remember(); render(); return; }
   if (d.act==="spauto"){ S.spAuto = !S.spAuto; remember(); render(); toast(S.spAuto ? "자동: 경로에서 체크된 수만큼 만들면 선택이 풀려요" : "수동: 특수옵션 선택은 직접 풀어요"); return; }
   /* 의류 검색은 돋보기를 눌러야 열림(제제 2026-11-19). 닫으면 검색어도 지움 */
-  if (d.act==="cloqopen"){ const open = !(S.cloQOpen || S.cloQ.trim()); S.cloQOpen = open; if (!open) S.cloQ = ""; render(); if (open) $("#cloQ")?.focus(); return; }
+  if (d.act==="cloqopen"){ const open = !(S.cloQOpen || S.cloQ.trim()); S.cloQOpen = open; if (!open){ S.cloQ = ""; /* 보기 묶음이 같이 숨으니 전체 옷으로 */ if (!(S.cloKind || []).includes("전체 옷") || (S.cloKind || []).length > 1){ S.cloKind = ["전체 옷"]; remember(); saveCloView(); } } render(); if (open) $("#cloQ")?.focus(); return; }
   if (d.act==="allpickshow"){ S.cloAllShow = !S.cloAllShow; remember(); render(); return; }
   if (d.act==="csp"){ S.cloSp = !S.cloSp; remember(); render(); return; }
   if (d.oclo){ S.cloOpen = S.cloOpen===+d.oclo ? null : +d.oclo; render(); return; }
@@ -4994,4 +5005,4 @@ async function clickLogDownload(){
 export {};
 
 /* 아이콘 설명: 바깥을 누르면 닫힘 */
-document.addEventListener("click", e => { if (S.legendOpen && !e.target.closest?.(".lg-w")){ S.legendOpen = false; render(); } }, true);
+document.addEventListener("click", e => { if (S.legendOpen && !e.target.closest?.(".lg-w")){ S.legendOpen = false; render(); } if (S.sortOpen && !e.target.closest?.(".srt-w")){ S.sortOpen = false; render(); } }, true);

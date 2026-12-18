@@ -1209,3 +1209,22 @@ html[data-btnst="round"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .pil
 html[data-btnst="square"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .pill, .npill) { border-radius: 2px !important; }
 html[data-btnst="line"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .npill):not(.sm):not(.lg-btn) { border-radius: 0 !important; background: transparent !important; border-top-color: transparent !important; border-left-color: transparent !important; border-right-color: transparent !important; box-shadow: none !important; }
 html[data-btnst="line"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.chip, .npill):not(.sm):not(.lg-btn):is(.on, [aria-pressed="true"]) { border-bottom-width: 2px !important; border-bottom-color: var(--v-on-ink, var(--blue-ink, var(--blue))) !important; color: var(--fg) !important; font-weight: 700; }
+
+/* 의류 목록 옷 그림: 테두리에 닿지 않게 안쪽 여백(제제 2026-12-18) */
+html:not(#_):not(#_):not(#_) #clothesList .row .t .li-img { padding: 3px; box-sizing: border-box; }
+/* 정렬 순서 버튼·팝업(아이콘 설명 버튼 옆) */
+html:not(#_):not(#_):not(#_) .srt-w { margin-left: 4px; }
+html:not(#_):not(#_):not(#_) .srt-btn { padding: 0 6px !important; min-width: 0; }
+html:not(#_):not(#_):not(#_):not(#_) .bilegend { position: relative; }
+html:not(#_):not(#_):not(#_):not(#_) .bilegend .srt-w { position: static; }
+html:not(#_):not(#_):not(#_):not(#_) .bilegend .srt-pop { left: 0; right: auto; width: min(290px, 100%); min-width: 0; box-sizing: border-box; display: grid; gap: 4px; }
+html:not(#_):not(#_):not(#_):not(#_) .bilegend .srt-pop .srt-l { white-space: normal; line-height: 1.25; }
+html:not(#_):not(#_):not(#_) .srt-pop .srt-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+html:not(#_):not(#_):not(#_) .srt-pop .srt-r { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+html:not(#_):not(#_):not(#_) .srt-pop .srt-i { width: 14px; color: var(--fg3); text-align: right; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#_):not(#_) .srt-pop .srt-l { flex: 1; min-width: 0; color: var(--fg); }
+html:not(#_):not(#_):not(#_) .srt-pop .chip.sm { height: 22px !important; min-width: 24px; padding: 0 5px; font-size: 9px; }
+html:not(#_):not(#_):not(#_) .srt-pop .chip.sm[disabled] { opacity: .3; }
+/* 10~13: 필요한 옵션의 고른 칸은 박음질(점선) 대신 옅게 채운 각진 칸 */
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .needopt .npill.on { border: 1px solid color-mix(in srgb, var(--blue) 38%, var(--line)) !important; background: color-mix(in srgb, var(--blue) 12%, var(--card)) !important; }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .needopt .npill { border-radius: var(--v-rs); }
