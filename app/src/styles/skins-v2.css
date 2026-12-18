@@ -1142,3 +1142,34 @@ html[data-skin="dusk"]:not(#_):not(#_):not(#_) {
 .preview-dusk .mini-panel { background: #d9d3cc; border: 0; border-radius: 8px; }
 .preview-dusk .mini-panel i { background: color-mix(in srgb, var(--blue) 28%, #d9d3cc); border-radius: 2px; }
 .preview-dusk .mini-lines i { background: #bdb6ae; }
+
+/* ---------- 10~13 배치 바꾸기(제제 2026-12-18: "요소들 위치 다 바뀌어도 돼, 없어지지만 않으면") ----------
+   10 안개: 휴대폰에서 아래 탭을 왼쪽 세로 줄로(왼손 엄지) + 목록은 조각
+   11 크라프트: 장르·옷본·재료·옵션 칩을 한 줄로 밀어 보기 + 옷 그림을 크게 왼쪽에
+   12 흐린 날: 옷 목록을 카드 격자로(그림이 위, 이름이 아래)
+   13 저녁빛: 휴대폰에서 탭을 화면 위로 */
+@media (max-width: 739px) {
+  html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) body { padding-left: calc(56px + env(safe-area-inset-left, 0px)) !important; padding-bottom: 28px !important; }
+  html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs { left: 0 !important; right: auto !important; top: 0 !important; bottom: 0 !important; width: calc(48px + env(safe-area-inset-left, 0px)); height: auto !important; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important; border: 0 !important; border-right: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; display: flex; align-items: center; }
+  html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs .in { display: grid !important; grid-template-columns: 1fr !important; gap: 8px; width: 100%; max-width: none; padding: 0 3px !important; }
+  html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs button { padding: 8px 0 6px !important; border-radius: 12px !important; min-width: 0; }
+  html[data-skin="fog"]:not(#_):not(#_):not(#_):not(#_) nav.tabs button > span:not(.tic) { font-size: 9px; white-space: nowrap; }
+  html[data-skin="dusk"]:not(#_):not(#_):not(#_):not(#_) body { padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important; padding-bottom: 28px !important; }
+  html[data-skin="dusk"]:not(#_):not(#_):not(#_):not(#_) nav.tabs { top: 0 !important; bottom: auto !important; padding-top: env(safe-area-inset-top, 0px) !important; padding-bottom: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; }
+}
+html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) .filter-grid .chips.cfoldchips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) .filter-grid .chips.cfoldchips::-webkit-scrollbar { display: none; }
+html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) .filter-grid .chips.cfoldchips > * { flex: none; }
+html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .body { position: relative; padding-left: 50px; min-height: 44px; }
+html[data-skin="kraft"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .t .li-img { position: absolute; left: 0; top: 50%; translate: 0 -50%; width: 42px; height: 42px; border-radius: 4px; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList > div { border: 1px solid var(--line); border-radius: 10px; background: var(--v-inset); min-width: 0; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList > :is(.open, .empty) { grid-column: 1 / -1; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row { flex-direction: column; align-items: stretch; position: relative; padding: 12px 6px 8px; border: 0; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row > button:first-child { position: absolute; left: 0; top: 0; z-index: 1; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .row-acts { position: absolute; right: 4px; top: 7px; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .body { width: 100%; text-align: center; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .body .t { flex-direction: column; align-items: center; gap: 3px; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .t .li-img { width: 56px; height: 56px; margin: 0 0 2px; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .t .n { white-space: normal; text-align: center; }
+html[data-skin="slate"]:not(#_):not(#_):not(#_):not(#_) #clothesList .row .body .s { justify-content: center; flex-wrap: wrap; margin-top: 4px; }
