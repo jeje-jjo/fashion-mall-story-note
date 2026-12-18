@@ -1243,3 +1243,14 @@ html:not(#_):not(#_):not(#_):not(#_) #facQ { font-size: 12px; }
 html:not(#_):not(#_):not(#_):not(#_) .pgc-cmp .chip.sm { height: 21px !important; min-height: 0 !important; min-width: 0; padding: 0 6px !important; font-size: 10.5px; gap: 4px; }
 html:not(#_):not(#_):not(#_):not(#_) .pgc-cmp .chip.sm svg { width: 12px; }
 html:not(#_):not(#_):not(#_):not(#_) .pgc-cmp { gap: 4px; }
+
+/* 필요한 옵션 임시 체크(제제 2026-12-18): 누른 칸은 강조색으로 꽉 채움 */
+html:not(#_):not(#_):not(#_):not(#_) .needopt button.npill { font-family: inherit; cursor: pointer; margin: 0; -webkit-tap-highlight-color: transparent; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .needopt .npill.pk { background: var(--blue-ink, var(--blue)) !important; border: 1px solid var(--blue-ink, var(--blue)) !important; color: var(--card) !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .needopt .npill.pk b { color: var(--card) !important; }
+/* 10~13: 안 쓰는 옵션은 필요한 옵션보다 훨씬 옅게 */
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .needopt .npill.un { color: var(--fg3) !important; background: transparent !important; border: 1px dashed color-mix(in srgb, var(--line) 70%, transparent) !important; opacity: .6; }
+/* 10~13: 목표치 채움 노랑이 너무 튐(제제 2026-12-18) → 채도 낮춘 황토 */
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) { --rdy: light-dark(#9C8456, #B5A078); }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.goal-win.goal-rdy.on, .goal-rdytag) { background: color-mix(in srgb, var(--rdy) 16%, var(--card)); border-color: color-mix(in srgb, var(--rdy) 50%, var(--line)); }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) :is(.goal-acts .goal-win.goal-rdy.on, .goal-lg.rdy, .goal-cyc.s1 .c1, .goal-cyc.s2 .c1) { color: var(--rdy); }
