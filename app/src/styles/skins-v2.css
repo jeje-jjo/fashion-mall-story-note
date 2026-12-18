@@ -1228,3 +1228,13 @@ html:not(#_):not(#_):not(#_) .srt-pop .chip.sm[disabled] { opacity: .3; }
 /* 10~13: 필요한 옵션의 고른 칸은 박음질(점선) 대신 옅게 채운 각진 칸 */
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .needopt .npill.on { border: 1px solid color-mix(in srgb, var(--blue) 38%, var(--line)) !important; background: color-mix(in srgb, var(--blue) 12%, var(--card)) !important; }
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .needopt .npill { border-radius: var(--v-rs); }
+
+/* 시설 목록 글씨 줄이기(제제 2026-12-18): 위쪽 정렬 줄(12px)보다 목록 제목·항목 칩·안내 줄이 커 보였음 */
+html:not(#_):not(#_):not(#_):not(#_) .list .row .body[data-ofac] .n { font-size: 12px; }
+html:not(#_):not(#_):not(#_):not(#_) .list .row:has(.body[data-ofac]) { min-height: 0; padding-top: 7px; padding-bottom: 3px; }
+html:not(#_):not(#_):not(#_):not(#_) .rowpills .pill { font-size: 11px; min-height: 0; height: 25px; padding: 0 8px; }
+html:not(#_):not(#_):not(#_):not(#_) .rowpills { gap: 4px; padding-bottom: 8px; }
+html:not(#_):not(#_):not(#_):not(#_) .facview-below ~ .filterline { font-size: 11px; }
+html:not(#_):not(#_):not(#_):not(#_) .bulkput { font-size: 11.5px; padding: 6px 10px; }
+html:not(#_):not(#_):not(#_):not(#_) .bulkput .btn.sm { font-size: 11px; min-height: 0; height: 26px; padding: 0 10px; }
+html:not(#_):not(#_):not(#_):not(#_) #facQ { font-size: 12px; }
