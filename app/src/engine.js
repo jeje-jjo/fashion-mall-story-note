@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.38";
+const APP_VER = "1.0.39";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1778,15 +1778,13 @@ function viewClo(){
   const needAll = (key, cur, skip) => { const av = (S.rowAvail[key] || []).filter(k => k!=="없음" && !skip(k)); return av.length > 0 && av.every(k => cur.includes(k)); };
   const allPicked = needAll("cat", S.cloCat, () => false) && needAll("pat", S.cloPat, k => k==="액세서리") && needAll("mat", S.cloMat, () => false) && needAll("opt", S.cloOpt, k => SP_OPTS.includes(k));
   const optChips = [["전체","전체 옵션",rows.length], ...opts.map(([k,v]) => [k, k, v])];
-  /* 전부 고른 상태(카드가 접힘)는 '전체'로 본다(제제 2026-12-18): 안 골라도 되는 '없음'(재료·옵션) 옷도 다 보이게.
-     특수옵션은 다른 줄과 같은 규칙: 하나도 안 골랐으면 전부, 골랐으면 고른 것만 */
-  if (allPicked){ const spSel = S.cloOpt.filter(k => SP_OPTS.includes(k));
-    rows = DATA.clo.filter(c => base(c) && (!S.cloSp || isSp(c)) && (!SP_OPTS.includes(c.o) || !spSel.length || spSel.includes(c.o))); }
-  else if (S.cloOpt.length) rows = rows.filter(c => S.cloOpt.includes(optName(c)));
+  /* 전부 고른 상태(카드가 접힘)에서도 목록은 고른 것만(특수옵션을 안 골랐으면 특수옵션 옷은 안 보임). 개수만 전체 기준으로 센다(제제 2026-12-18 정정) */
+  const allRows = allPicked ? DATA.clo.filter(c => base(c) && (!S.cloSp || isSp(c))) : null;
+  if (S.cloOpt.length) rows = rows.filter(c => S.cloOpt.includes(optName(c)));
   const q = S.cloQ.trim();
   const qHit = c => [c.n,cloName(c),c.p,c.m,c.o,withNames(c.x),c.tg,c.col,optOf(c).guest,optOf(c).like,optOf(c).likeDetail].some(v => (v||"").includes(q));
-  /* 목록 위 개수(제제 2026-12-18): 지금 고른 것(검색 포함) 안에서 미완료·완료 수. 미완료/완료/전체 보기와 상관없이 둘 다 */
-  let cloCnt = (() => { const L = q ? rows.filter(qHit) : rows, d = L.filter(cloDone).length; return [L.length - d, d]; })();
+  /* 목록 위 개수(제제 2026-12-18): 지금 고른 것(검색 포함) 안에서 미완료·완료 수. 미완료/완료/전체 보기와 상관없이 둘 다. 전부 고른 상태면 특수옵션까지 다 고른 것으로 치고 센다 */
+  let cloCnt = (() => { const B = allRows || rows, L = q ? B.filter(qHit) : B, d = L.filter(cloDone).length; return [L.length - d, d]; })();
   if (S.cloSt==="미완료") rows = rows.filter(c => !cloDone(c));
   if (S.cloSt==="완료") rows = rows.filter(c => cloDone(c));
   if (q) rows = rows.filter(c => [c.n,cloName(c),c.p,c.m,c.o,withNames(c.x),c.tg,c.col,optOf(c).guest,optOf(c).like,optOf(c).likeDetail].some(v => (v||"").includes(q)));
