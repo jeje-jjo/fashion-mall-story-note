@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.47";
+const APP_VER = "1.0.48";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3656,7 +3656,9 @@ function viewProg(){
     return `<tr><th>${y}년<small>${k.split("-")[1]}월</small></th>${F.map(([f, , u]) => `<td>${v[f] ?? "-"}${v[f] != null ? u : ""}${b ? dv(v[f], b[f], u, false) : ""}</td>`).join("")}</tr>`; }).join("");
   const recent = keys.slice(-6).reverse().map(k => { const v = M[k], i = keys.indexOf(k), b = i ? M[keys[i-1]] : null, ch = b ? F.filter(([f]) => v[f] != null && b[f] != null && v[f] !== b[f]).map(([f, l, u]) => `${l} ${v[f] - b[f] > 0 ? "+" : ""}${v[f] - b[f]}${u}`) : [];
     const [yy, mm] = k.split("-"); return `<li><b>${yy}년 ${mm}월</b><span>${ch.length ? ch.join(" · ") : b ? "변화 없음" : "첫 기록"}</span></li>`; }).join("");
-  const chart = progChart(F, M, keys);
+  /* 그래프의 이번 달 점은 달 시작 때 기록이 아니라 지금 값으로(제제 2026-12-18: 체크하면 바로 그래프에 반영). 저장된 달 기록은 그대로 두고 그릴 때만 바꾼다 */
+  const ML = cur ? {...M, [cur]: {...(M[cur] || {}), ...now}} : M;
+  const chart = progChart(F, ML, Object.keys(ML).sort((a, b) => mOrd(a) - mOrd(b)));
   return `<section class="card prog">
     <div class="sec-h"><h2>지금 진행</h2><span>${g ? `${g.y}년 ${g.m || 4}월 · 진행 ${pct}%` : "날짜를 아직 안 정했어요"}</span></div>
     ${g ? `<div class="gd-bar"><span style="width:${pct}%"></span></div>` : ""}
