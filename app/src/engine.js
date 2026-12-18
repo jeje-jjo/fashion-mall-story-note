@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.53";
+const APP_VER = "1.0.54";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1237,6 +1237,9 @@ function fcExtraList(){
   return `<div class="btextra">${(DATA.checksExtra||[]).map(c => `<div class="fccard"><div class="fc-h"><span class="fcnum">${c.site?.id ?? ""}</span><b class="fc-n">${esc(c.name)}</b></div>${fcSiteLine(c.site)}</div>`).join("")}<div class="hint">모델 체크는 사이트에만 있어요(필요 시설 없음) · 출처: KairoHistory 패션 체크</div></div>`;
 }
 /* 패션 체크 정보 카드: 이름 옆에 수정·주석 아이콘, 아래는 요구·보상 태그 */
+/* 조건 줄이기(제제 2026-12-18): "큐트한 취미 계열" → [큐트][취미], "어른스러운 오락/서비스 계열" → [어른][오락/서비스]. "계열"이 없는 말(자랑하는 시설 등)은 그대로 */
+const fcShort = t => { t = String(t || "").trim(); if (!t) return []; if (!/계열/.test(t)) return [t];
+  return t.replace(/\s*계열/g, "").split(/\s+/).map(w => w.replace(/(스러운|한)$/, "")).filter(Boolean); };
 function fcInfoCard(oi){
   const c = DATA.checks[oi]; if (!c) return "";
   const main = checkMain(oi), alt = checkAlt(oi), n = main.filter(facDone).length;
@@ -1245,8 +1248,17 @@ function fcInfoCard(oi){
     <div class="fc-h"><span class="fcnum">${oi+1}</span><b class="fc-n">${esc(checkName(oi))}</b>
       ${hybrid()?`<button class="iconbtn act" data-sheet="fc|${oi}" aria-label="이름·기록 수정">${ICON.pen}</button>`:""}<button class="iconbtn act ${fcDone(oi)?"on":""}" data-fcdone="${oi}" aria-label="패션 체크 ${oi+1} ${fcDone(oi)?"완료 취소":"완료"}" aria-pressed="${fcDone(oi)}">${ICON.ok}</button>${hasNote?`<button class="iconbtn act ${noteOpen?"on":""}" data-act="fcnote" aria-label="주석 보기" aria-expanded="${noteOpen}">${ICON.note}</button>`:""}
       <span class="fc-c">${main.length?`${n} / ${main.length}`:"대상 없음"}</span></div>
-    <div class="fc-cols"><div class="check-overview">${factRows([["시설 조건",c.req],["코디 조건",(c.site?.req?.conds||[]).map(x => x.replace(/^[^:]+:\s*/, "")).join(" + ") || (c.site?.req ? "없음" : null)],["코디 점수",c.site?.req?.cv!=null ? nf0(c.site.req.cv) : null],["시설 점수",c.site?.req?.facN!=null ? nf0(c.site.req.facN) : null],["보상",String(c.reward||"").replace(/\s*[&+,·]\s*[\d,]+\s*(G|엔|원)\b/gi,"").replace(/^[\d,]+\s*(G|엔|원)$/i,"").trim() || null]])}</div></div>
-    ${scoreLine(oi) ? `<button type="button" class="linkbtn" data-fcrec="${oi}" aria-expanded="${S.fcRecOpen===oi}">${S.fcRecOpen===oi?"기록 접기":"기록 보기"}</button>${S.fcRecOpen===oi ? scoreLine(oi) : ""}` : ""}
+    ${(() => { /* 한 줄로(제제 2026-12-18): 시설 [조건] 점수 · 코디 [조건] 점수 · 보상. 조건은 "계열"·"~한"을 떼고 칸으로 */
+      const r = c.site?.req, tg = L => L.map(x => `<span class="fc-tg">${esc(x)}</span>`).join("");
+      const cond = (r?.conds || []).flatMap(x => fcShort(x.replace(/^[^:]+:\s*/, "")));
+      const rw = String(c.reward||"").replace(/\s*[&+,·]\s*[\d,?]+\s*(G|엔|원)\b/gi,"").replace(/^[\d,?]+\s*(G|엔|원)$/i,"").trim();
+      const it = [
+        (c.req || r?.facN != null) && `<span class="fc-it"><em>시설</em>${tg(fcShort(c.req))}${r?.facN != null ? `<b>${nf0(r.facN)}</b>` : ""}</span>`,
+        (cond.length || r?.cv != null) && `<span class="fc-it"><em>코디</em>${tg(cond)}${r?.cv != null ? `<b>${nf0(r.cv)}</b>` : ""}</span>`,
+        rw && `<span class="fc-it"><em>보상</em><b>${esc(rw)}</b></span>`,
+        scoreLine(oi) && `<button type="button" class="linkbtn" data-fcrec="${oi}" aria-expanded="${S.fcRecOpen===oi}">${S.fcRecOpen===oi?"기록 접기":"기록 보기"}</button>`].filter(Boolean);
+      return it.length ? `<div class="fc-line">${it.join("")}</div>` : ""; })()}
+    ${scoreLine(oi) && S.fcRecOpen===oi ? scoreLine(oi) : ""}
     ${noteOpen ? `${alt.length?`<div class="altline">대신 가능: ${alt.map(f => `<span class="${facDone(f)?"altdone":""}">${esc(facName(f))}${facDone(f)?" ✓":""}</span>`).join(" · ")}</div>`:""}${c.note?`<div class="note-bar" style="margin-top:8px">${esc(c.note)}</div>`:""}` : ""}
     ${!hybrid() ? fcEditForm(oi) : ""}
   </div>`;

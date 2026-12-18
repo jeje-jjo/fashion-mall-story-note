@@ -1275,3 +1275,11 @@ html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin=
   html:not(#_):not(#_):not(#_):not(#_) .comodal-b .request-entry button { font-size: 11px; }
   html:not(#_):not(#_):not(#_):not(#_) .comodal-b .req-got-h { margin: 2px 2px 0; }
 }
+
+/* 패션 체크 카드: 조건·점수·보상을 한 줄로(제제 2026-12-18) */
+html:not(#_):not(#_):not(#_):not(#_) .fccard .fc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: var(--fg); }
+html:not(#_):not(#_):not(#_):not(#_) .fccard .fc-line .fc-it { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+html:not(#_):not(#_):not(#_):not(#_) .fccard .fc-line em { font-style: normal; font-size: 10.5px; color: var(--fg3); }
+html:not(#_):not(#_):not(#_):not(#_) .fccard .fc-line b { font-weight: 700; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#_):not(#_):not(#_) .fccard .fc-line .fc-tg { padding: 0 5px; line-height: 17px; font-size: 10.5px; font-weight: 600; border: 1px solid var(--line); border-radius: var(--v-rs, 4px); background: color-mix(in srgb, var(--soft) 70%, var(--card)); color: var(--fg2); }
+html:not(#_):not(#_):not(#_):not(#_) .fccard .fc-line .linkbtn { margin: 0 0 0 auto; padding: 0; font-size: 11px; }
