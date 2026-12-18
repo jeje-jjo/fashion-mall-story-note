@@ -1298,3 +1298,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line .linkbtn { m
 }
 /* 10~13: 목표치 창의 "채움" 점원 칩(노랑)도 같은 황토로(제제 2026-12-18: 아직도 밝아) */
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .goal-st .chip.gready:not(.on) { border-color: color-mix(in srgb, var(--rdy) 45%, var(--line)); background: color-mix(in srgb, var(--rdy) 13%, var(--card)); }
+/* 10~13: 시설 줄의 40P(우선개량) 꼬리표가 눈부심(제제 2026-12-18) → 옅은 황토 */
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .tag.p40 { background: color-mix(in srgb, var(--rdy) 14%, var(--card)); color: color-mix(in srgb, var(--rdy) 75%, var(--fg)); border: 1px solid color-mix(in srgb, var(--rdy) 35%, var(--line)); }
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .tag.p40.on .p40ck { background: var(--rdy); border-color: var(--rdy); color: var(--card); }
