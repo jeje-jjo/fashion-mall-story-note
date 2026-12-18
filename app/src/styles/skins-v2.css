@@ -1301,3 +1301,9 @@ html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin=
 /* 10~13: 시설 줄의 40P(우선개량) 꼬리표가 눈부심(제제 2026-12-18) → 옅은 황토 */
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .tag.p40 { background: color-mix(in srgb, var(--rdy) 14%, var(--card)); color: color-mix(in srgb, var(--rdy) 75%, var(--fg)); border: 1px solid color-mix(in srgb, var(--rdy) 35%, var(--line)); }
 html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .tag.p40.on .p40ck { background: var(--rdy); border-color: var(--rdy); color: var(--card); }
+/* 패션 체크 한 줄: 필요 점수가 눈에 들어오게(제제 2026-12-18) → 강조색·크게 */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-line .fc-sc { font-size: 14.5px; font-weight: 800; color: var(--blue-ink, var(--blue)); margin-left: 2px; letter-spacing: -.01em; }
+@media (max-width: 739px) { html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-line .fc-sc { font-size: 13.5px; margin-left: 1px; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line { gap: 2px 5px; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line .fc-it { gap: 2px; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line .fc-tg { padding: 0 3px; } }
