@@ -1296,3 +1296,5 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line .linkbtn { m
   html:not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line .fc-tg { padding: 0 4px; font-size: 10px; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line em { font-size: 10px; }
 }
+/* 10~13: 목표치 창의 "채움" 점원 칩(노랑)도 같은 황토로(제제 2026-12-18: 아직도 밝아) */
+html:is([data-skin="fog"], [data-skin="kraft"], [data-skin="slate"], [data-skin="dusk"]):not(#_):not(#_):not(#_):not(#_) .goal-st .chip.gready:not(.on) { border-color: color-mix(in srgb, var(--rdy) 45%, var(--line)); background: color-mix(in srgb, var(--rdy) 13%, var(--card)); }
