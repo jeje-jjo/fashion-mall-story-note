@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.66";
+const APP_VER = "1.0.67";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -426,6 +426,7 @@ function toastAdd(t){ const m = $("#toastMsg"), last = [...m.querySelectorAll(".
 const spIc = () => `<i class="bi bi-sp spi" aria-label="특수옵션">${BI.sp}</i>`;
 /* 부가 알림은 글 대신 아이콘 하나씩(제제 2026-12-17): 칼 = 전투 세트 완료, 반짝 = 특수옵션 선택 자동 해제, 트로피 = 마네킹 완성, R = 랭크의 만든 옷 조건 */
 /* 랭크 아이콘도 다른 아이콘처럼 선 그림(제제 2026-12-17): 둥근 네모 안의 R */
+const EXAM_IC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6V16c1.4 1.4 3.3 2 5.5 2s4.1-.6 5.5-2v-4.4"/><path d="M21.5 9.5v5"/></svg>`;
 const RK_IC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.5 16.5v-9h3.2a2.6 2.6 0 0 1 0 5.2H9.5m3.4 0 2.3 3.8"/></svg>`;
 function toastIc(k, html, title){ const m = $("#toastMsg"); if (m.querySelector(`.toast-ic.ti-${k}`)) return; const e = document.createElement("i"); e.className = `toast-ic ti-${k}`; e.innerHTML = html; e.title = title; m.insertBefore(e, m.querySelector(".toast-rk")); }
 function toast(msg, undo){
@@ -866,6 +867,13 @@ function toggleClo(id, silent){
     let seen = {}; try { seen = JSON.parse(localStorage.getItem("fms-rkclo") || "{}"); } catch(e){}
     if (need && n >= need && !seen[key]){ try { localStorage.setItem("fms-rkclo", JSON.stringify({[key]: 1})); } catch(e){}
       const i = document.createElement("i"); $("#toast").classList.add("cheer"); i.className = "toast-ic toast-rk"; i.innerHTML = RK_IC; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
+  /* 자격시험 예고(제제 2026-12-22): 장르마다 옷(액세서리 제외) 10벌째에 중급, 20벌째에 고급 시험 → 9벌째·19벌째를 만든 순간 안내 끝에 시험 아이콘 하나.
+     장르·단계마다 한 번만(기기별 기억, 회차 기준). 이미 시험을 체크한 단계는 안 띄움 */
+  if (!silent && to && !isAcc(c) && c.site?.kind !== "액세서리"){ const g = c.c, n = DATA.clo.filter(k => k.c === g && cloDone(k) && !isAcc(k) && k.site?.kind !== "액세서리").length, lv = n === 9 ? "중" : n === 19 ? "상" : null;
+    if (lv && !examDone(g, lv)){ let seen = {}; try { seen = JSON.parse(localStorage.getItem("fms-examclo") || "{}"); } catch(e){}
+      if (seen.run !== RUN) seen = {run: RUN}; const key = `${g}:${lv}`;
+      if (!seen[key]){ seen[key] = 1; try { localStorage.setItem("fms-examclo", JSON.stringify(seen)); } catch(e){}
+        const i = document.createElement("i"); i.className = "toast-ic toast-exam"; i.innerHTML = EXAM_IC; i.title = `${g} 다음 옷이 ${n + 1}벌째 · 자격시험 ${lv === "중" ? "중급" : "고급"}`; $("#toastMsg").append(i); } } }
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
   /* 특수옵션을 [전체]로 다 골라 둔 동안에는 [옵션 해제]를 안 붙임(제제 2026-12-17: 막바지엔 전부 켜 놓고 봄) */
@@ -1668,14 +1676,24 @@ function setExam(k, on){ const cur = S.exams || []; if (on === cur.includes(k)) 
     render(); if (db) writeSerial(`${RUN}/ui/exams`, {done:S.exams, t:Date.now()}).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
 /* 자격시험 조건 저장: [저장] 버튼을 누를 때만, 그 장르의 중급·상급을 한꺼번에(제제 2026-11-27). 마지막 값 하나만 남김.
    적는 중인 값은 S.examDraft에 둬서 칸을 옮기거나 화면이 다시 그려져도 남음. 저장하면 칸은 비우고 '지난 값'으로 보임 */
-function commitExamReq(g){
+/* 도구 > 더 보기 > 자격시험(제제 2026-12-22): 기준 점수(파라미터/품질)를 고치는 곳. 빠른 보기 창은 체크·보기만 그대로.
+   칸에는 지금 값이 흐리게 보이고, 새 값을 적은 칸만 바뀜. 여기서 저장할 때는 시험 체크를 건드리지 않음. 체크 버튼도 같이 둬서 잘못 누른 체크를 고칠 수 있음 */
+function viewExamEdit(){
+  const G = EXAM_G(), R = S.examReq || {}, D = S.examDraft || {};
+  const inp = (g, lv, f, lb) => { const k = examKey(g, lv), cur = (R[k] || {})[f]; return `<label>${lb}<input class="field sm num exf" data-exreq="${esc(k)}" data-exf="${f}" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="${f === "p" ? "next" : "done"}" placeholder="${esc(cur || "-")}" value="${esc((D[k] || {})[f] || "")}" aria-label="${esc(g)} ${lv}급 ${lb}"></label>`; };
+  const line = (g, lv) => { const d = examDone(g, lv); return `<div class="exin"><button type="button" class="chip sm exbtn ${d ? "on" : ""}" data-exam="${esc(examKey(g, lv))}" aria-pressed="${d}">${d ? ICON.ok : ""}${lv}급</button>${inp(g, lv, "p", "파라미터")}<span class="exsep">/</span>${inp(g, lv, "q", "품질")}</div>`; };
+  return `<section class="card exedit"><div class="fhead" style="margin:0 0 8px"><span class="sublbl" style="margin:0">자격시험 기준 고치기</span><span class="hint">흐린 숫자 = 지금 값 · 바꿀 칸만 적고 저장</span></div>
+    <div class="exedit-g">${G.map(g => `<div class="exedit-c"><div class="exedit-h"><b>${esc(g)}</b><button type="button" class="chip sm" data-exsave="${esc(g)}" data-exnock="1">저장</button></div>${line(g, "중")}${line(g, "상")}</div>`).join("")}</div>
+    <div class="hint" style="margin-top:8px">기준 값은 회차와 상관없이 남아요. 중급·상급 버튼은 이번 회차 시험 체크예요.</div></section>`;
+}
+function commitExamReq(g, noCheck){
   const R = {...(S.examReq || {})}, dr = {...(S.examDraft || {})}, toCheck = []; let n = 0;
   ["중", "상"].forEach(lv => { const k = examKey(g, lv), d = dr[k]; if (!d) return; delete dr[k];
     const p = (d.p || "").trim(), q = (d.q || "").trim(); if (!p && !q) return;
     const cur = {...(R[k] || {})}; /* 두 값 다 최대 네 자리 숫자(제제 2026-11-27) */
     if (p) cur.p = p.replace(/\D/g, "") || p; if (q) cur.q = q.replace(/\D/g, "") || q; cur.t = Date.now(); R[k] = cur; n++;
     /* 파라미터·품질이 둘 다 있으면 그 급 시험도 체크(제제 2026-11-27) */
-    if (cur.p && cur.q) toCheck.push(k); });
+    if (cur.p && cur.q && !noCheck) toCheck.push(k); });
   S.examDraft = dr;
   if (!n){ toast("적은 값이 없어요"); render(); return; }
   S.examReq = R; const newly = toCheck.filter(k => !(S.exams || []).includes(k));
@@ -3624,7 +3642,7 @@ function viewRec(){
 
 /* ---------- 도구 탭(2026-11-06 개편): 콘테스트 · 계산기 · 자료 · 관리 · 화면 · 더 보기 ---------- */
 const TOOL_SUBS = [["prog","진행"],["contest","콘테스트"],["calc","계산기"],["ref","자료"],["save","저장"],["log","관리"],["set","화면"],["more","더 보기"]];
-const MORE_SUBS = [["todo","할 일·검색"],["goal","목표"],["layout","배치"],["up","개량 옵션 표"]];
+const MORE_SUBS = [["todo","할 일·검색"],["goal","목표"],["layout","배치"],["up","개량 옵션 표"],["exam","자격시험"]];
 /* 유행색 기록(제제 2026-12-10 다시): 계절 칸이 아니라 '바뀐 달'을 적는다. 년 → 월 → 색.
    한 번 적으면 다음에 적은 달 전까지 그 색이 유행. 이벤트로 바뀐 것은 [추천 영향] 표시.
    1년 4월 ~ 10년 3월(해는 1월에 넘어감). 저장: 회차별 ${RUN}/ui/trendcol {m:{"년-월":{c:"색", ev:true}}} */
@@ -3947,7 +3965,7 @@ function viewMore(){
     ${q ? `<div class="hres">${homeResults(q)}</div>` : `<div class="hint" style="margin-top:10px">예: 크롭 · 도찬배 · 카페 · 폼폼 · 고딕</div>`}
   </section>${q ? "" : homeToday() + homeTodo()}`;
   return `<section class="card subnav"><div class="hint" style="margin:0 0 8px">자주 안 쓰는 화면을 모아 뒀어요</div><div class="seg wide">${MORE_SUBS.map(([k,l]) => `<button class="${cur===k?"on":""}" data-msub="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div></section>
-  ${({todo, goal:viewGoals, layout:viewLayout, up:viewUp})[cur]()}`;
+  ${({todo, goal:viewGoals, layout:viewLayout, up:viewUp, exam:viewExamEdit})[cur]()}`;
 }
 /* 머리줄 🕘: 최근에 바꾼 것(되돌리기)을 머리줄 아래로 펼침 */
 function recentPanel(){
@@ -4584,7 +4602,7 @@ document.addEventListener("click", e => {
     toast(`${y}년 ${m}월${pk || gs ? ` · 다음 달 ${[pk && "펌프킨 숍", gs && "손님 활동 목록"].filter(Boolean).join("·")} 리셋` : ""}`);
     if (pk || gs){ S.mFlash = {pk: pk ? nm : 0, gs: gs ? nm : 0}; render(); clearTimeout(window.__mFlashT); window.__mFlashT = setTimeout(() => { S.mFlash = null; render(); }, 3600); }
     return; }
-  if (d.exsave !== undefined){ commitExamReq(d.exsave); return; }
+  if (d.exsave !== undefined){ commitExamReq(d.exsave, !!d.exnock); return; }
   if (d.exopen !== undefined){ S.examOpen = S.examOpen === d.exopen ? null : d.exopen; render(); return; }
   if (d.exam){ const on = !(S.exams || []).includes(d.exam), g = d.exam.split("|")[0];
     /* 펼쳐 둔 장르를 중급·상급 완료 체크하면 입력창도 닫음(제제 2026-12-02). 적던 값은 남아 있음 */

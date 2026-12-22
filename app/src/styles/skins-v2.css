@@ -1327,3 +1327,14 @@ html:not(#_):not(#_):not(#_):not(#_) .peekbar .chip.sm { height: 24px !important
 
 /* 목표치 목록: 마지막으로 채운 줄에 옅은 바탕색(제제 2026-12-22: 선은 못생겨서 바탕으로) → 다음에 채울 줄이 바로 보이게 */
 html:not(#_):not(#_):not(#_):not(#_) .goal-gl .goal-grw.rdy-last { background: color-mix(in srgb, var(--blue) 9%, transparent); border-radius: var(--v-rs, 6px); }
+/* 자격시험 예고 아이콘(제제 2026-12-22) */
+html:not(#_):not(#_):not(#_):not(#_) .toast .toast-ic.toast-exam { color: var(--blue-ink, var(--blue)); }
+
+/* 도구 > 더 보기 > 자격시험 기준 고치기(제제 2026-12-22) */
+html:not(#_):not(#_):not(#_):not(#_) .exedit-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 14px; }
+html:not(#_):not(#_):not(#_):not(#_) .exedit-c { padding: 6px 0 8px; border-bottom: 1px solid var(--line); display: grid; gap: 5px; }
+html:not(#_):not(#_):not(#_):not(#_) .exedit-h { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+html:not(#_):not(#_):not(#_):not(#_) .exedit-h .chip.sm { height: 24px !important; padding: 0 9px; font-size: 11px; }
+html:not(#_):not(#_):not(#_):not(#_) .exedit .exin .exbtn { height: 24px !important; min-width: 46px; padding: 0 6px; font-size: 11px; }
+html:not(#_):not(#_):not(#_):not(#_) .exedit .exin .exf::placeholder { color: var(--fg3); opacity: .8; }
+html:not(#_):not(#_):not(#_):not(#_) .exedit .exin .field.sm.exf.num { width: 58px; padding: 0 5px; }
