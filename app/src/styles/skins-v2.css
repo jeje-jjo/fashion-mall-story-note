@@ -1307,3 +1307,9 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-line .fc-sc { f
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line { gap: 2px 5px; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line .fc-it { gap: 2px; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-h .fc-line .fc-tg { padding: 0 3px; } }
+
+/* 옷 줄 ▲▼(제제 2026-12-22): 맨 위/맨 아래 고정. 즐겨찾기 별 왼쪽에 작게 세로로 */
+html:not(#_):not(#_):not(#_):not(#_) #clothesList .row-acts { gap: 2px; }
+html:not(#_):not(#_):not(#_):not(#_) .clopin { display: inline-flex; flex-direction: column; gap: 1px; }
+html:not(#_):not(#_):not(#_):not(#_) .clopin button { width: 22px; height: 17px; padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent; color: color-mix(in srgb, var(--fg) 26%, transparent); font-size: 8px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html:not(#_):not(#_):not(#_):not(#_) .clopin button.on { color: var(--card); background: var(--blue-ink, var(--blue)); }

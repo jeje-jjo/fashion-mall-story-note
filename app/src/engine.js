@@ -154,7 +154,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.61";
+const APP_VER = "1.0.62";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1246,6 +1246,13 @@ function pickAllRows(){ if (!S.rowAvail?.opt?.length) return false;
   S.cloCat = rowAllList("cat"); S.cloPat = rowAllList("pat"); S.cloMat = rowAllList("mat"); S.cloOpt = [...rowAllList("opt"), ...SP_OPTS];
   if (!S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, cat:true, pat:true, mat:true, opt:true};
   return true; }
+/* 옷 줄 손으로 올리기/내리기(제제 2026-12-22): 목록에서 ▲ = 맨 위에 고정, ▼ = 맨 아래에 고정, 다시 누르면 풂.
+   정렬 순서보다 먼저 적용. 이 회차 동안만, 이 기기에만 기억(localStorage fms-clopin, 회차가 바뀌면 비움) */
+const cloPin = () => { try{ const m = JSON.parse(localStorage.getItem("fms-clopin") || "null"); if (m && m.run === RUN) return {top: m.top || [], bot: m.bot || []}; }catch(e){} return {top: [], bot: []}; };
+function setCloPin(id, where){ const m = cloPin(), was = m[where].includes(id);
+  m.top = m.top.filter(x => x !== id); m.bot = m.bot.filter(x => x !== id);
+  if (!was){ if (where === "top") m.top.unshift(id); else m.bot.push(id); }
+  try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, ...m})); }catch(e){} }
 function fcInfoCard(oi){
   const c = DATA.checks[oi]; if (!c) return "";
   const main = checkMain(oi), alt = checkAlt(oi), n = main.filter(facDone).length;
@@ -1831,7 +1838,8 @@ function viewClo(){
     genre: (a, b) => isSp(a) && isSp(b) ? SP_OPTS.indexOf(a.o) - SP_OPTS.indexOf(b.o) : catOrder[a.c] - catOrder[b.c],
     pop: (a, b) => (+b.site?.pop || 0) - (+a.site?.pop || 0)  /* 기본 인기 높은 옷 먼저(제제 2026-12-16) */, id: (a, b) => a.id - b.id, name: (a, b) => cloName(a).localeCompare(cloName(b), "ko") };
   const sortKeys = cloSortKeys();
-  rows = [...rows].sort((a, b) => { for (const k of sortKeys){ const v = SORTF[k](a, b); if (v) return v; } return a.id - b.id; });
+  const pin = cloPin(), pinV = c => { const t = pin.top.indexOf(c.id); if (t >= 0) return -1e6 + t; const b = pin.bot.indexOf(c.id); return b >= 0 ? 1e6 + b : 0; };
+  rows = [...rows].sort((a, b) => { const pv = pinV(a) - pinV(b); if (pv) return pv; for (const k of sortKeys){ const v = SORTF[k](a, b); if (v) return v; } return a.id - b.id; });
   /* 전투 리스트: 다른 조건은 그대로 두고 목록만 바꿔 보여 줌. 장르가 같은 옷 + 이 전투로 추천한 옷, 추천 → 맞는 조건 많은 순 */
   const btOn = false;  /* 전투는 도구 > 자료 > 전투로 옮김(제제 2026-11-19) */
   const btCs = btOn ? bCond(S.cloBt) : [], btHits = c => btCs.filter(t => termHit(c, t)).length;
@@ -1934,7 +1942,7 @@ function viewClo(){
           </button>
 
           ${c.site ? `<span class="rowvals" aria-hidden="true"><span>품질 ${c.site.q ?? "-"}</span><span>인기 ${c.site.pop ?? "-"}</span><span>${c.site.price!=null ? Number(c.site.price).toLocaleString("ko-KR")+"G" : "-"}</span></span>` : ""}
-          ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); return `<span class="row-acts"><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button></span>`; })()}
+          ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); const pt = pin.top.includes(c.id), pb = pin.bot.includes(c.id); return `<span class="row-acts"><span class="clopin"><button type="button" class="${pt ? "on" : ""}" data-clopin="${c.id}|top" aria-pressed="${pt}" aria-label="${pt ? "맨 위 고정 풀기" : "맨 위로"}" title="맨 위로">▲</button><button type="button" class="${pb ? "on" : ""}" data-clopin="${c.id}|bot" aria-pressed="${pb}" aria-label="${pb ? "맨 아래 고정 풀기" : "맨 아래로"}" title="맨 아래로">▼</button></span><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button></span>`; })()}
           ${bdg.length ? `<button class="iconbtn row-chev" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>` : `<span class="row-chev-sp" aria-hidden="true"></span>`}
         </div>
         ${opened ? `<div class="detail item-detail dv-host clotags">${cloBadgeRows(bdg)}</div>` : ""}
@@ -4497,6 +4505,7 @@ document.addEventListener("click", e => {
   if (d.act==="legendpop"){ S.legendOpen = !S.legendOpen; S.sortOpen = false; render(); return; }
   if (d.act==="sortpop"){ S.sortOpen = !S.sortOpen; S.legendOpen = false; render(); return; }
   if (d.act==="needpick"){ const p = S.needPick || []; S.needPick = p.includes(d.k) ? p.filter(x => x !== d.k) : [...p, d.k]; remember(); render(); return; }
+  if (d.clopin){ const [id, w] = d.clopin.split("|"); setCloPin(+id, w); render(); return; }
   if (d.act==="sortreset"){ S.cloSort = null; remember(); render(); return; }
   if (d.act==="sortmv"){ const ks = cloSortKeys(), i = ks.indexOf(d.k), j = i + (+d.dir); if (i < 0 || j < 0 || j >= ks.length) return; [ks[i], ks[j]] = [ks[j], ks[i]]; S.cloSort = ks; remember(); render(); return; }
   if (d.act==="golegend"){ S.tab="tool"; S.recSub="set"; S.homeLegend=true; remember(); render(); setTimeout(() => document.querySelector(".lgic")?.closest(".card")?.scrollIntoView({block:"start",behavior:"smooth"}), 50); return; }
