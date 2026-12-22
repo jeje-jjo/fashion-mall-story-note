@@ -1353,3 +1353,16 @@ html:not(#_):not(#_):not(#_):not(#_) .clopin button.on { color: var(--card); }
 /* 도구 탭 새로고침(제제 2026-12-22) */
 html:not(#_):not(#_):not(#_):not(#_) .toolreload { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 html:not(#_):not(#_):not(#_):not(#_) .toolreload .chip.sm { display: inline-flex; align-items: center; gap: 4px; height: 26px !important; padding: 0 9px; font-size: 11px; }
+html:not(#_):not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-exam { animation: toastRkPop .9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-exam { animation: none; } }
+
+/* 강조 알림 색 나누기(제제 2026-12-22): 움직임은 같고 색만 다르게 → 균형은 맞추되 뭔지 알아볼 수 있게.
+   랭크 조건 = 와인(강조색), 전투 세트 완료 = 청회색, 자격시험 예고 = 금색. 테두리·번지는 그림자·아이콘·[이동] 버튼이 같이 바뀜 */
+html:not(#_):not(#_):not(#_):not(#_) .toast.cheer { --cheer: var(--blue); box-shadow: 0 8px 26px color-mix(in srgb, var(--cheer) 46%, transparent), 0 0 0 1px color-mix(in srgb, var(--cheer) 30%, transparent) !important; }
+html:not(#_):not(#_):not(#_):not(#_) .toast.cheer.ch-set { --cheer: light-dark(#4F6FA3, #8EA8D6); }
+html:not(#_):not(#_):not(#_):not(#_) .toast.cheer.ch-exam { --cheer: light-dark(#B58A33, #D4A867); }
+html:not(#_):not(#_):not(#_):not(#_) .toast.cheer::after { border-color: var(--cheer); }
+html:not(#_):not(#_):not(#_):not(#_) .toast.cheer #toastGo { background: var(--cheer); }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .toast.cheer .toast-ic { color: var(--cheer); }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .toast.cheer.ch-rk .toast-ic.toast-rk { color: var(--blue-ink, var(--blue)); }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-exam { color: light-dark(#B58A33, #D4A867); }

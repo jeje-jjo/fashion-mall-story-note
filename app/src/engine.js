@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.70";
+const APP_VER = "1.0.71";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -431,7 +431,7 @@ const RK_IC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function toastIc(k, html, title){ const m = $("#toastMsg"); if (m.querySelector(`.toast-ic.ti-${k}`)) return; const e = document.createElement("i"); e.className = `toast-ic ti-${k}`; e.innerHTML = html; e.title = title; m.insertBefore(e, m.querySelector(".toast-rk")); }
 function toast(msg, undo){
   if (S.sheet && S.sheet.kind!=="fc" && S.sheet.kind!=="clo" && S.sheet.kind!=="coord"){ S.sheet = null; render(); }
-  toastSet(msg); undoFn = undo; $("#toast").classList.remove("cheer", "tri");
+  toastSet(msg); undoFn = undo; $("#toast").classList.remove("cheer", "tri", "ch-rk", "ch-set", "ch-exam");
   $("#toastUndo").hidden = !undo; goFn = null; $("#toastGo").hidden = true; altFn = null; $("#toastAlt").hidden = true;
   const t=$("#toast"); t.classList.toggle("solo", !undo); t.classList.add("show");  /* 되돌리기 없는 안내는 글 길이에 맞춘 작은 알약(제제 2026-11-25) */
   /* 되돌리기가 있는 안내는 10초(제제 2026-11-19). 새 안내가 오면 앞 것은 바로 바뀜 */
@@ -867,14 +867,14 @@ function toggleClo(id, silent){
   if (!silent && to){ const need = rankCloNeed(); /* 게임의 "만든 옷 개수"는 액세서리를 빼고 센다(제제 2026-12-18) */ const n = DATA.clo.filter(k => cloDone(k) && !isAcc(k) && k.site?.kind !== "액세서리").length, key = `${RUN}:${curRank()}`;
     let seen = {}; try { seen = JSON.parse(localStorage.getItem("fms-rkclo") || "{}"); } catch(e){}
     if (need && n >= need && !seen[key]){ try { localStorage.setItem("fms-rkclo", JSON.stringify({[key]: 1})); } catch(e){}
-      const i = document.createElement("i"); $("#toast").classList.add("cheer"); i.className = "toast-ic toast-rk"; i.innerHTML = RK_IC; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
+      const i = document.createElement("i"); $("#toast").classList.add("cheer", "ch-rk"); i.className = "toast-ic toast-rk"; i.innerHTML = RK_IC; i.title = `다음 랭크 조건: 만든 옷 ${need}벌 채움`; $("#toastMsg").append(i); } }
   /* 자격시험 예고(제제 2026-12-22): 장르마다 옷(액세서리 제외) 10벌째에 중급, 20벌째에 고급 시험 → 9벌째·19벌째를 만든 순간 안내 끝에 시험 아이콘 하나.
      장르·단계마다 한 번만(기기별 기억, 회차 기준). 이미 시험을 체크한 단계는 안 띄움 */
   if (!silent && to && !isAcc(c) && c.site?.kind !== "액세서리"){ const g = c.c, n = DATA.clo.filter(k => k.c === g && cloDone(k) && !isAcc(k) && k.site?.kind !== "액세서리").length, lv = n === 9 ? "중" : n === 19 ? "상" : null;
     if (lv && !examDone(g, lv)){ let seen = {}; try { seen = JSON.parse(localStorage.getItem("fms-examclo") || "{}"); } catch(e){}
       if (seen.run !== RUN) seen = {run: RUN}; const key = `${g}:${lv}`;
       if (!seen[key]){ seen[key] = 1; try { localStorage.setItem("fms-examclo", JSON.stringify(seen)); } catch(e){}
-        const i = document.createElement("i"); i.className = "toast-ic toast-exam"; i.innerHTML = EXAM_IC; i.title = `${g} 다음 옷이 ${n + 1}벌째 · 자격시험 ${lv === "중" ? "중급" : "고급"}`; $("#toastMsg").append(i); } } }
+        const i = document.createElement("i"); $("#toast").classList.add("cheer", "ch-exam"); /* 랭크 알림처럼 통통·테두리 반짝(제제 2026-12-22) */ i.className = "toast-ic toast-exam"; i.innerHTML = EXAM_IC; i.title = `${g} 다음 옷이 ${n + 1}벌째 · 자격시험 ${lv === "중" ? "중급" : "고급"}`; $("#toastMsg").append(i); } } }
   /* 제작 완료 안내에 [옵션 해제](제제 2026-12-02): 이 옷의 옵션이 의류 옵션 줄에서 골라져 있으면 바로 빼기 */
   const o = c.o;
   /* 특수옵션을 [전체]로 다 골라 둔 동안에는 [옵션 해제]를 안 붙임(제제 2026-12-17: 막바지엔 전부 켜 놓고 봄) */
@@ -890,7 +890,7 @@ function toggleClo(id, silent){
       if (!silent) toastIc("sp", BI.sp, `${o} 선택 해제${got > 0 ? ` (${made}/${got})` : ""}`); } }
   /* 특수옵션일 때만(제제 2026-12-03): 일반 옵션은 이 버튼 없이 완료 안내만 */
   /* 전투 세트를 다 채운 안내는 눈에 띄게(동동 + 테두리 반짝) + [코디로 이동] → 코디 > 코디 세트 > ⚔ 전투 세트(제제 2026-12-03) */
-  if (!silent && setsDone.length){ $("#toast").classList.add("cheer");
+  if (!silent && setsDone.length){ $("#toast").classList.add("cheer", "ch-set");
     toastAct("코디", () => { S.tab = "coord"; S.coordSub = "set"; S.setView = "bt"; S.setAll = false; S.setG = "전체"; S.quick = null; remember(); render(); scrollTo({top: 0}); });
     if (to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o)) toastAlt("해제", () => spRelease(o)); }
   else if (!silent && to && o && !spAllOn && !S.spAuto && SP_OPTS.includes(o) && (S.cloOpt || []).includes(o))
