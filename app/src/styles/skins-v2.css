@@ -1347,3 +1347,7 @@ html:not(#_):not(#_):not(#_):not(#_) .clopin { grid-template-columns: 22px 22px;
 html:not(#_):not(#_):not(#_):not(#_) .clopin button { width: 22px; height: 19px; color: color-mix(in srgb, var(--fg) 52%, transparent); }
 html:not(#_):not(#_):not(#_):not(#_) .clopin button svg { width: 13px; height: 13px; }
 html:not(#_):not(#_):not(#_):not(#_) .clopin button.on { color: var(--card); }
+
+/* 도구 탭 새로고침(제제 2026-12-22) */
+html:not(#_):not(#_):not(#_):not(#_) .toolreload { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+html:not(#_):not(#_):not(#_):not(#_) .toolreload .chip.sm { display: inline-flex; align-items: center; gap: 4px; height: 26px !important; padding: 0 9px; font-size: 11px; }

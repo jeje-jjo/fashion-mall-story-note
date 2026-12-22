@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.68";
+const APP_VER = "1.0.69";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -763,6 +763,7 @@ const sortBtn = () => { const ks = cloSortKeys(), mod = ks.join() !== CLO_SORT_D
    보는 동안 바꾼 것은 저장·동기화하지 않음(이 기기에서만). S.peek = {cat,pat,mat,opt, rm:줄별 다중, as:선택 카드 펼침} */
 const PIN_IC = (() => { const v = d => `<svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor" aria-hidden="true">${d}</svg>`;
   return {up: v('<path d="M6 2.5 10.5 9h-9z"/>'), dn: v('<path d="M6 9.5 1.5 3h9z"/>'), top: v('<path d="M1.5 1.5h9v1.6h-9z"/><path d="M6 4.5 10.5 10.5h-9z"/>'), bot: v('<path d="M1.5 8.9h9v1.6h-9z"/><path d="M6 7.5 1.5 1.5h9z"/>')}; })();
+const RELOAD_IC = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>`;
 const PEEK_IC = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const peekBtn = () => `<button type="button" class="chip sm lg-btn pk-btn ${S.peek ? "on" : ""}" data-act="peek" aria-pressed="${!!S.peek}" aria-label="잠깐 보기" title="${S.peek ? "원래 선택으로 돌아가기" : "잠깐 보기: 지금 선택은 그대로 두고 칩을 바꿔 가며 보기"}">${PEEK_IC}</button>`;
 function togglePeek(){
@@ -3698,7 +3699,7 @@ function viewTool(){
   const cur = TOOL_SUBS.some(([k]) => k===S.recSub) ? S.recSub : "contest";
   if (cur==="log") subLog(LOG_FULL);
   const pc = pendingList().length;
-  return `<section class="card subnav"><div class="seg wide toolnav">${TOOL_SUBS.map(([k,l]) => `<button class="${cur===k?"on":""}" data-rsub="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div></section>
+  return `<section class="card subnav"><div class="seg wide toolnav">${TOOL_SUBS.map(([k,l]) => `<button class="${cur===k?"on":""}" data-rsub="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>${/* 새로고침(제제 2026-12-22): 패드 홈 화면 앱에는 새로고침이 없어 앱을 껐다 켜야 했음 */ ""}<div class="toolreload"><span class="hint">지금 v${APP_VER}</span><button type="button" class="chip sm" data-act="reload" title="새 버전을 받아 화면을 다시 열어요">${RELOAD_IC}새로고침</button></div></section>
   ${({prog:() => rankUnlockCard() + viewProg() + seasonColCard(), contest:viewContest, calc:viewCalc, ref:viewRef, save:viewSave, log:viewLog, set:viewSet, more:viewMore})[cur]()}`;
 }
 /* 저장(제제 2026-11-19): 흩어져 있던 저장 기능을 한곳에. 진행 백업 파일 · 클릭 기록 · 의류 선택 · 서버에 지금 저장 */
@@ -4561,6 +4562,8 @@ document.addEventListener("click", e => {
   if (d.act==="needpick"){ const p = S.needPick || []; S.needPick = p.includes(d.k) ? p.filter(x => x !== d.k) : [...p, d.k]; remember(); render(); return; }
   if (d.clopin){ const [id, w] = d.clopin.split("|"); setCloPin(+id, w); render(); return; }
   if (d.act==="peek"){ togglePeek(); return; }
+  /* 주소 뒤에 시각을 붙여 다시 열어서 기기에 남은 예전 화면 대신 새 버전을 받게 한다 */
+  if (d.act==="reload"){ try{ remember(); }catch(e){} location.replace(`${location.pathname}?r=${Date.now()}${location.hash}`); return; }
   if (d.clostep){ const [id, n] = d.clostep.split("|"); stepCloPin(+id, +n); render(); return; }
   if (d.act==="pinclear"){ clearCloPin(); render(); return; }
   if (d.act==="sortreset"){ S.cloSort = null; remember(); render(); return; }
