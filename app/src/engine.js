@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.67";
+const APP_VER = "1.0.68";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1958,7 +1958,7 @@ function viewClo(){
       ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>
         <div class="hint" style="margin-top:8px">${rkOn ? `랭크 ${rkSel.join("·")}에 처음 만들 수 있게 되는 옷 · ` : nm === "next" ? `지금 열린 것 + 현재 랭크 + 다음 랭크${nextG ? `(${esc(nextG)})` : ""}에서 열 수 있는 것 · ` : nm === "cur" ? "지금 열린 것 + 현재 랭크에서 열 수 있는 것 · " : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
         : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
-      ${o && unused.length ? `<div class="needun"><span class="sublbl" style="margin:0">안 쓰는 옵션</span><span class="hint">${unused.length}종 · 열린 것 중 위에 없는 것</span><div class="npills">${unused.map(k => `<span class="npill un ${sel.includes(k) ? "on" : ""}">${esc(k)}</span>`).join("")}</div></div>` : ""}
+      ${/* 안 쓰는 옵션은 [전체]를 골랐을 때만(제제 2026-12-22) */ o && unused.length && nm === "all" && !rkOn ? `<div class="needun"><span class="sublbl" style="margin:0">안 쓰는 옵션</span><span class="hint">${unused.length}종 · 열린 것 중 위에 없는 것</span><div class="npills">${unused.map(k => `<span class="npill un ${sel.includes(k) ? "on" : ""}">${esc(k)}</span>`).join("")}</div></div>` : ""}
     </div>`;
   }
   const spAll = SP.length, spDoneN = SP.filter(cloDone).length;
