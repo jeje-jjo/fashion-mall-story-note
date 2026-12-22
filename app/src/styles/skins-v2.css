@@ -1342,7 +1342,9 @@ html:not(#_):not(#_):not(#_):not(#_) .exedit .exin .field.sm.exf.num { width: 58
 /* 옷 줄 끝 다듬기(제제 2026-12-22): 수치 세 개와 화살표가 너무 멀고, 화살표가 가늘고, 별과 너무 붙어 있었음
    → 화살표를 수치 바로 뒤로(자세히 화살표는 맨 끝), 화살표는 크고 진하게, 별과는 띄움 */
 html:not(#_):not(#_):not(#_):not(#_) #clothesList .row > .row-acts { order: 5; margin-left: 2px; margin-right: 0; gap: 10px; }
-html:not(#_):not(#_):not(#_):not(#_) #clothesList .row > :is(.row-chev, .row-chev-sp) { order: 6; }
+/* 자세히 화살표 자리는 이름 칸 바로 뒤로(제제 2026-12-22: 맨 끝에 두니 별이 안쪽으로 밀림). 수치·화살표·별은 오른쪽 끝에 붙음 */
+html:not(#_):not(#_):not(#_):not(#_) #clothesList .row > :is(.row-chev, .row-chev-sp) { order: 3; }
+html:not(#_):not(#_):not(#_):not(#_) #clothesList .row > .rowvals { order: 4; }
 html:not(#_):not(#_):not(#_):not(#_) .clopin { grid-template-columns: 22px 22px; gap: 2px; }
 html:not(#_):not(#_):not(#_):not(#_) .clopin button { width: 22px; height: 19px; color: color-mix(in srgb, var(--fg) 52%, transparent); }
 html:not(#_):not(#_):not(#_):not(#_) .clopin button svg { width: 13px; height: 13px; }
