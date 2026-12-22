@@ -1324,3 +1324,6 @@ html:not(#_):not(#_):not(#_):not(#_) .peekbar { display: flex; align-items: cent
 html:not(#_):not(#_):not(#_):not(#_) .peekbar > span { flex: 1; min-width: 0; }
 html:not(#_):not(#_):not(#_):not(#_) .peekbar svg { flex: none; color: var(--blue-ink, var(--blue)); }
 html:not(#_):not(#_):not(#_):not(#_) .peekbar .chip.sm { height: 24px !important; padding: 0 8px; font-size: 11px; }
+
+/* 목표치 목록: 마지막으로 채운 줄 아래 선을 조금 진하게(제제 2026-12-22) → 다음에 채울 줄이 바로 보이게 */
+html:not(#_):not(#_):not(#_):not(#_) .goal-gl .goal-grw.rdy-last { border-bottom: 1.5px solid color-mix(in srgb, var(--fg) 38%, transparent); padding-bottom: 3px; margin-bottom: 3px; }

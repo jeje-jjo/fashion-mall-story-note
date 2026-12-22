@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.64";
+const APP_VER = "1.0.65";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -3701,7 +3701,7 @@ const mKey = (y, m) => `${y}-${m}`, mOrd = k => { const [y, m] = k.split("-").ma
 function progNow(){
   const fd = DATA.fac.filter(facDone).length, tr = DATA.clo.filter(c => c.done !== null), cd = tr.filter(cloDone).length;
   let fc = 0; for (let n = 1; n <= FC_MAX; n++) if (fcDone(n-1)) fc++;
-  return { rank: curRank(), fc, bt: DATA.battles.filter((b, i) => btDone(i)).length, fac: Math.round(fd / (DATA.fac.length || 1) * 100), clo: Math.round(cd / (tr.length || 1) * 100), ca: Math.round(DATA.clo.filter(cloDone).length / (DATA.clo.length || 1) * 100), co: (S.coordDone || []).length, cq: coordReqDone() };
+  return { rank: curRank(), fc, bt: DATA.battles.filter((b, i) => btDone(i)).length, gr: DATA.battles.filter((b, i) => btReady(i) || btDone(i)).length /* 목표치 채움(승리 포함, 제제 2026-12-22) */, fac: Math.round(fd / (DATA.fac.length || 1) * 100), clo: Math.round(cd / (tr.length || 1) * 100), ca: Math.round(DATA.clo.filter(cloDone).length / (DATA.clo.length || 1) * 100), co: (S.coordDone || []).length, cq: coordReqDone() };
 }
 /* 코디 요청 완료 수 = 최종 완료한 손님의 요청 전부 + 진행 중인 손님의 단계 수 */
 function coordReqDone(){ const per = {}; DATA.coord.forEach(r => { const n = curPerson(r.pb); per[n] = (per[n] || 0) + 1; });
@@ -3719,7 +3719,7 @@ function viewProg(){
   const g = gameDate(), pct = gamePct(g), now = progNow(), M = S.months || {};
   const keys = Object.keys(M).sort((a, b) => mOrd(a) - mOrd(b));
   const cur = g ? mKey(g.y, g.m || 4) : null, pv = cur ? prevAt(cur) : null;
-  const F = [["rank","랭크","",""],["fc","패션 체크","","체크"],["bt","챌린지","","챌린지"],["fac","시설","%","시설"],["clo","신규 손님 옷","%","옷"],["ca","전체 옷","%","전체옷"],["co","코디 손님","","코디"],["cq","코디 요청","","요청"]];
+  const F = [["rank","랭크","",""],["fc","패션 체크","","체크"],["bt","챌린지","","챌린지"],["gr","목표치 채움","","목표"],["fac","시설","%","시설"],["clo","신규 손님 옷","%","옷"],["ca","전체 옷","%","전체옷"],["co","코디 손님","","코디"],["cq","코디 요청","","요청"]];
   const dv = (a, b, unit, zero = true) => { if (a == null || b == null) return ""; const d = a - b; return d ? `<small class="pg-d ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${d}${unit}</small>` : zero ? `<small class="pg-d">±0</small>` : ""; };
   const cmp = `<div class="pg-cmp">${F.map(([k, l, u]) => `<div class="pg-c"><span class="pg-k">${l}</span><b>${now[k] ?? "-"}${now[k] != null ? u : ""}</b>${pv ? `<span class="pg-p">지난 회차 ${pv[k] ?? "-"}${pv[k] != null ? u : ""} ${dv(now[k], pv[k], u)}</span>` : ""}</div>`).join("")}</div>`;
   /* 해마다 마지막 기록 */
@@ -3757,7 +3757,7 @@ const PG_AHEAD = 3;
 const PG_MODES = [["all", "전체"], ["12", "12달"], ["6", "6달"], ["3", "3달"], ["pick", "직접"]];  /* 3달 추가(제제 2026-12-16) */
 /* 이번 회차에 끝까지 채운 항목(랭크 10, 패션 체크 20, 시설 100% …). 흐름 그래프에서 맨 뒤로 빼고 흐리게(제제 2026-12-18) */
 function progFull(){ const n = progNow(), ppl = new Set(DATA.coord.map(r => curPerson(r.pb))).size;
-  const mx = {rank: RANK_MAX, fc: FC_MAX, bt: DATA.battles.length, fac: 100, clo: 100, ca: 100, co: ppl, cq: DATA.coord.length};
+  const mx = {rank: RANK_MAX, fc: FC_MAX, bt: DATA.battles.length, gr: DATA.battles.length, fac: 100, clo: 100, ca: 100, co: ppl, cq: DATA.coord.length};
   /* % 항목은 반올림 때문에 99.6%도 100으로 보이니 실제 개수로 다시 본다 */
   const real = {fac: DATA.fac.every(facDone), clo: DATA.clo.filter(c => c.done !== null).every(cloDone), ca: DATA.clo.every(cloDone)};
   return Object.fromEntries(Object.keys(mx).map(k => [k, k in real ? real[k] : mx[k] > 0 && n[k] != null && n[k] >= mx[k]])); }
@@ -3994,6 +3994,7 @@ function goalSets(i){
 /* 목표치 채움(제제 2026-12-10): 승리 체크와 따로, "이 점원 목표치는 채웠다"를 내가 직접 표시(까먹지 않게).
    battles/b{번호}.readyRun = 그 회차 run(승리와 같은 문서, 회차가 바뀌면 저절로 풀림). 보상·이동 같은 다른 동작은 없음 */
 const btReady = k => bRec(k).readyRun === RUN;
+let goalRdyLast = null;   /* 목표치 목록에서 마지막으로 채운 줄(아직 안 이긴 것 중). 그 아래 선을 진하게 해서 다음 줄을 찾기 쉽게(제제 2026-12-22) */
 /* 목표치 팝업에서 승리로 체크하면 팝업을 닫고 의류 목록으로(제제 2026-12-15) */
 function goalWinGo(k){ if (!btDone(k)) return; S.quick = null; S.goalSt = null; if (S.tab !== "clo") S.tab = "clo"; remember(); render(); requestAnimationFrame(scrollCloList); }
 const touchUi = () => { try{ return matchMedia("(pointer: coarse)").matches; }catch(e){ return false; } };
@@ -4027,11 +4028,11 @@ function goalPanel(){
       <div class="hint">품질·매력·코디 점수는 입은 옷 합계 · 출처: KairoHistory 배틀·패션 체크</div></div>`;
   }
   return `<div class="goalpanel"><div class="sublbl" style="margin:0 0 8px">목표치 <span class="hint">챌린지 ${bts.filter(x => x.done).length}/${bts.length} · 패션 체크 ${fcs.filter(x => x.done).length}/${fcs.length} · 합계 기준</span></div>
-    ${chips}<div class="goal-b goal-gl">${[...staff].sort((a, b) => (btDone(a.i) ? 1 : 0) - (btDone(b.i) ? 1 : 0)).map(st => {  /* 이긴 장르는 아래로(제제 2026-11-23) */ const bt = bts.find(x => x.i === st.i); if (!bt) return "";
+    ${chips}<div class="goal-b goal-gl">${(() => { const L = [...staff].sort((a, b) => (btDone(a.i) ? 1 : 0) - (btDone(b.i) ? 1 : 0)); let last = null; L.forEach(st => { if (btReady(st.i) && !btDone(st.i)) last = st.i; }); goalRdyLast = last; return L; })().map(st => {  /* 이긴 장르는 아래로(제제 2026-11-23) */ const bt = bts.find(x => x.i === st.i); if (!bt) return "";
       const sn = !bt.b.stat || bt.b.stat === "-" ? "특기" : bt.b.stat;
       /* 전체 목록에서 바로 체크(제제 2026-12-11): 줄 끝에 [목표] [승리]. 줄 자체를 누르면 지금처럼 그 점원 자세히 */
       const rdy = btReady(st.i) || bt.done /* 승리하면 목표도 채운 것으로 표시(제제 2026-12-11) */, acts = touchUi() ? `<button type="button" class="goal-cyc ${bt.done ? "s2" : rdy ? "s1" : ""}" data-btcyc="${st.i}" aria-label="${esc(st.g)} ${bt.done ? "챌린지 승리함, 누르면 취소" : rdy ? "목표치 채움, 누르면 승리 체크" : "누르면 목표치 채움 체크"}"><i class="c1">${ICON.ok}</i><i class="c2">${ICON.ok}</i></button>` : `<span class="goal-acts"><button type="button" class="goal-win goal-rdy ${rdy?"on":""}" data-btready="${st.i}" aria-pressed="${rdy}" title="목표치 채움" aria-label="${esc(st.g)} 목표치 ${rdy?"채움 취소":"채움 체크"}">${ICON.ok}</button><button type="button" class="goal-win ${bt.done?"on":""}" data-btdone="${st.i}" aria-pressed="${bt.done}" title="챌린지 승리" aria-label="${esc(st.g)} 챌린지 ${bt.done?"승리 취소":"승리 체크"}">${ICON.ok}</button></span>`;
-      return `<div class="goal-grw ${bt.done ? "done" : ""}"><button type="button" class="goal-gr ${bt.done ? "done" : ""}" data-goalst="${st.i}"><span class="k">${esc(st.g)}</span><span class="w"><span>품질&nbsp;<b>${nf0(bt.v[0])}</b></span> · <span>매력&nbsp;<b>${nf0(bt.v[1])}</b></span> · <span>${esc(sn)}&nbsp;<b>${nf0(bt.v[2])}</b></span></span></button>${acts}</div>`; }).join("")}</div>
+      return `<div class="goal-grw ${bt.done ? "done" : ""} ${goalRdyLast === st.i ? "rdy-last" : ""}"><button type="button" class="goal-gr ${bt.done ? "done" : ""}" data-goalst="${st.i}"><span class="k">${esc(st.g)}</span><span class="w"><span>품질&nbsp;<b>${nf0(bt.v[0])}</b></span> · <span>매력&nbsp;<b>${nf0(bt.v[1])}</b></span> · <span>${esc(sn)}&nbsp;<b>${nf0(bt.v[2])}</b></span></span></button>${acts}</div>`; }).join("")}</div>
     <div class="hint">장르를 누르면 그 점원 챌린지 자세히 · ${touchUi() ? `줄 끝 체크: 한 번 누르면 <span class="goal-lg rdy">목표치 채움</span>, 한 번 더 누르면 <span class="goal-lg win">챌린지 승리</span>` : `줄 끝 체크: <span class="goal-lg rdy">노랑</span> 목표치 채움, <span class="goal-lg win">색</span> 챌린지 승리`} · 품질·매력은 입은 옷 합계, 직원 능력은 출전 직원 한 명 기준 · 출처: KairoHistory 배틀</div></div>`;
 }
 /* 스크롤 위치 기억(제제 2026-11-10): 폰에서 게임과 오가면 페이지가 다시 열려 맨 위로 가던 문제.
