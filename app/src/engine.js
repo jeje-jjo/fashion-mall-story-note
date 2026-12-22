@@ -105,12 +105,13 @@ let selSig = null, selTimer = null, selPending = false;
 const curSel = () => ({cat:[...S.cloCat], pat:[...S.cloPat], mat:[...S.cloMat], opt:[...S.cloOpt]});
 function autoSaveSel(){
   if (!db || selSig === null) return;
+  if (S.peek) return;   /* 잠깐 보기 중에는 저장하지 않음: 원래 선택이 서버·다른 기기에 그대로 남는다 */
   const sig = JSON.stringify(curSel()); if (sig === selSig) return;
   selSig = sig; selPending = true; clearTimeout(selTimer);
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,cloSort:S.cloSort, needPick:S.needPick, pickAllOnce:S.pickAllOnce,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,cloSort:S.cloSort, peek:S.peek, needPick:S.needPick, pickAllOnce:S.pickAllOnce,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -154,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.62";
+const APP_VER = "1.0.63";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -289,7 +290,8 @@ function showNotice(msg){ const n=$("#notice");
     else if (remote) { S.cloSlot = slotAlias(remote);
       const a = S.cloSlot.all;
       if (a && typeof a === "object" && !selPending){ const sig = JSON.stringify({cat:a.cat||[], pat:a.pat||[], mat:a.mat||[], opt:a.opt||[]});
-        if (sig !== JSON.stringify(curSel())){ Object.entries(ROWF).forEach(([k,f]) => { S[f] = [...(a[k]||[])]; if (S[f].length > 1 && !S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, [k]:true}; }); }
+        if (S.peek){ Object.keys(ROWF).forEach(k => { S.peek[k] = [...(a[k]||[])]; }); }   /* 잠깐 보기 중: 돌아갈 선택만 서버 값으로 맞춤 */
+        else if (sig !== JSON.stringify(curSel())){ Object.entries(ROWF).forEach(([k,f]) => { S[f] = [...(a[k]||[])]; if (S[f].length > 1 && !S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, [k]:true}; }); }
         selSig = sig; }
       render(); }
     if (selSig === null) selSig = JSON.stringify(curSel());
@@ -306,6 +308,7 @@ function showNotice(msg){ const n=$("#notice");
   db.collection("cyear").onSnapshot(s => { S.cyears = s.docs.map(d => ({_id:d.id, ...d.data()})); render(); }, fail);
   [1,2,3,4,5].forEach(n => db.doc(`layslots/s${n}`).onSnapshot(s => { S.laySlots = {...(S.laySlots||{}), [n]: s.exists ? s.data() : null}; render(); }, () => {}));
   db.doc("ui/cloview").onSnapshot(s => { if (!s.exists){ kindSrvFirst = false; return; } const v = s.data(); if (Array.isArray(v.kind)){ S.cloKind = kindSrvFirst ? kindV2(normKinds(v.kind)) : normKinds(v.kind); kindSrvFirst = false; } if (v.st) S.cloSt = v.st; remember(); render(); }, () => {});
+  db.doc("ui/clopin").onSnapshot(s => { if (!s.exists){ const m = cloPin(); /* 동기화 전에 이 기기에서 고정해 둔 것이 있으면 올림 */ if (m.top.length || m.bot.length) writeSerial("ui/clopin", {top: m.top, bot: m.bot, t: Date.now()}).catch(() => {}); return; } const v = s.data(); try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, top: v.top || [], bot: v.bot || []})); }catch(e){} render(); }, () => {});
   db.doc("ui/coordopen").onSnapshot(s => { if (!s.exists) return; const v = s.data(); S.coordOpen = v.list || []; S.coordHideDone = !!v.hide; render(); }, () => {});
   db.doc("ui/layout").onSnapshot(s => { S.layout = {rects: (s.exists && s.data().rects) || []}; render(); }, () => {});
   /* 칩 순서는 해금 순서로 고정(순서 수정 기능을 뺐으므로 ui/chiporder는 읽지 않음, 문서는 그대로 둠) */
@@ -755,7 +758,15 @@ const cloSortKeys = () => { const L = (Array.isArray(S.cloSort) ? S.cloSort : []
 const SORT_IC = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 13V3M2.5 5l2-2 2 2M11.5 3v10M9.5 11l2 2 2-2"/></svg>`;
 const sortBtn = () => { const ks = cloSortKeys(), mod = ks.join() !== CLO_SORT_DEF.join();
   return `<span class="lg-w srt-w"><button type="button" class="chip sm lg-btn srt-btn ${S.sortOpen || mod ? "on" : ""}" data-act="sortpop" aria-expanded="${!!S.sortOpen}" aria-label="정렬 순서" title="정렬 순서">${SORT_IC}</button>${S.sortOpen ? `<div class="lg-pop srt-pop" role="dialog" aria-label="정렬 순서"><div class="srt-h"><b>정렬 순서</b><button type="button" class="chip sm" data-act="sortreset" ${mod ? "" : "disabled"}>초기화</button></div>${ks.map((k, i) => `<div class="srt-r"><span class="srt-i">${i + 1}</span><span class="srt-l">${CLO_SORT.find(x => x[0] === k)[1]}</span><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="-1" aria-label="위로" ${i ? "" : "disabled"}>▲</button><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="1" aria-label="아래로" ${i < ks.length - 1 ? "" : "disabled"}>▼</button></div>`).join("")}</div>` : ""}</span>`; };
-const legendRow = ([todo, done, cur]) => `<div class="legend bilegend"><span class="clo-n">미완료 <b>${cur}</b>${cur !== todo ? `<i class="clo-all" title="안 고른 특수옵션까지 치면">(${todo})</i>` : ""} <i class="clo-sl">/</i> 완료 <b>${done}</b></span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span>${sortBtn()}<button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+/* 잠깐 보기(제제 2026-12-22): 지금 선택은 따로 보관해 두고, 칩을 마음대로 바꿔 가며 본다. 다시 누르면 보관한 선택으로 돌아감.
+   보는 동안 바꾼 것은 저장·동기화하지 않음(이 기기에서만). S.peek = {cat,pat,mat,opt, rm:줄별 다중, as:선택 카드 펼침} */
+const PEEK_IC = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const peekBtn = () => `<button type="button" class="chip sm lg-btn pk-btn ${S.peek ? "on" : ""}" data-act="peek" aria-pressed="${!!S.peek}" aria-label="잠깐 보기" title="${S.peek ? "원래 선택으로 돌아가기" : "잠깐 보기: 지금 선택은 그대로 두고 칩을 바꿔 가며 보기"}">${PEEK_IC}</button>`;
+function togglePeek(){
+  if (!S.peek){ S.peek = {...curSel(), rm: {...S.cloRowMulti}, as: !!S.cloAllShow}; S.cloAllShow = true; }
+  else { const k = S.peek; S.cloCat = [...(k.cat||[])]; S.cloPat = [...(k.pat||[])]; S.cloMat = [...(k.mat||[])]; S.cloOpt = [...(k.opt||[])]; S.cloRowMulti = {...(k.rm||{})}; S.cloAllShow = !!k.as; S.peek = null; S.spOut = null; }
+  remember(); render(); }
+const legendRow = ([todo, done, cur]) => `<div class="legend bilegend"><span class="clo-n">미완료 <b>${cur}</b>${cur !== todo ? `<i class="clo-all" title="안 고른 특수옵션까지 치면">(${todo})</i>` : ""} <i class="clo-sl">/</i> 완료 <b>${done}</b></span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span>${sortBtn()}${peekBtn()}<button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
 /* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
 function cloBadgeData(c){
   const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;
@@ -1252,7 +1263,9 @@ const cloPin = () => { try{ const m = JSON.parse(localStorage.getItem("fms-clopi
 function setCloPin(id, where){ const m = cloPin(), was = m[where].includes(id);
   m.top = m.top.filter(x => x !== id); m.bot = m.bot.filter(x => x !== id);
   if (!was){ if (where === "top") m.top.unshift(id); else m.bot.push(id); }
-  try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, ...m})); }catch(e){} }
+  try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, ...m})); }catch(e){}
+  /* 기기끼리 같게(제제 2026-12-22): 회차 폴더의 ui/clopin. 회차가 바뀌면 새 폴더라 저절로 비어 있음 */
+  if (db) writeSerial("ui/clopin", {top: m.top, bot: m.bot, t: Date.now()}).catch(() => {}); }
 function fcInfoCard(oi){
   const c = DATA.checks[oi]; if (!c) return "";
   const main = checkMain(oi), alt = checkAlt(oi), n = main.filter(facDone).length;
@@ -1914,6 +1927,7 @@ function viewClo(){
   return `<section class="card wardrobe-card">
     <div class="filter-toolbar fhead"><span class="fh-l">${(() => { const allExp = ["cat","pat","mat","opt"].every(k => S.cloExp[k]); return `<button class="chip sm" data-act="${allExp?"foldall":"openall"}" aria-expanded="${allExp}">${allExp?"전체 접기":"전체 펼치기"}</button>`; })()}<button type="button" class="chip sm rowlock ${S.rowLock ? "on" : ""}" data-act="rowlock" aria-pressed="${!!S.rowLock}" title="${S.rowLock ? "현재 랭크까지 열린 것만 고를 수 있음 · 누르면 전체" : "전체를 고를 수 있음 · 누르면 현재 랭크까지 열린 것만"}" aria-label="${S.rowLock ? "열린 것만 고르기 켜짐" : "열린 것만 고르기 꺼짐"}">${S.rowLock ? LOCK_IC : BI.unlock}</button><span class="seg mini cntseg" role="group" aria-label="숫자 기준">${[["opt","옵션<span class=\"ph-x\">기준</span>"],["all","전체<span class=\"ph-x\">기준</span>"]].map(([v,l]) => `<button type="button" class="${cntMode===v?"on":""}" data-cntmode="${v}" aria-pressed="${cntMode===v}">${l}</button>`).join("")}</span></span><span class="fh-act"><button type="button" class="chip sm ${S.spPath?"on":""}" data-act="sppath" aria-expanded="${!!S.spPath}"><span class="ph-x">특수옵션 </span>경로</button><a href="#clothesList" class="catalog-jump"><span class="cj-w">목록</span> <b>${rows.length}벌</b> ↓</a></span></div>
     ${S.spPath ? spPathBox() : ""}
+    ${S.peek ? `<div class="peekbar">${PEEK_IC}<span><b>잠깐 보기</b> · 원래 선택은 그대로 있어요</span><button type="button" class="chip sm" data-act="peek">돌아가기</button></div>` : ""}
     ${(() => { const hide = allPicked && !S.cloAllShow;
       const bar = allPicked ? `<div class="allpick"><span class="allpick-t">${ICON.ok}장르·옷본·재료·옵션 전부 선택됨<span class="hint">액세서리·특수옵션 제외</span></span><button type="button" class="chip sm" data-act="allpickshow" aria-expanded="${!hide}">${hide?"선택 카드 보기 ▾":"다시 숨기기 ▴"}</button></div>` : "";
       if (hide) return `${bar}<div class="filter-grid fg-solo"><div class="filter-row">${spBlock(optChips, S.cloOpt)}</div></div>`;
@@ -4506,6 +4520,7 @@ document.addEventListener("click", e => {
   if (d.act==="sortpop"){ S.sortOpen = !S.sortOpen; S.legendOpen = false; render(); return; }
   if (d.act==="needpick"){ const p = S.needPick || []; S.needPick = p.includes(d.k) ? p.filter(x => x !== d.k) : [...p, d.k]; remember(); render(); return; }
   if (d.clopin){ const [id, w] = d.clopin.split("|"); setCloPin(+id, w); render(); return; }
+  if (d.act==="peek"){ togglePeek(); return; }
   if (d.act==="sortreset"){ S.cloSort = null; remember(); render(); return; }
   if (d.act==="sortmv"){ const ks = cloSortKeys(), i = ks.indexOf(d.k), j = i + (+d.dir); if (i < 0 || j < 0 || j >= ks.length) return; [ks[i], ks[j]] = [ks[j], ks[i]]; S.cloSort = ks; remember(); render(); return; }
   if (d.act==="golegend"){ S.tab="tool"; S.recSub="set"; S.homeLegend=true; remember(); render(); setTimeout(() => document.querySelector(".lgic")?.closest(".card")?.scrollIntoView({block:"start",behavior:"smooth"}), 50); return; }

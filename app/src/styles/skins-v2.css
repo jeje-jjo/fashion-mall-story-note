@@ -1313,3 +1313,11 @@ html:not(#_):not(#_):not(#_):not(#_) #clothesList .row-acts { gap: 2px; }
 html:not(#_):not(#_):not(#_):not(#_) .clopin { display: inline-flex; flex-direction: column; gap: 1px; }
 html:not(#_):not(#_):not(#_):not(#_) .clopin button { width: 22px; height: 17px; padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent; color: color-mix(in srgb, var(--fg) 26%, transparent); font-size: 8px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 html:not(#_):not(#_):not(#_):not(#_) .clopin button.on { color: var(--card); background: var(--blue-ink, var(--blue)); }
+
+/* 잠깐 보기(제제 2026-12-22): 눈 모양 버튼 + 보는 동안 선택 카드 위 안내 줄 */
+html:not(#_):not(#_):not(#_):not(#_) .pk-btn { padding: 0 6px !important; min-width: 0; margin-left: 4px; }
+html:not(#_):not(#_):not(#_):not(#_) .pk-btn.on { background: var(--blue-ink, var(--blue)) !important; border-color: var(--blue-ink, var(--blue)) !important; color: var(--card) !important; }
+html:not(#_):not(#_):not(#_):not(#_) .peekbar { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 5px 8px; font-size: 11.5px; color: var(--fg2); border: 1px dashed color-mix(in srgb, var(--blue) 55%, var(--line)); border-radius: var(--v-rs, 6px); background: color-mix(in srgb, var(--blue) 7%, var(--card)); }
+html:not(#_):not(#_):not(#_):not(#_) .peekbar > span { flex: 1; min-width: 0; }
+html:not(#_):not(#_):not(#_):not(#_) .peekbar svg { flex: none; color: var(--blue-ink, var(--blue)); }
+html:not(#_):not(#_):not(#_):not(#_) .peekbar .chip.sm { height: 24px !important; padding: 0 8px; font-size: 11px; }
