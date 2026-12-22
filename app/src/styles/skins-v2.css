@@ -1310,8 +1310,11 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fccard .fc-line .fc-sc { f
 
 /* 옷 줄 ▲▼(제제 2026-12-22): 맨 위/맨 아래 고정. 즐겨찾기 별 왼쪽에 작게 세로로 */
 html:not(#_):not(#_):not(#_):not(#_) #clothesList .row-acts { gap: 2px; }
-html:not(#_):not(#_):not(#_):not(#_) .clopin { display: inline-flex; flex-direction: column; gap: 1px; }
-html:not(#_):not(#_):not(#_):not(#_) .clopin button { width: 22px; height: 17px; padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent; color: color-mix(in srgb, var(--fg) 26%, transparent); font-size: 8px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html:not(#_):not(#_):not(#_):not(#_) .clopin { display: inline-grid; grid-template-columns: 20px 20px; gap: 1px; }
+html:not(#_):not(#_):not(#_):not(#_) .clopin button { display: grid; place-items: center; }
+html:not(#_):not(#_):not(#_):not(#_) .srt-pop .srt-pin { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); }
+html:not(#_):not(#_):not(#_):not(#_) .srt-pop .srt-pin .chip.sm { padding: 0 8px; }
+html:not(#_):not(#_):not(#_):not(#_) .clopin button { width: 20px; height: 17px; padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent; color: color-mix(in srgb, var(--fg) 26%, transparent); font-size: 8px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 html:not(#_):not(#_):not(#_):not(#_) .clopin button.on { color: var(--card); background: var(--blue-ink, var(--blue)); }
 
 /* 잠깐 보기(제제 2026-12-22): 눈 모양 버튼 + 보는 동안 선택 카드 위 안내 줄 */

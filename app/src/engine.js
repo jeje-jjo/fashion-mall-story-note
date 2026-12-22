@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.63";
+const APP_VER = "1.0.64";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -308,7 +308,7 @@ function showNotice(msg){ const n=$("#notice");
   db.collection("cyear").onSnapshot(s => { S.cyears = s.docs.map(d => ({_id:d.id, ...d.data()})); render(); }, fail);
   [1,2,3,4,5].forEach(n => db.doc(`layslots/s${n}`).onSnapshot(s => { S.laySlots = {...(S.laySlots||{}), [n]: s.exists ? s.data() : null}; render(); }, () => {}));
   db.doc("ui/cloview").onSnapshot(s => { if (!s.exists){ kindSrvFirst = false; return; } const v = s.data(); if (Array.isArray(v.kind)){ S.cloKind = kindSrvFirst ? kindV2(normKinds(v.kind)) : normKinds(v.kind); kindSrvFirst = false; } if (v.st) S.cloSt = v.st; remember(); render(); }, () => {});
-  db.doc("ui/clopin").onSnapshot(s => { if (!s.exists){ const m = cloPin(); /* 동기화 전에 이 기기에서 고정해 둔 것이 있으면 올림 */ if (m.top.length || m.bot.length) writeSerial("ui/clopin", {top: m.top, bot: m.bot, t: Date.now()}).catch(() => {}); return; } const v = s.data(); try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, top: v.top || [], bot: v.bot || []})); }catch(e){} render(); }, () => {});
+  db.doc("ui/clopin").onSnapshot(s => { if (!s.exists){ const m = cloPin(); /* 동기화 전에 이 기기에서 고정해 둔 것이 있으면 올림 */ if (m.top.length || m.bot.length || m.step.length) writeSerial("ui/clopin", {top: m.top, bot: m.bot, step: m.step, t: Date.now()}).catch(() => {}); return; } const v = s.data(); try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, top: v.top || [], bot: v.bot || [], step: v.step || []})); }catch(e){} render(); }, () => {});
   db.doc("ui/coordopen").onSnapshot(s => { if (!s.exists) return; const v = s.data(); S.coordOpen = v.list || []; S.coordHideDone = !!v.hide; render(); }, () => {});
   db.doc("ui/layout").onSnapshot(s => { S.layout = {rects: (s.exists && s.data().rects) || []}; render(); }, () => {});
   /* 칩 순서는 해금 순서로 고정(순서 수정 기능을 뺐으므로 ui/chiporder는 읽지 않음, 문서는 그대로 둠) */
@@ -757,9 +757,11 @@ const CLO_SORT_DEF = CLO_SORT.map(x => x[0]);
 const cloSortKeys = () => { const L = (Array.isArray(S.cloSort) ? S.cloSort : []).filter((k, i, a) => CLO_SORT_DEF.includes(k) && a.indexOf(k) === i); return [...L, ...CLO_SORT_DEF.filter(k => !L.includes(k))]; };
 const SORT_IC = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 13V3M2.5 5l2-2 2 2M11.5 3v10M9.5 11l2 2 2-2"/></svg>`;
 const sortBtn = () => { const ks = cloSortKeys(), mod = ks.join() !== CLO_SORT_DEF.join();
-  return `<span class="lg-w srt-w"><button type="button" class="chip sm lg-btn srt-btn ${S.sortOpen || mod ? "on" : ""}" data-act="sortpop" aria-expanded="${!!S.sortOpen}" aria-label="정렬 순서" title="정렬 순서">${SORT_IC}</button>${S.sortOpen ? `<div class="lg-pop srt-pop" role="dialog" aria-label="정렬 순서"><div class="srt-h"><b>정렬 순서</b><button type="button" class="chip sm" data-act="sortreset" ${mod ? "" : "disabled"}>초기화</button></div>${ks.map((k, i) => `<div class="srt-r"><span class="srt-i">${i + 1}</span><span class="srt-l">${CLO_SORT.find(x => x[0] === k)[1]}</span><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="-1" aria-label="위로" ${i ? "" : "disabled"}>▲</button><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="1" aria-label="아래로" ${i < ks.length - 1 ? "" : "disabled"}>▼</button></div>`).join("")}</div>` : ""}</span>`; };
+  return `<span class="lg-w srt-w"><button type="button" class="chip sm lg-btn srt-btn ${S.sortOpen || mod ? "on" : ""}" data-act="sortpop" aria-expanded="${!!S.sortOpen}" aria-label="정렬 순서" title="정렬 순서">${SORT_IC}</button>${S.sortOpen ? `<div class="lg-pop srt-pop" role="dialog" aria-label="정렬 순서"><div class="srt-h"><b>정렬 순서</b><button type="button" class="chip sm" data-act="sortreset" ${mod ? "" : "disabled"}>초기화</button></div>${ks.map((k, i) => `<div class="srt-r"><span class="srt-i">${i + 1}</span><span class="srt-l">${CLO_SORT.find(x => x[0] === k)[1]}</span><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="-1" aria-label="위로" ${i ? "" : "disabled"}>▲</button><button type="button" class="chip sm" data-act="sortmv" data-k="${k}" data-dir="1" aria-label="아래로" ${i < ks.length - 1 ? "" : "disabled"}>▼</button></div>`).join("")}${(() => { const m = cloPin(), n = m.top.length + m.bot.length + m.step.length; return n ? `<div class="srt-r srt-pin"><span class="srt-l">손으로 옮긴 옷 ${n}벌</span><button type="button" class="chip sm" data-act="pinclear">제자리로</button></div>` : ""; })()}</div>` : ""}</span>`; };
 /* 잠깐 보기(제제 2026-12-22): 지금 선택은 따로 보관해 두고, 칩을 마음대로 바꿔 가며 본다. 다시 누르면 보관한 선택으로 돌아감.
    보는 동안 바꾼 것은 저장·동기화하지 않음(이 기기에서만). S.peek = {cat,pat,mat,opt, rm:줄별 다중, as:선택 카드 펼침} */
+const PIN_IC = (() => { const v = d => `<svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor" aria-hidden="true">${d}</svg>`;
+  return {up: v('<path d="M6 2.5 10.5 9h-9z"/>'), dn: v('<path d="M6 9.5 1.5 3h9z"/>'), top: v('<path d="M1.5 1.5h9v1.6h-9z"/><path d="M6 4.5 10.5 10.5h-9z"/>'), bot: v('<path d="M1.5 8.9h9v1.6h-9z"/><path d="M6 7.5 1.5 1.5h9z"/>')}; })();
 const PEEK_IC = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const peekBtn = () => `<button type="button" class="chip sm lg-btn pk-btn ${S.peek ? "on" : ""}" data-act="peek" aria-pressed="${!!S.peek}" aria-label="잠깐 보기" title="${S.peek ? "원래 선택으로 돌아가기" : "잠깐 보기: 지금 선택은 그대로 두고 칩을 바꿔 가며 보기"}">${PEEK_IC}</button>`;
 function togglePeek(){
@@ -1259,13 +1261,29 @@ function pickAllRows(){ if (!S.rowAvail?.opt?.length) return false;
   return true; }
 /* 옷 줄 손으로 올리기/내리기(제제 2026-12-22): 목록에서 ▲ = 맨 위에 고정, ▼ = 맨 아래에 고정, 다시 누르면 풂.
    정렬 순서보다 먼저 적용. 이 회차 동안만, 이 기기에만 기억(localStorage fms-clopin, 회차가 바뀌면 비움) */
-const cloPin = () => { try{ const m = JSON.parse(localStorage.getItem("fms-clopin") || "null"); if (m && m.run === RUN) return {top: m.top || [], bot: m.bot || []}; }catch(e){} return {top: [], bot: []}; };
-function setCloPin(id, where){ const m = cloPin(), was = m[where].includes(id);
-  m.top = m.top.filter(x => x !== id); m.bot = m.bot.filter(x => x !== id);
-  if (!was){ if (where === "top") m.top.unshift(id); else m.bot.push(id); }
-  try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, ...m})); }catch(e){}
+const cloPin = () => { try{ const m = JSON.parse(localStorage.getItem("fms-clopin") || "null"); if (m && m.run === RUN) return {top: m.top || [], bot: m.bot || [], step: m.step || []}; }catch(e){} return {top: [], bot: [], step: []}; };
+function saveCloPin(m){ try{ localStorage.setItem("fms-clopin", JSON.stringify({run: RUN, ...m})); }catch(e){}
   /* 기기끼리 같게(제제 2026-12-22): 회차 폴더의 ui/clopin. 회차가 바뀌면 새 폴더라 저절로 비어 있음 */
-  if (db) writeSerial("ui/clopin", {top: m.top, bot: m.bot, t: Date.now()}).catch(() => {}); }
+  if (db) writeSerial("ui/clopin", {top: m.top, bot: m.bot, step: m.step, t: Date.now()}).catch(() => {}); }
+function setCloPin(id, where){ const m = cloPin(), was = m[where].includes(id);
+  m.top = m.top.filter(x => x !== id); m.bot = m.bot.filter(x => x !== id); m.step = m.step.filter(x => x.i !== id);
+  if (!was){ if (where === "top") m.top.unshift(id); else m.bot.push(id); }
+  saveCloPin(m); }
+/* 한 칸씩 옮기기(제제 2026-12-22): 정렬된 자리에서 몇 칸 옮겼는지(step = [{i:옷 id, n:칸 수}])만 기억한다.
+   정렬·선택이 바뀌어도 "제자리에서 n칸"으로 따라감. 적은 순서대로 차례로 적용. 반대로 눌러 제자리가 되면 기록을 지움.
+   맨 위·맨 아래에 고정된 옷은 그 묶음 안에서 순서를 바꾸고, 묶음 밖으로 나가면 고정을 푼다 */
+let cloMidBase = [];   /* 지금 목록에서 고정 안 된 옷 id(정렬만 된 순서). viewClo가 채움 */
+const applySteps = (ids, steps) => { const L = [...ids]; for (const {i, n} of steps){ const x = L.indexOf(i); if (x < 0 || !n) continue; L.splice(x, 1); L.splice(Math.max(0, Math.min(L.length, x + n)), 0, i); } return L; };
+function stepCloPin(id, dir){ const m = cloPin();
+  for (const w of ["top", "bot"]){ const a = m[w], x = a.indexOf(id); if (x < 0) continue;
+    const y = x + dir; if (y >= 0 && y < a.length){ a[x] = a[y]; a[y] = id; } else if ((w === "top" && dir > 0) || (w === "bot" && dir < 0)) m[w] = a.filter(v => v !== id); else return;
+    return saveCloPin(m); }
+  const others = m.step.filter(v => v.i !== id), base = applySteps(cloMidBase, others), cur = applySteps(cloMidBase, m.step).indexOf(id), x0 = base.indexOf(id);
+  if (cur < 0 || x0 < 0) return;
+  const to = Math.max(0, Math.min(base.length - 1, cur + dir)); if (to === cur) return;
+  m.step = to === x0 ? others : [...others, {i: id, n: to - x0}];
+  saveCloPin(m); }
+function clearCloPin(){ saveCloPin({top: [], bot: [], step: []}); }
 function fcInfoCard(oi){
   const c = DATA.checks[oi]; if (!c) return "";
   const main = checkMain(oi), alt = checkAlt(oi), n = main.filter(facDone).length;
@@ -1853,6 +1871,8 @@ function viewClo(){
   const sortKeys = cloSortKeys();
   const pin = cloPin(), pinV = c => { const t = pin.top.indexOf(c.id); if (t >= 0) return -1e6 + t; const b = pin.bot.indexOf(c.id); return b >= 0 ? 1e6 + b : 0; };
   rows = [...rows].sort((a, b) => { const pv = pinV(a) - pinV(b); if (pv) return pv; for (const k of sortKeys){ const v = SORTF[k](a, b); if (v) return v; } return a.id - b.id; });
+  { const isP = c => pin.top.includes(c.id) || pin.bot.includes(c.id), mid = rows.filter(c => !isP(c)); cloMidBase = mid.map(c => c.id);
+    if (pin.step.length){ const by = new Map(mid.map(c => [c.id, c])); rows = [...rows.filter(c => pin.top.includes(c.id)), ...applySteps(cloMidBase, pin.step).map(i => by.get(i)), ...rows.filter(c => pin.bot.includes(c.id))]; } }
   /* 전투 리스트: 다른 조건은 그대로 두고 목록만 바꿔 보여 줌. 장르가 같은 옷 + 이 전투로 추천한 옷, 추천 → 맞는 조건 많은 순 */
   const btOn = false;  /* 전투는 도구 > 자료 > 전투로 옮김(제제 2026-11-19) */
   const btCs = btOn ? bCond(S.cloBt) : [], btHits = c => btCs.filter(t => termHit(c, t)).length;
@@ -1956,7 +1976,8 @@ function viewClo(){
           </button>
 
           ${c.site ? `<span class="rowvals" aria-hidden="true"><span>품질 ${c.site.q ?? "-"}</span><span>인기 ${c.site.pop ?? "-"}</span><span>${c.site.price!=null ? Number(c.site.price).toLocaleString("ko-KR")+"G" : "-"}</span></span>` : ""}
-          ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); const pt = pin.top.includes(c.id), pb = pin.bot.includes(c.id); return `<span class="row-acts"><span class="clopin"><button type="button" class="${pt ? "on" : ""}" data-clopin="${c.id}|top" aria-pressed="${pt}" aria-label="${pt ? "맨 위 고정 풀기" : "맨 위로"}" title="맨 위로">▲</button><button type="button" class="${pb ? "on" : ""}" data-clopin="${c.id}|bot" aria-pressed="${pb}" aria-label="${pb ? "맨 아래 고정 풀기" : "맨 아래로"}" title="맨 아래로">▼</button></span><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button></span>`; })()}
+          ${/* 넓은 화면(패드·PC)은 펼치지 않고 줄 끝에 동작만(제제 2026-12-02). 휴대폰은 펼침 */ (() => { const on = (S.cloStar || []).includes(c.id); const pt = pin.top.includes(c.id), pb = pin.bot.includes(c.id); return `<span class="row-acts"><span class="clopin">${(() => { const sn = pin.step.find(v => v.i === c.id)?.n || 0; const B = (act, on, lb, ic) => `<button type="button" class="${on ? "on" : ""}" ${act} aria-pressed="${!!on}" aria-label="${lb}" title="${lb}">${ic}</button>`;
+            return B(`data-clostep="${c.id}|-1"`, sn < 0, "한 칸 위로", PIN_IC.up) + B(`data-clopin="${c.id}|top"`, pt, pt ? "맨 위 고정 풀기" : "맨 위로", PIN_IC.top) + B(`data-clostep="${c.id}|1"`, sn > 0, "한 칸 아래로", PIN_IC.dn) + B(`data-clopin="${c.id}|bot"`, pb, pb ? "맨 아래 고정 풀기" : "맨 아래로", PIN_IC.bot); })()}</span><button type="button" class="dv-ic clostar ${on ? "on" : ""}" data-clostar="${c.id}" aria-pressed="${on}" aria-label="${on ? "즐겨찾기 빼기" : "즐겨찾기"}" title="즐겨찾기">${on ? "★" : "☆"}</button></span>`; })()}
           ${bdg.length ? `<button class="iconbtn row-chev" data-oclo="${c.id}" aria-label="자세히">${ICON.chev}</button>` : `<span class="row-chev-sp" aria-hidden="true"></span>`}
         </div>
         ${opened ? `<div class="detail item-detail dv-host clotags">${cloBadgeRows(bdg)}</div>` : ""}
@@ -4521,6 +4542,8 @@ document.addEventListener("click", e => {
   if (d.act==="needpick"){ const p = S.needPick || []; S.needPick = p.includes(d.k) ? p.filter(x => x !== d.k) : [...p, d.k]; remember(); render(); return; }
   if (d.clopin){ const [id, w] = d.clopin.split("|"); setCloPin(+id, w); render(); return; }
   if (d.act==="peek"){ togglePeek(); return; }
+  if (d.clostep){ const [id, n] = d.clostep.split("|"); stepCloPin(+id, +n); render(); return; }
+  if (d.act==="pinclear"){ clearCloPin(); render(); return; }
   if (d.act==="sortreset"){ S.cloSort = null; remember(); render(); return; }
   if (d.act==="sortmv"){ const ks = cloSortKeys(), i = ks.indexOf(d.k), j = i + (+d.dir); if (i < 0 || j < 0 || j >= ks.length) return; [ks[i], ks[j]] = [ks[j], ks[i]]; S.cloSort = ks; remember(); render(); return; }
   if (d.act==="golegend"){ S.tab="tool"; S.recSub="set"; S.homeLegend=true; remember(); render(); setTimeout(() => document.querySelector(".lgic")?.closest(".card")?.scrollIntoView({block:"start",behavior:"smooth"}), 50); return; }
