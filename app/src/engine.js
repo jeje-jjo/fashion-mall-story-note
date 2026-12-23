@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.76";
+const APP_VER = "1.0.77";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -5124,3 +5124,20 @@ export {};
 
 /* 아이콘 설명: 바깥을 누르면 닫힘 */
 document.addEventListener("click", e => { if (S.legendOpen && !e.target.closest?.(".lg-w")){ S.legendOpen = false; render(); } if (S.sortOpen && !e.target.closest?.(".srt-w")){ S.sortOpen = false; render(); } }, true);
+
+/* 새 버전 알림(제제 2026-12-23): 배포가 끝나 새 화면이 올라오면 아래에 [새로고침] 띠를 띄운다.
+   1분마다(화면이 보일 때만) + 앱으로 돌아올 때 index.html을 다시 받아, 거기 적힌 스크립트 파일 이름이 지금 것과 다르면 새 버전.
+   빌드할 때마다 파일 이름 끝의 해시가 바뀌는 것을 이용한다 */
+(() => {
+  const mine = document.querySelector('script[type="module"][src]')?.getAttribute("src"); if (!mine) return;
+  let shown = false, busy = false;
+  const show = () => { if (shown) return; shown = true;
+    const e = document.createElement("div"); e.className = "newver"; e.setAttribute("role", "status");
+    e.innerHTML = `<span>새 버전이 올라왔어요</span><button type="button" class="chip sm" data-act="reload">${RELOAD_IC}새로고침</button><button type="button" class="newver-x" aria-label="닫기">${ICON.x}</button>`;
+    e.querySelector(".newver-x").addEventListener("click", ev => { ev.stopPropagation(); e.remove(); });
+    document.body.append(e); };
+  const check = async () => { if (shown || busy || document.hidden) return; busy = true;
+    try{ const r = await fetch(`${location.pathname}?v=${Date.now()}`, {cache: "no-store"}); if (r.ok){ const m = (await r.text()).match(/<script[^>]+type="module"[^>]+src="([^"]+)"/); if (m && m[1] !== mine) show(); } }catch(e){}
+    busy = false; };
+  setInterval(check, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
