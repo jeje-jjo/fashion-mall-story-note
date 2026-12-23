@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.72";
+const APP_VER = "1.0.73";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -912,7 +912,7 @@ function goalNext(){
     const open = x => !btDone(x.i) && !btReady(x.i); let li = -1; L.forEach((x, n) => { if (btReady(x.i) || btDone(x.i)) li = n; });
     const nx = L.slice(li + 1).find(open) || L.find(open); if (!nx) return {on: true, t: ""};
     const sn = !nx.b.stat || nx.b.stat === "-" ? "특기" : nx.b.stat;
-    return {on: true, t: `${nx.g}${nx.name ? `(${nx.name})` : ""} · ${sn} ${nf0(nx.b.site.values[2])}`};
+    return {on: true, i: nx.i, t: `${nx.g}${nx.name ? `(${nx.name})` : ""} · ${sn} ${nf0(nx.b.site.values[2])}`};
   }catch(e){ return {on: false}; }
 }
 
@@ -926,7 +926,7 @@ function counts(){
      목표치를 전부 채우면 회차·월만 */
   const hd = `${roundLabel()}${gameDate() ? ` · ${gameDate().y}년${gameDate().m ? ` ${gameDate().m}월` : ""}` : ""}`, gn = goalNext();
   if (!gn.on) $("#sub").textContent = `${hd} · 시설 ${Math.round(fd/ft*100)}% · 신규 손님 옷 ${Math.round(cd/ct*100)}%`;
-  else $("#sub").innerHTML = esc(hd) + (gn.t ? ` · <span class="sub-goal" title="다음에 채울 목표치">${ICON.sword}${esc(gn.t)}</span>` : "");
+  else $("#sub").innerHTML = esc(hd) + (gn.t ? ` · <button type="button" class="sub-goal" data-act="goalnext" data-k="${gn.i}" title="누르면 목표치 채움으로 표시하고 다음 것을 보여 줘요" aria-label="${esc(gn.t)} 목표치 채움 체크">${ICON.sword}${esc(gn.t)}</button>` : "");
   $("#ttl").textContent = ({clo:"의류",fac:"시설",coord:"코디",tool:"도구"})[S.tab] || "";
   $("#saveAll").hidden = true;  /* 머리줄 버튼은 숨김, 도구 > 저장으로 옮김(제제 2026-11-19) */
 }
@@ -4579,6 +4579,8 @@ document.addEventListener("click", e => {
   if (d.act==="needpick"){ const p = S.needPick || []; S.needPick = p.includes(d.k) ? p.filter(x => x !== d.k) : [...p, d.k]; remember(); render(); return; }
   if (d.clopin){ const [id, w] = d.clopin.split("|"); setCloPin(+id, w); render(); return; }
   if (d.act==="peek"){ togglePeek(); return; }
+  /* 머리줄의 다음 목표치를 누르면 바로 채움 체크(제제 2026-12-23). 승리는 목표치 창에서 */
+  if (d.act==="goalnext"){ const k = +d.k; if (!btReady(k) && !btDone(k)) toggleBtReady(k); return; }
   /* 주소 뒤에 시각을 붙여 다시 열어서 기기에 남은 예전 화면 대신 새 버전을 받게 한다 */
   if (d.act==="reload"){ try{ remember(); }catch(e){} location.replace(`${location.pathname}?r=${Date.now()}${location.hash}`); return; }
   if (d.clostep){ const [id, n] = d.clostep.split("|"); stepCloPin(+id, +n); render(); return; }
