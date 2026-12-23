@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.77";
+const APP_VER = "1.0.78";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -770,7 +770,7 @@ function togglePeek(){
   if (!S.peek){ S.peek = {...curSel(), rm: {...S.cloRowMulti}, as: !!S.cloAllShow}; S.cloAllShow = true; }
   else { const k = S.peek; S.cloCat = [...(k.cat||[])]; S.cloPat = [...(k.pat||[])]; S.cloMat = [...(k.mat||[])]; S.cloOpt = [...(k.opt||[])]; S.cloRowMulti = {...(k.rm||{})}; S.cloAllShow = !!k.as; S.peek = null; S.spOut = null; }
   remember(); render(); }
-const legendRow = ([todo, done, cur]) => `<div class="legend bilegend"><span class="clo-n">미완료 <b>${cur}</b>${cur !== todo ? `<i class="clo-all" title="안 고른 특수옵션까지 치면">(${todo})</i>` : ""} <i class="clo-sl">/</i> 완료 <b>${done}</b></span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span>${sortBtn()}${peekBtn()}<button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
+const legendRow = ([todo, done, cur]) => `<div class="legend bilegend"><span class="clo-n">미완료 <b>${cur}</b>${cur !== todo ? `<i class="clo-all" title="안 고른 특수옵션까지 치면">(${todo})</i>` : ""} <i class="clo-sl">/</i> 완료 <b>${done}</b></span><span class="lg-w"><button type="button" class="chip sm lg-btn ${S.legendOpen ? "on" : ""}" data-act="legendpop" aria-expanded="${!!S.legendOpen}" aria-label="아이콘 설명" title="아이콘 설명">${biIcon("guest")}${biIcon("unlock")}${biIcon("sp")}<span class="lg-q">?</span></button>${S.legendOpen ? `<div class="lg-pop" role="dialog" aria-label="아이콘 설명">${LEGEND_ITEMS.map(([k, t]) => `<span>${biIcon(k)}${t}</span>`).join("")}</div>` : ""}</span><span class="lg-grp">${sortBtn()}${peekBtn()}</span><button class="linkbtn" data-act="golegend" style="margin-left:auto;font-size:11.5px">장르 색 보기</button></div>`;
 /* 접힌 줄: 둘째 줄에 아이콘만. 펼치면 아이콘 + 원래 태그 내용(제제 2026-12-02) */
 function cloBadgeData(c){
   const o = optOf(c) || {}, out = [], kt = k => `<span class="tk">${k}</span>`;

@@ -1381,3 +1381,10 @@ html:not(#_):not(#_):not(#_):not(#_) .newver { position: fixed; left: 50%; trans
 html:not(#_):not(#_):not(#_):not(#_) .newver .chip.sm { display: inline-flex; align-items: center; gap: 4px; height: 26px !important; padding: 0 9px; font-size: 11px; background: var(--blue); color: #fff; border-color: var(--blue); }
 html:not(#_):not(#_):not(#_):not(#_) .newver .newver-x { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: var(--fg3); cursor: pointer; }
 html:not(#_):not(#_):not(#_):not(#_) .newver .newver-x svg { width: 13px; height: 13px; }
+
+/* 정렬 + 잠깐 보기 한 묶음(제제 2026-12-23): 둘이 너무 떨어져 있었음 */
+html:not(#_):not(#_):not(#_):not(#_) .lg-grp { display: inline-flex; align-items: center; gap: 0; margin-left: 4px; }
+html:not(#_):not(#_):not(#_):not(#_) .lg-grp .srt-w { margin: 0; display: inline-flex; }
+html:not(#_):not(#_):not(#_):not(#_) .lg-grp .pk-btn { margin-left: -1px; border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+html:not(#_):not(#_):not(#_):not(#_) .lg-grp .srt-btn { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+html:not(#_):not(#_):not(#_):not(#_) .lg-grp :is(.srt-btn, .pk-btn) { padding: 0 8px !important; }
