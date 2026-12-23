@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.75";
+const APP_VER = "1.0.76";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1957,9 +1957,9 @@ function viewClo(){
     const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)) && (rkOn ? rkSel.includes(rkOf(c)) : nm === "all" || canMake(c)));
     const rkRow = S.needRkOpen ? `<div class="needrk" role="group" aria-label="랭크 고르기">${/* 현재 랭크(그때까지 전부)가 기본, 그 뒤 +1~+3만 고름(제제 2026-12-23). 랭크를 안 정했으면 예전처럼 0~끝 */ (() => { const one = n => `<button type="button" class="chip sm ${rkSel.includes(n) ? "on" : ""}" data-needrk="${n}" aria-pressed="${rkSel.includes(n)}">${n}</button>`;
       if (R == null) return Array.from({length: RANK_MAX + 1}, (_, n) => one(n)).join("");
-      const curOn = Array.from({length: R + 1}, (_, n) => n).every(n => rkSel.includes(n));
-      return `<button type="button" class="chip sm ${curOn ? "on" : ""}" data-needrk="cur" aria-pressed="${curOn}" title="현재 ${R}랭크까지">현재 ${R}</button>` + [1, 2, 3].map(k => R + k).filter(n => n <= RANK_MAX).map(one).join(""); })()}<button type="button" class="chip sm needrk-clr" data-act="needrkclr" ${rkOn ? "" : "disabled"}>초기화</button></div>` : "";
-    const rkTxt = (() => { if (R == null) return rkSel.join("·"); const lo = rkSel.filter(n => n <= R), hi = rkSel.filter(n => n > R); return [lo.length === R + 1 ? (R > 0 ? `~${R}` : "0") : lo.join("·"), ...hi].filter(x => x !== "").join("·"); })();
+      const top = rkSel.length ? Math.max(...rkSel) : -1; /* 고른 랭크'까지' 전부(제제 2026-12-23) */
+      return [0, 1, 2, 3].map(k => R + k).filter(n => n <= RANK_MAX).map(n => `<button type="button" class="chip sm ${top === n ? "on" : ""}" data-needrk="${n}" data-upto="1" aria-pressed="${top === n}" title="${n}랭크까지">${n === R ? `현재 ${n}` : `~${n}`}</button>`).join(""); })()}<button type="button" class="chip sm needrk-clr" data-act="needrkclr" ${rkOn ? "" : "disabled"}>초기화</button></div>` : "";
+    const rkTxt = R == null ? rkSel.join("·") : (() => { const t = Math.max(-1, ...rkSel); return t > 0 ? `~${t}` : "0"; })();
     const nmHint = rkOn ? `랭크 ${rkTxt}` : nm === "next" ? `다음 랭크${rankStep?.rank != null ? ` ${gRank(rankStep.rank)}` : ""}까지` : nm === "cur" ? (R != null ? `현재 ${R}랭크까지` : "지금 열린 것") : "";
     const cnt = {}; todo.forEach(c => { const k = c.o; if (!k || k === "없음" || k === "???") return; cnt[k] = (cnt[k] || 0) + 1; });
     /* 순서는 옵션 줄 칩과 같게(opts), 특수옵션은 안 보여 줌(제제 2026-12-02) */
@@ -4509,6 +4509,7 @@ document.addEventListener("click", e => {
   if (d.act === "tcev"){ const k = tcKey(), M = {...(S.trendCol || {})}; if (!k || !M[k]?.c) return; M[k] = {...M[k], ev: !M[k].ev}; tcSave(M); return; }
   if (d.needrk === "cur"){ const R = curRank() ?? 0, G = Array.from({length: R + 1}, (_, n) => n), L = S.needRanks || [], on = G.every(n => L.includes(n));
     S.needRanks = on ? L.filter(n => n > R) : [...new Set([...L, ...G])]; remember(); render(); return; }
+  if (d.needrk != null && d.upto){ S.needRanks = Array.from({length: +d.needrk + 1}, (_, n) => n); remember(); render(); return; }
   if (d.needrk != null){ const n = +d.needrk, L = S.needRanks || []; S.needRanks = L.includes(n) ? L.filter(x => x !== n) : [...L, n]; remember(); render(); return; }
   /* [랭크]를 열 때 고른 랭크가 없으면 0 ~ 현재 랭크를 미리 골라 둠(제제 2026-12-16). 빼는 건 직접 */
   if (d.act === "needrank"){ S.needRkOpen = !S.needRkOpen;
