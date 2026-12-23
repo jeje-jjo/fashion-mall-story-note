@@ -1397,3 +1397,5 @@ html:not(#_):not(#_):not(#_):not(#_) .hdr-ver { font-size: 10.5px; color: var(--
 html:not(#_):not(#_):not(#_):not(#_) .hdr-reload { width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--fg2); }
 html:not(#_):not(#_):not(#_):not(#_) .sync.quiet { flex: none; min-width: 0; padding: 0 2px; margin-right: 4px; gap: 0; overflow: visible; background: none; border: 0; }
 html:not(#_):not(#_):not(#_):not(#_) .sync.quiet i { flex: none; }
+/* 머리줄의 최근에 바꾼 것 아이콘도 뺌(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_) .brandbar #recentBtn { display: none !important; }
