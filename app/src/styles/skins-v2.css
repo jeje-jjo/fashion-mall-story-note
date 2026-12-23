@@ -1371,3 +1371,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-exam {
 html:not(#_):not(#_):not(#_):not(#_) #sub .sub-goal { display: inline-flex; align-items: center; gap: 3px; vertical-align: bottom; font-weight: 600; color: var(--fg); }
 html:not(#_):not(#_):not(#_):not(#_) #sub .sub-goal svg { width: 11px; height: 11px; flex: none; color: var(--blue-ink, var(--blue)); }
 html:not(#_):not(#_):not(#_):not(#_) #sub button.sub-goal { margin: 0; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* 자물쇠를 켜면 잠긴 칩은 숨기고 [다음]만 남김(제제 2026-12-23). .lk는 자물쇠가 켜졌을 때만 붙음 */
+html:not(#_):not(#_):not(#_):not(#_) .cfoldchips .chip.lk:not([data-next]) { display: none !important; }
+html:not(#_):not(#_):not(#_):not(#_) .cfoldchips .chip.lk[data-next] { opacity: 1; }
