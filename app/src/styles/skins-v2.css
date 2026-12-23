@@ -1411,3 +1411,14 @@ html:not(#_):not(#_):not(#_):not(#_) .newver { bottom: auto; top: calc(env(safe-
 /* 머리줄의 버전·새로고침 바로 아래 오른쪽에 붙임: 가운데에 두면 제목을 가림 */
 html:not(#_):not(#_):not(#_):not(#_) .newver { left: auto; right: 12px; translate: none; top: calc(env(safe-area-inset-top, 0px) + 118px); }
 @media (min-width: 740px) { html:not(#_):not(#_):not(#_):not(#_) .newver { top: 72px; right: 34px; } }
+
+/* 자격시험 예측 태그(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_) .extag { display: inline-flex; align-items: center; gap: 3px; margin: 0 6px 3px 0; white-space: nowrap; }
+html:not(#_):not(#_):not(#_):not(#_) .extag small { font-size: 10px; color: var(--fg3); }
+html:not(#_):not(#_):not(#_):not(#_) .rk-exam { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 11.5px; }
+html:not(#_):not(#_):not(#_):not(#_) .rk-exam .k { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--fg2); white-space: nowrap; line-height: 22px; }
+html:not(#_):not(#_):not(#_):not(#_) .rk-exam .k svg { width: 13px; height: 13px; color: light-dark(#B58A33, #D4A867); }
+html:not(#_):not(#_):not(#_):not(#_) .rk-exam .v { display: flex; flex-wrap: wrap; }
+html:not(#_):not(#_):not(#_):not(#_) .toast .toast-exams { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-left: 8px; vertical-align: middle; }
+html:not(#_):not(#_):not(#_):not(#_) .toast .toast-exams > svg { width: 14px; height: 14px; margin-right: 4px; color: light-dark(#B58A33, #D4A867); }
+html:not(#_):not(#_):not(#_):not(#_) .toast .toast-exams .extag { margin: 0 4px 0 0; }

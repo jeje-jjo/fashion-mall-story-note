@@ -156,7 +156,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.83";
+const APP_VER = "1.0.84";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; const h = document.getElementById("hdrVer"); if (h) h.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1819,10 +1819,24 @@ function nextRankStep(avail){
   const allSel = st => { const t = nextTargets(st, avail); return Object.entries(t).every(([k, l]) => l.every(v => (S[ROWF[k]] || []).includes(v))); };
   return list.find(st => !allSel(st)) || null;
 }
+/* 자격시험 예측(제제 2026-12-23): 장르마다 옷(액세서리·특수옵션 옷 제외)이 열리는 랭크를 순서대로 세어
+   10벌째가 열리는 랭크 = 중급, 20벌째가 열리는 랭크 = 상급을 볼 수 있게 되는 랭크. 옷의 랭크 규칙은 필요한 옵션 [랭크]와 같음.
+   돌려주는 값: [{g, lv:"중"|"상", r}] */
+function examForecast(){
+  try{ if (!S.rowAvail) return []; const maps = buildChipRk(), gk = (key, v) => !v || v === "없음" ? 0 : (maps[key].get(v) ?? 0), out = [];
+    const rk = c => Math.min(RANK_MAX, Math.max(maps.cat.get(c.c) ?? 0, gk("pat", c.p), gk("mat", c.m), gk("opt", c.o)));
+    for (const g of EXAM_G()){ const L = DATA.clo.filter(c => c.c === g && !isAcc(c) && c.site?.kind !== "액세서리" && !SP_OPTS.includes(c.o)).map(rk).sort((a, b) => a - b);
+      if (L.length >= 10) out.push({g, lv: "중", r: L[9]}); if (L.length >= 20) out.push({g, lv: "상", r: L[19]}); }
+    return out; }catch(e){ return []; }
+}
+const examTags = L => L.map(x => `<span class="extag">${catTag(x.g)}<small>${x.lv === "중" ? "중급" : "상급"}</small></span>`).join("");
 function rankPanel(){
   const R = curRank();
+  const F = R != null ? examForecast().filter(x => !examDone(x.g, x.lv)) : [], fNow = F.filter(x => x.r <= R), fNext = F.filter(x => x.r === R + 1);
+  const exLine = (k, L) => L.length ? `<div class="rk-exam"><span class="k">${EXAM_IC}${k}</span><span class="v">${examTags(L)}</span></div>` : "";
   return `<div class="rankpick"><div class="sublbl" style="margin:0 0 8px">현재 랭크 <span class="hint">${R != null ? `${R}랭크` : "아직 안 정함"} · 게임 화면 숫자(0~10)</span></div>
     <div class="numpad rankpad">${Array.from({length: RANK_MAX + 1}, (_, i) => i).map(n => `<button type="button" class="${n===R?"on":""}" data-rankset="${n}" aria-pressed="${n===R}">${n}</button>`).join("")}</div>
+    ${exLine(`자격시험 · 지금`, fNow)}${exLine(`자격시험 · ${R + 1}랭크`, fNext)}
     ${R != null ? `<button type="button" class="linkbtn" data-rankclr="1" style="margin-top:8px">랭크 지우기</button>` : ""}</div>`;
 }
 function nextTargets(step, avail){
@@ -4622,7 +4636,9 @@ document.addEventListener("click", e => {
     const bases = (DATA.rankPlan || []).filter(p => p.rank != null && p.base && gRank(p.rank) <= n).map(p => avail.find(k => nk2(k) === nk2(al("recipe", p.base))) || al("recipe", p.base)).filter(Boolean);
     const add = bases.filter(b => !(S.cloPat || []).includes(b));
     if (add.length){ S.cloPat = [...(S.cloPat || []), ...add]; if (S.cloPat.length > 1 && !S.cloMulti) S.cloRowMulti = {...S.cloRowMulti, pat:true}; remember(); }
-    toast(`현재 랭크 ${n}${add.length ? ` · 옷본 ${add.join("·")} 선택` : ""}`); render(); if (up) goCloSoon(() => curRank() === n); return; }
+    toast(`현재 랭크 ${n}${add.length ? ` · 옷본 ${add.join("·")} 선택` : ""}`); render(); /* 랭크를 올리면 그 랭크에서 볼 수 있게 되는 자격시험을 알림에 같이(제제 2026-12-23) */
+    if (up){ const ex = examForecast().filter(x => x.r === n && !examDone(x.g, x.lv)); if (ex.length){ const sp = document.createElement("span"); sp.className = "toast-exams"; sp.innerHTML = `${EXAM_IC}${examTags(ex)}`; $("#toastMsg").append(sp); } }
+    if (up) goCloSoon(() => curRank() === n); return; }
   if (d.rankclr){ mqNowSave({rank: null}); toast("랭크를 지웠어요"); render(); return; }
   /* 맨 위·맨 아래로(제제 2026-11-24): 오른쪽 아래 버튼 */
   if (d.act==="scrolltop"){ scrollTo({top:0, behavior:"smooth"}); return; }
