@@ -1442,3 +1442,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .chip.sm { height: 36px !im
 html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .chip.sm svg { width: 15px; height: 15px; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .newver-x { width: 32px; height: 32px; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .newver-x svg { width: 16px; height: 16px; }
+/* 새 버전 띠: ×를 줄 안에 두니 한쪽으로 밀려 보임 → 오른쪽 위 모서리에 작은 동그라미로 빼고 안쪽 여백은 좌우 같게(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver { padding: 16px 18px 16px 22px; gap: 16px; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .newver-x { position: absolute; top: -11px; right: -11px; width: 24px; height: 24px; border-radius: 50%; background: var(--card); border: 1px solid var(--blue); color: var(--fg2); }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .newver-x svg { width: 11px; height: 11px; }
