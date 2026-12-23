@@ -156,7 +156,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.89";
+const APP_VER = "1.0.90";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; const h = document.getElementById("hdrVer"); if (h) h.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -2005,8 +2005,9 @@ function viewClo(){
     /* 옵션을 누르면 그 옵션이 쓰이는 옷 이름을 장르 색 태그로 아래에(제제 2026-12-23). 임시 체크는 [체크]를 켰을 때만 */
     const useList = (() => { const k = S.needShow; if (S.needCk || !k || !cnt[k]) return "";
       const L = todo.filter(c => c.o === k), tg = c => `<span class="tag cat" style="--c:${CAT_COLOR[c.c] || "#6B7280"}">${esc(cloName(c))}</span>`, grp = (lb, A) => A.length ? `<div class="nuse-g"><span class="k">${lb} ${A.length}</span><span class="v">${A.map(tg).join("")}</span></div>` : "";
-      const spL = L.filter(c => isSp(c) || SP_OPTS.includes(c.m) || SP_OPTS.includes(c.p)), noL = L.filter(c => !spL.includes(c));
-      return `<div class="nuse"><div class="nuse-h"><b>${esc(k)}</b> 쓰는 옷</div>${grp("일반", noL)}${grp("특수옵션", spL)}</div>`; })();
+      /* 우선 = 신규 손님·시설 해제·손님 요청·전투 마네킹 표시가 붙은 옷(제제 2026-12-23), 나머지는 일반 */
+      const MK = ["guest", "guestn", "unlock", "req", "mq"], spL = L.filter(c => cloBadgeData(c).some(x => MK.includes(x[0]))), noL = L.filter(c => !spL.includes(c));
+      return `<div class="nuse"><div class="nuse-h"><b>${esc(k)}</b> 쓰는 옷</div>${grp("우선", spL)}${grp("일반", noL)}</div>`; })();
     /* 특수옵션을 뺀 옷을 전부 만들면 상자를 숨김(제제 2026-12-03). [다음]으로 좁혀서 0이 된 것과 구분하려고 전체 기준으로 셈 */
     const anyLeft = DATA.clo.some(c => !cloDone(c) && (accOn || !isAcc(c)) && c.o && c.o !== "없음" && c.o !== "???" && !SP_OPTS.includes(c.o));
     cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nmHint ? `${nmHint} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px"><button type="button" class="chip sm ${S.needCk ? "on" : ""}" data-act="needck" aria-pressed="${!!S.needCk}" title="켜면 옵션을 눌러 임시 체크, 끄면 눌러서 쓰는 옷 보기">체크</button><button type="button" class="chip sm ${rkOn ? "on" : ""}" data-act="needrank" aria-expanded="${!!S.needRkOpen}">랭크${rkOn ? ` ${rkTxt}` : ""}</button>${rankStep || hasCur ? seg(["전체", ...(hasCur ? ["현재"] : []), ...(rankStep ? ["다음"] : [])], rkOn ? "" : nm === "next" ? "다음" : nm === "cur" ? "현재" : "전체", "needmode") : ""}${o && ks.length > 1 ? seg(["기본", "수량"], byCnt ? "수량" : "기본", "needsort") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
