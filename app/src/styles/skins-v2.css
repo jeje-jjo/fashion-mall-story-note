@@ -1425,3 +1425,5 @@ html:not(#_):not(#_):not(#_):not(#_) .toast .toast-exams .extag { margin: 0 4px 
 html:not(#_):not(#_):not(#_):not(#_) .rn-ex { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-left: 6px; vertical-align: middle; }
 html:not(#_):not(#_):not(#_):not(#_) .rn-ex > svg { width: 13px; height: 13px; margin-right: 3px; color: light-dark(#B58A33, #D4A867); }
 html:not(#_):not(#_):not(#_):not(#_) .rn-ex .extag { margin: 0 3px 0 0; }
+/* 새 버전 띠는 화면 한가운데(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver { top: 50%; left: 50%; right: auto; bottom: auto; translate: -50% -50%; }
