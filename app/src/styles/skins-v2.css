@@ -1366,3 +1366,7 @@ html:not(#_):not(#_):not(#_):not(#_) .toast.cheer #toastGo { background: var(--c
 html:not(#_):not(#_):not(#_):not(#_):not(#_) .toast.cheer .toast-ic { color: var(--cheer); }
 html:not(#_):not(#_):not(#_):not(#_):not(#_) .toast.cheer.ch-rk .toast-ic.toast-rk { color: var(--blue-ink, var(--blue)); }
 html:not(#_):not(#_):not(#_):not(#_):not(#_) .toast.cheer .toast-ic.toast-exam { color: light-dark(#B58A33, #D4A867); }
+
+/* 머리줄의 다음 목표치(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_) #sub .sub-goal { display: inline-flex; align-items: center; gap: 3px; vertical-align: bottom; font-weight: 600; color: var(--fg); }
+html:not(#_):not(#_):not(#_):not(#_) #sub .sub-goal svg { width: 11px; height: 11px; flex: none; color: var(--blue-ink, var(--blue)); }

@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.71";
+const APP_VER = "1.0.72";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -903,13 +903,30 @@ function renameFac(id, nn){
   saveNames({fac:{...S.names.fac, [id]:nn}}).then(() => db && db.collection("log").add({kind:"rename", id, name:nn, from, to:nn, t:Date.now(), synced:false, by:"app"})).catch(() => showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
 }
 
+/* 머리줄용: 목표치를 채운 것의 다음 챌린지. on = 캐주얼 챌린지를 이겼는지, t = "장르(점원) · 능력 점수"(전부 채웠으면 빈 값) */
+function goalNext(){
+  try{
+    const L = DATA.up.staff.map((x, i) => { const m = x.match(/^(.*) \((.*)\)$/); return {i, name: m ? m[1] : x, g: m ? m[2] : "", b: DATA.battles[i]}; }).filter(x => (x.b?.site?.values || []).length);
+    const cas = L.find(x => x.g.replace(/\s/g, "") === "캐주얼") || L[0];
+    if (!cas || !btDone(cas.i)) return {on: false};
+    const open = x => !btDone(x.i) && !btReady(x.i); let li = -1; L.forEach((x, n) => { if (btReady(x.i) || btDone(x.i)) li = n; });
+    const nx = L.slice(li + 1).find(open) || L.find(open); if (!nx) return {on: true, t: ""};
+    const sn = !nx.b.stat || nx.b.stat === "-" ? "특기" : nx.b.stat;
+    return {on: true, t: `${nx.g}${nx.name ? `(${nx.name})` : ""} · ${sn} ${nf0(nx.b.site.values[2])}`};
+  }catch(e){ return {on: false}; }
+}
+
 /* ---------- counts ---------- */
 function counts(){
   buildFC();
   const fd = DATA.fac.filter(facDone).length, ft = DATA.fac.length;
   const tracked = DATA.clo.filter(c => c.done !== null);
   const cd = tracked.filter(cloDone).length, ct = tracked.length;
-  $("#sub").textContent = `${roundLabel()}${gameDate() ? ` · ${gameDate().y}년${gameDate().m ? ` ${gameDate().m}월` : ""}` : ""} · 시설 ${Math.round(fd/ft*100)}% · 신규 손님 옷 ${Math.round(cd/ct*100)}%`;
+  /* 머리줄(제제 2026-12-23): 캐주얼 챌린지를 이긴 뒤에는 시설·옷 % 대신 '다음에 채울 목표치'(장르(점원) · 능력 점수).
+     목표치를 전부 채우면 회차·월만 */
+  const hd = `${roundLabel()}${gameDate() ? ` · ${gameDate().y}년${gameDate().m ? ` ${gameDate().m}월` : ""}` : ""}`, gn = goalNext();
+  if (!gn.on) $("#sub").textContent = `${hd} · 시설 ${Math.round(fd/ft*100)}% · 신규 손님 옷 ${Math.round(cd/ct*100)}%`;
+  else $("#sub").innerHTML = esc(hd) + (gn.t ? ` · <span class="sub-goal" title="다음에 채울 목표치">${ICON.sword}${esc(gn.t)}</span>` : "");
   $("#ttl").textContent = ({clo:"의류",fac:"시설",coord:"코디",tool:"도구"})[S.tab] || "";
   $("#saveAll").hidden = true;  /* 머리줄 버튼은 숨김, 도구 > 저장으로 옮김(제제 2026-11-19) */
 }
