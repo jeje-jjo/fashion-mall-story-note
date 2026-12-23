@@ -1436,3 +1436,9 @@ html:not(#_):not(#_):not(#_):not(#_) .nuse-g { display: flex; align-items: flex-
 html:not(#_):not(#_):not(#_):not(#_) .nuse-g .k { flex: none; min-width: 54px; font-size: 11px; color: var(--fg3); line-height: 22px; white-space: nowrap; }
 html:not(#_):not(#_):not(#_):not(#_) .nuse-g .v { display: flex; flex-wrap: wrap; gap: 4px; }
 html:not(#_):not(#_):not(#_):not(#_) .nuse-g .tag.cat { font-size: 11px; }
+/* 새 버전 띠를 넉넉하게(제제 2026-12-23): 여백·글씨·버튼 키움 */
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver { gap: 14px; padding: 16px 14px 16px 22px; font-size: 14px; border-radius: calc(var(--v-rs, 8px) + 4px); box-shadow: 0 14px 40px color-mix(in srgb, var(--blue) 45%, transparent), 0 0 0 100vmax color-mix(in srgb, #000 18%, transparent); }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .chip.sm { height: 36px !important; padding: 0 16px; font-size: 13px; gap: 6px; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .chip.sm svg { width: 15px; height: 15px; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .newver-x { width: 32px; height: 32px; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver .newver-x svg { width: 16px; height: 16px; }
