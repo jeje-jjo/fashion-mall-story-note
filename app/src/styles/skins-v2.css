@@ -1399,3 +1399,5 @@ html:not(#_):not(#_):not(#_):not(#_) .sync.quiet { flex: none; min-width: 0; pad
 html:not(#_):not(#_):not(#_):not(#_) .sync.quiet i { flex: none; }
 /* 머리줄의 최근에 바꾼 것 아이콘도 뺌(제제 2026-12-23) */
 html:not(#_):not(#_):not(#_):not(#_) .brandbar #recentBtn { display: none !important; }
+/* 저장 네모는 어느 디자인에서든 초록(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_) .sync.on.quiet i { background: light-dark(#3F9B6C, #6FCB9A) !important; box-shadow: none; }
