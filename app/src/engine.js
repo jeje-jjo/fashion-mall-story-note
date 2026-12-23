@@ -155,7 +155,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.74";
+const APP_VER = "1.0.75";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -1955,8 +1955,12 @@ function viewClo(){
       const g = (key, v) => !v || v === "없음" ? 0 : (maps[key].get(v) ?? 0);
       return c => Math.min(RANK_MAX, Math.max(cm.get(c.c) ?? 0, isAcc(c) ? 0 : g("pat", c.p), g("mat", c.m), g("opt", c.o))); })();
     const todo = DATA.clo.filter(c => !cloDone(c) && (accOn || !isAcc(c)) && (rkOn ? rkSel.includes(rkOf(c)) : nm === "all" || canMake(c)));
-    const rkRow = S.needRkOpen ? `<div class="needrk" role="group" aria-label="랭크 고르기">${Array.from({length: RANK_MAX + 1}, (_, n) => `<button type="button" class="chip sm ${rkSel.includes(n) ? "on" : ""}" data-needrk="${n}" aria-pressed="${rkSel.includes(n)}">${n}</button>`).join("")}<button type="button" class="chip sm needrk-clr" data-act="needrkclr" ${rkOn ? "" : "disabled"}>초기화</button></div>` : "";
-    const nmHint = rkOn ? `랭크 ${rkSel.join("·")}` : nm === "next" ? `다음 랭크${rankStep?.rank != null ? ` ${gRank(rankStep.rank)}` : ""}까지` : nm === "cur" ? (R != null ? `현재 ${R}랭크까지` : "지금 열린 것") : "";
+    const rkRow = S.needRkOpen ? `<div class="needrk" role="group" aria-label="랭크 고르기">${/* 현재 랭크(그때까지 전부)가 기본, 그 뒤 +1~+3만 고름(제제 2026-12-23). 랭크를 안 정했으면 예전처럼 0~끝 */ (() => { const one = n => `<button type="button" class="chip sm ${rkSel.includes(n) ? "on" : ""}" data-needrk="${n}" aria-pressed="${rkSel.includes(n)}">${n}</button>`;
+      if (R == null) return Array.from({length: RANK_MAX + 1}, (_, n) => one(n)).join("");
+      const curOn = Array.from({length: R + 1}, (_, n) => n).every(n => rkSel.includes(n));
+      return `<button type="button" class="chip sm ${curOn ? "on" : ""}" data-needrk="cur" aria-pressed="${curOn}" title="현재 ${R}랭크까지">현재 ${R}</button>` + [1, 2, 3].map(k => R + k).filter(n => n <= RANK_MAX).map(one).join(""); })()}<button type="button" class="chip sm needrk-clr" data-act="needrkclr" ${rkOn ? "" : "disabled"}>초기화</button></div>` : "";
+    const rkTxt = (() => { if (R == null) return rkSel.join("·"); const lo = rkSel.filter(n => n <= R), hi = rkSel.filter(n => n > R); return [lo.length === R + 1 ? (R > 0 ? `~${R}` : "0") : lo.join("·"), ...hi].filter(x => x !== "").join("·"); })();
+    const nmHint = rkOn ? `랭크 ${rkTxt}` : nm === "next" ? `다음 랭크${rankStep?.rank != null ? ` ${gRank(rankStep.rank)}` : ""}까지` : nm === "cur" ? (R != null ? `현재 ${R}랭크까지` : "지금 열린 것") : "";
     const cnt = {}; todo.forEach(c => { const k = c.o; if (!k || k === "없음" || k === "???") return; cnt[k] = (cnt[k] || 0) + 1; });
     /* 순서는 옵션 줄 칩과 같게(opts), 특수옵션은 안 보여 줌(제제 2026-12-02) */
     const ks = opts.map(([k]) => k).filter(k => cnt[k] && !SP_OPTS.includes(k));
@@ -1971,10 +1975,10 @@ function viewClo(){
     const pill = k => `<button type="button" class="npill ${sel.includes(k) ? "on" : ""} ${pk.includes(k) ? "pk" : ""}" data-act="needpick" data-k="${esc(k)}" aria-pressed="${pk.includes(k)}">${esc(k)}<b>${cnt[k]}</b></button>`;
     /* 특수옵션을 뺀 옷을 전부 만들면 상자를 숨김(제제 2026-12-03). [다음]으로 좁혀서 0이 된 것과 구분하려고 전체 기준으로 셈 */
     const anyLeft = DATA.clo.some(c => !cloDone(c) && (accOn || !isAcc(c)) && c.o && c.o !== "없음" && c.o !== "???" && !SP_OPTS.includes(c.o));
-    cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nmHint ? `${nmHint} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px"><button type="button" class="chip sm ${rkOn ? "on" : ""}" data-act="needrank" aria-expanded="${!!S.needRkOpen}">랭크${rkOn ? ` ${rkSel.length}` : ""}</button>${rankStep || hasCur ? seg(["전체", ...(hasCur ? ["현재"] : []), ...(rankStep ? ["다음"] : [])], rkOn ? "" : nm === "next" ? "다음" : nm === "cur" ? "현재" : "전체", "needmode") : ""}${o && ks.length > 1 ? seg(["기본", "수량"], byCnt ? "수량" : "기본", "needsort") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
+    cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nmHint ? `${nmHint} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px"><button type="button" class="chip sm ${rkOn ? "on" : ""}" data-act="needrank" aria-expanded="${!!S.needRkOpen}">랭크${rkOn ? ` ${rkTxt}` : ""}</button>${rankStep || hasCur ? seg(["전체", ...(hasCur ? ["현재"] : []), ...(rankStep ? ["다음"] : [])], rkOn ? "" : nm === "next" ? "다음" : nm === "cur" ? "현재" : "전체", "needmode") : ""}${o && ks.length > 1 ? seg(["기본", "수량"], byCnt ? "수량" : "기본", "needsort") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
       ${rkRow}
       ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>
-        <div class="hint" style="margin-top:8px">${rkOn ? `랭크 ${rkSel.join("·")}에 처음 만들 수 있게 되는 옷 · ` : nm === "next" ? `지금 열린 것 + 현재 랭크 + 다음 랭크${nextG ? `(${esc(nextG)})` : ""}에서 열 수 있는 것 · ` : nm === "cur" ? "지금 열린 것 + 현재 랭크에서 열 수 있는 것 · " : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
+        <div class="hint" style="margin-top:8px">${rkOn ? `랭크 ${rkTxt}에 처음 만들 수 있게 되는 옷 · ` : nm === "next" ? `지금 열린 것 + 현재 랭크 + 다음 랭크${nextG ? `(${esc(nextG)})` : ""}에서 열 수 있는 것 · ` : nm === "cur" ? "지금 열린 것 + 현재 랭크에서 열 수 있는 것 · " : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
         : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
       ${/* 안 쓰는 옵션은 [전체]를 골랐을 때만(제제 2026-12-22) */ o && unused.length && nm === "all" && !rkOn ? `<div class="needun"><span class="sublbl" style="margin:0">안 쓰는 옵션</span><span class="hint">${unused.length}종 · 열린 것 중 위에 없는 것</span><div class="npills">${unused.map(k => `<span class="npill un ${sel.includes(k) ? "on" : ""}">${esc(k)}</span>`).join("")}</div></div>` : ""}
     </div>`;
@@ -4503,9 +4507,12 @@ document.addEventListener("click", e => {
     if (d.tccol) M[k] = {...(M[k] || {}), c: d.tccol}; else delete M[k];
     { const [y, m] = k.split("-").map(Number); S.tcY = y; S.tcM = m; } tcSave(M); return; }
   if (d.act === "tcev"){ const k = tcKey(), M = {...(S.trendCol || {})}; if (!k || !M[k]?.c) return; M[k] = {...M[k], ev: !M[k].ev}; tcSave(M); return; }
+  if (d.needrk === "cur"){ const R = curRank() ?? 0, G = Array.from({length: R + 1}, (_, n) => n), L = S.needRanks || [], on = G.every(n => L.includes(n));
+    S.needRanks = on ? L.filter(n => n > R) : [...new Set([...L, ...G])]; remember(); render(); return; }
   if (d.needrk != null){ const n = +d.needrk, L = S.needRanks || []; S.needRanks = L.includes(n) ? L.filter(x => x !== n) : [...L, n]; remember(); render(); return; }
   /* [랭크]를 열 때 고른 랭크가 없으면 0 ~ 현재 랭크를 미리 골라 둠(제제 2026-12-16). 빼는 건 직접 */
   if (d.act === "needrank"){ S.needRkOpen = !S.needRkOpen;
+    if (S.needRkOpen && curRank() != null) S.needRanks = (S.needRanks || []).filter(n => n <= curRank() + 3); /* 버튼이 없는 랭크는 풀어 둠 */
     if (S.needRkOpen && !(S.needRanks || []).length && curRank() != null) S.needRanks = Array.from({length: Math.min(RANK_MAX, curRank()) + 1}, (_, n) => n);
     remember(); render(); return; }
   if (d.act === "needrkclr"){ S.needRanks = []; remember(); render(); return; }
