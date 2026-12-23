@@ -111,7 +111,7 @@ function autoSaveSel(){
   selTimer = setTimeout(() => { const all = curSel(); S.cloSlot = {...S.cloSlot, all, ...all};
     writeSerial("ui/slots", {slot:S.cloSlot}).catch(() => showNotice("선택을 저장하지 못했어요. 도구 > 저장에서 수동 저장해 주세요.")).finally(() => { selPending = false; }); }, 400);
 }
-const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,cloSort:S.cloSort, peek:S.peek, needPick:S.needPick, pickAllOnce:S.pickAllOnce,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
+const remember = () => { autoSaveSel(); try{ localStorage.setItem("fms-ui", JSON.stringify({spAuto:S.spAuto,cloSort:S.cloSort, peek:S.peek, needPick:S.needPick, needCk:S.needCk, pickAllOnce:S.pickAllOnce,reqX:S.reqX,mqG:S.mqG,tab:S.tab,facType:S.facType,facSt:S.facSt,facSort:S.facSort,facFcSel:S.facFcSel,facFcOpen:S.facFcOpen,facMode:S.facMode,coordHideDone:S.coordHideDone,cloBt:S.cloBt,cloBtView:S.cloBtView,btOpen:S.btOpen,facExpPin:S.facExpPin,...(S.facExpPin?{facExp:S.facExp,facFcOpen:S.facFcOpen}:{}),itemAlt:S.itemAlt,fcMode:S.fcMode,upMode:S.upMode,upQMode:S.upQMode,needMode:S.needMode,needSort:S.needSort,needRanks:S.needRanks,optCntOpen:S.optCntOpen,dvMore:S.dvMore,itemCnt:S.itemCnt,itemSort:S.itemSort,subPopSec:S.subPopSec,uflCardOpen:S.uflCardOpen,rowLock:S.rowLock,setView:S.setView,setAll:S.setAll,upStaff:S.upStaff,upOpt:S.upOpt,upMulti:S.upMulti,upStaffs:S.upStaffs,goalSt:S.goalSt,guTab:S.guTab,guLast:S.guLast,coModal:S.coModal,itemPick:S.itemPick,cloCat:S.cloCat,cloPat:S.cloPat,cloMat:S.cloMat,cloOpt:S.cloOpt,cloSlot:S.cloSlot,cloExp:S.cloExp,cloExpV2:S.cloExpV2,cloMulti:S.cloMulti,cloAllShow:S.cloAllShow,spFold:S.spFold,cloRowMulti:S.cloRowMulti,cloSt:S.cloSt,cloKind:S.cloKind,cntMode:S.cntMode,recSub:S.recSub,coordSub:S.coordSub,setF:S.setF,setG:S.setG})); }catch(e){} };
 if (S.facType!=="전체" && S.facType!=="우선개량" && !(S.facType in TYPE_COLOR)) S.facType = "전체";
 if (!Array.isArray(S.cloCat)) S.cloCat = S.cloCat && S.cloCat!=="전체" ? [S.cloCat] : [];
 if (!Array.isArray(S.cloPat)) S.cloPat = S.cloPat && S.cloPat!=="전체" ? [S.cloPat] : [];
@@ -156,7 +156,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.87";
+const APP_VER = "1.0.88";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; const h = document.getElementById("hdrVer"); if (h) h.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -2001,12 +2001,17 @@ function viewClo(){
     const nor = byCnt ? [...ks].sort((a, b) => cnt[b] - cnt[a]) : ks, sp = [];
     const total = ks.reduce((a, k) => a + cnt[k], 0);
     const pk = S.needPick || [];   /* 임시 체크(제제 2026-12-18): 누르면 강조, 다시 누르면 풀림. 기기에만 기억 */
-    const pill = k => `<button type="button" class="npill ${sel.includes(k) ? "on" : ""} ${pk.includes(k) ? "pk" : ""}" data-act="needpick" data-k="${esc(k)}" aria-pressed="${pk.includes(k)}">${esc(k)}<b>${cnt[k]}</b></button>`;
+    const pill = k => `<button type="button" class="npill ${sel.includes(k) ? "on" : ""} ${pk.includes(k) ? "pk" : ""}" data-act="${S.needCk ? "needpick" : "needshow"}" data-k="${esc(k)}" aria-pressed="${S.needCk ? pk.includes(k) : S.needShow === k}">${esc(k)}<b>${cnt[k]}</b></button>`.replace('class="npill ', `class="npill ${!S.needCk && S.needShow === k ? "sh" : ""} `);
+    /* 옵션을 누르면 그 옵션이 쓰이는 옷 이름을 장르 색 태그로 아래에(제제 2026-12-23). 임시 체크는 [체크]를 켰을 때만 */
+    const useList = (() => { const k = S.needShow; if (S.needCk || !k || !cnt[k]) return "";
+      const L = todo.filter(c => c.o === k), tg = c => `<span class="tag cat" style="--c:${CAT_COLOR[c.c] || "#6B7280"}">${esc(cloName(c))}</span>`, grp = (lb, A) => A.length ? `<div class="nuse-g"><span class="k">${lb} ${A.length}</span><span class="v">${A.map(tg).join("")}</span></div>` : "";
+      const spL = L.filter(c => isSp(c) || SP_OPTS.includes(c.m) || SP_OPTS.includes(c.p)), noL = L.filter(c => !spL.includes(c));
+      return `<div class="nuse"><div class="nuse-h"><b>${esc(k)}</b> 쓰는 옷</div>${grp("일반", noL)}${grp("특수옵션", spL)}</div>`; })();
     /* 특수옵션을 뺀 옷을 전부 만들면 상자를 숨김(제제 2026-12-03). [다음]으로 좁혀서 0이 된 것과 구분하려고 전체 기준으로 셈 */
     const anyLeft = DATA.clo.some(c => !cloDone(c) && (accOn || !isAcc(c)) && c.o && c.o !== "없음" && c.o !== "???" && !SP_OPTS.includes(c.o));
-    cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nmHint ? `${nmHint} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px"><button type="button" class="chip sm ${rkOn ? "on" : ""}" data-act="needrank" aria-expanded="${!!S.needRkOpen}">랭크${rkOn ? ` ${rkTxt}` : ""}</button>${rankStep || hasCur ? seg(["전체", ...(hasCur ? ["현재"] : []), ...(rankStep ? ["다음"] : [])], rkOn ? "" : nm === "next" ? "다음" : nm === "cur" ? "현재" : "전체", "needmode") : ""}${o && ks.length > 1 ? seg(["기본", "수량"], byCnt ? "수량" : "기본", "needsort") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
+    cntBox = !anyLeft ? "" : `<div class="needopt optcnt ${o ? "is-open" : "is-closed"}"><div class="fhead" style="margin:0;flex-wrap:wrap;gap:6px"><span class="fh-l"><span class="sublbl" style="margin:0">필요한 옵션</span><span class="hint">${nmHint ? `${nmHint} · ` : ""}${total}개 · 옵션 ${ks.length}종</span></span><span class="fh-act" style="gap:6px"><button type="button" class="chip sm ${S.needCk ? "on" : ""}" data-act="needck" aria-pressed="${!!S.needCk}" title="켜면 옵션을 눌러 임시 체크, 끄면 눌러서 쓰는 옷 보기">체크</button><button type="button" class="chip sm ${rkOn ? "on" : ""}" data-act="needrank" aria-expanded="${!!S.needRkOpen}">랭크${rkOn ? ` ${rkTxt}` : ""}</button>${rankStep || hasCur ? seg(["전체", ...(hasCur ? ["현재"] : []), ...(rankStep ? ["다음"] : [])], rkOn ? "" : nm === "next" ? "다음" : nm === "cur" ? "현재" : "전체", "needmode") : ""}${o && ks.length > 1 ? seg(["기본", "수량"], byCnt ? "수량" : "기본", "needsort") : ""}<button class="chip sm fold" data-act="optcnt" aria-expanded="${o}">${o ? "접기" : "펼치기"}</button></span></div>
       ${rkRow}
-      ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>
+      ${o ? (ks.length ? `<div class="npills">${nor.map(pill).join("")}</div>${useList}
         <div class="hint" style="margin-top:8px">${rkOn ? `랭크 ${rkTxt}에 처음 만들 수 있게 되는 옷 · ` : nm === "next" ? `지금 열린 것 + 현재 랭크 + 다음 랭크${nextG ? `(${esc(nextG)})` : ""}에서 열 수 있는 것 · ` : nm === "cur" ? "지금 열린 것 + 현재 랭크에서 열 수 있는 것 · " : ""}완료 안 한 옷 ${todo.length}벌 기준 · 색 칸 = 옵션 줄에서 고른 옵션 · 특수옵션 제외${accOn ? "" : " · 액세서리 제외"}</div>` : `<div class="hint" style="margin-top:8px">남은 옷에 필요한 옵션이 없어요</div>`)
         : (ks.length ? `<div class="hint" style="margin-top:6px">${nor.slice(0, 6).map(k => `${esc(k)} ${cnt[k]}`).join(" · ")}${nor.length > 6 ? " …" : ""}</div>` : "")}
       ${/* 안 쓰는 옵션은 [전체]를 골랐을 때만(제제 2026-12-22) */ o && unused.length && nm === "all" && !rkOn ? `<div class="needun"><span class="sublbl" style="margin:0">안 쓰는 옵션</span><span class="hint">${unused.length}종 · 열린 것 중 위에 없는 것</span><div class="npills">${unused.map(k => `<span class="npill un ${sel.includes(k) ? "on" : ""}">${esc(k)}</span>`).join("")}</div></div>` : ""}
@@ -4615,6 +4620,8 @@ document.addEventListener("click", e => {
   if (d.fced){ S.fcEdit = {...S.fcEdit, [d.fced]: !S.fcEdit[d.fced]}; render(); return; }
   if (d.act==="legendpop"){ S.legendOpen = !S.legendOpen; S.sortOpen = false; render(); return; }
   if (d.act==="sortpop"){ S.sortOpen = !S.sortOpen; S.legendOpen = false; render(); return; }
+  if (d.act==="needck"){ S.needCk = !S.needCk; remember(); render(); return; }
+  if (d.act==="needshow"){ S.needShow = S.needShow === d.k ? null : d.k; render(); return; }
   if (d.act==="needpick"){ const p = S.needPick || []; S.needPick = p.includes(d.k) ? p.filter(x => x !== d.k) : [...p, d.k]; remember(); render(); return; }
   if (d.clopin){ const [id, w] = d.clopin.split("|"); setCloPin(+id, w); render(); return; }
   if (d.act==="peek"){ togglePeek(); return; }

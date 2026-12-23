@@ -1427,3 +1427,12 @@ html:not(#_):not(#_):not(#_):not(#_) .rn-ex > svg { width: 13px; height: 13px; m
 html:not(#_):not(#_):not(#_):not(#_) .rn-ex .extag { margin: 0 3px 0 0; }
 /* 새 버전 띠는 화면 한가운데(제제 2026-12-23) */
 html:not(#_):not(#_):not(#_):not(#_):not(#_) .newver { top: 50%; left: 50%; right: auto; bottom: auto; translate: -50% -50%; }
+
+/* 필요한 옵션: 누른 옵션을 쓰는 옷 목록(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_) .needopt .npill.sh { outline: 2px solid var(--blue); outline-offset: 1px; }
+html:not(#_):not(#_):not(#_):not(#_) .nuse { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--v-rs, 8px); background: color-mix(in srgb, var(--blue) 5%, transparent); }
+html:not(#_):not(#_):not(#_):not(#_) .nuse-h { font-size: 11.5px; color: var(--fg2); margin-bottom: 6px; }
+html:not(#_):not(#_):not(#_):not(#_) .nuse-g { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; }
+html:not(#_):not(#_):not(#_):not(#_) .nuse-g .k { flex: none; min-width: 54px; font-size: 11px; color: var(--fg3); line-height: 22px; white-space: nowrap; }
+html:not(#_):not(#_):not(#_):not(#_) .nuse-g .v { display: flex; flex-wrap: wrap; gap: 4px; }
+html:not(#_):not(#_):not(#_):not(#_) .nuse-g .tag.cat { font-size: 11px; }
