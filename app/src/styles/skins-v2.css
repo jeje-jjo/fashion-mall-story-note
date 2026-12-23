@@ -1401,3 +1401,7 @@ html:not(#_):not(#_):not(#_):not(#_) .sync.quiet i { flex: none; }
 html:not(#_):not(#_):not(#_):not(#_) .brandbar #recentBtn { display: none !important; }
 /* 저장 네모는 어느 디자인에서든 초록(제제 2026-12-23) */
 html:not(#_):not(#_):not(#_):not(#_) .sync.on.quiet i { background: light-dark(#3F9B6C, #6FCB9A) !important; box-shadow: none; }
+
+/* 알림 안 월 넘기기 버튼(제제 2026-12-23) */
+html:not(#_):not(#_):not(#_):not(#_) .toast .toast-cal { display: inline-grid; place-items: center; width: 30px; height: 28px; margin-left: 8px; padding: 0; vertical-align: middle; border: 1px solid var(--blue); border-radius: var(--v-rs, 7px); background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue-ink, var(--blue)); cursor: pointer; }
+html:not(#_):not(#_):not(#_):not(#_) .toast .toast-cal svg { width: 16px; height: 16px; }

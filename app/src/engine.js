@@ -123,6 +123,7 @@ try{ if (localStorage.getItem("fms-v2-multi") !== "1"){ S.cloMulti = true; local
 /* 의류 필터는 열 때마다 전부 접힌 상태로 시작(선택은 유지) */
 /* 의류 장르·옷본·재료·옵션 줄: 기본은 전체 펼침, 접으면 그 상태를 기억(제제 2026-11-19). 예전엔 열 때마다 접혔음 → 한 번만 펼침으로 바꿔 줌 */
 if (!S.cloExpV2 || !S.cloExp || typeof S.cloExp !== "object"){ S.cloExp = {cat:true, pat:true, mat:true, opt:true}; S.cloExpV2 = true; }
+if (innerWidth < 740) S.cloExp = {}; /* 휴대폰은 앱을 열 때 칩 줄 접힘(제제 2026-12-23) */
 S.btOpen = false;
 if (S.facSort==="타입순") S.facSort = "장르순";
 if (S.facSort==="필요 적은순") S.facSort = "좋음 적은순";
@@ -155,7 +156,7 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.81";
+const APP_VER = "1.0.82";
 { const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; const h = document.getElementById("hdrVer"); if (h) h.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
@@ -436,6 +437,18 @@ function toast(msg, undo){
   const t=$("#toast"); t.classList.toggle("solo", !undo); t.classList.add("show");  /* 되돌리기 없는 안내는 글 길이에 맞춘 작은 알약(제제 2026-11-25) */
   /* 되돌리기가 있는 안내는 10초(제제 2026-11-19). 새 안내가 오면 앞 것은 바로 바뀜 */
   clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), undo ? 10000 : 3200);
+  monthNudge();
+}
+/* 월 넘기기 알림(제제 2026-12-23): '자신 있는 챌린지 승리'를 체크한 뒤로는 달을 자주 넘기므로, 뭔가 해서 안내가 뜰 때 달력 버튼을 같이 띄운다.
+   한 번 띄우거나 달을 넘기면 N분(도구 > 화면: 없음·2분·5분, 기기별) 동안은 안 띄움 */
+const MN_KEY = "fms-mnudge", mnMin = () => { try{ const v = localStorage.getItem(MN_KEY); return v == null ? 2 : +v; }catch(e){ return 2; } };
+let mnLast = 0;
+const mnTouch = () => { mnLast = Date.now(); };
+const confWon = () => (S.spDone || []).some(k => k.includes("자신 있는 챌린지 승리")) || (() => { const i = DATA.battles.findIndex((_, j) => bShort(j) === "자신 있는"); return i >= 0 && btDone(i); })();
+function monthNudge(){
+  try{ const n = mnMin(); if (!n || Date.now() - mnLast < n * 60000 || !confWon()) return; const g = gameDate(); if (g && g.y >= 10 && (g.m || 0) >= 3 && g.m < 4) return;
+    mnTouch(); const b = document.createElement("button"); b.type = "button"; b.className = "toast-cal"; b.dataset.act = "gdnext"; b.title = "다음 달로"; b.setAttribute("aria-label", "다음 달로 넘기기"); b.innerHTML = ICON.cal;
+    $("#toastMsg").append(b); $("#toast").classList.remove("solo"); }catch(e){}
 }
 /* 보상(옷본·재료·옵션·특수옵션)을 얻는 완료·승리를 체크하면 1초 뒤 의류 탭으로(제제 2026-11-19). 그 사이 취소하면 안 감 */
 let goCloT = null;
@@ -1250,7 +1263,8 @@ async function toggleFcDone(oi){
   if (on && (S.facFcSel || []).includes(oi + 1)){ let nx = null; for (let n = oi + 2; n <= FC_MAX; n++) if (!fcDone(n-1)){ nx = n; break; }
     S.facFcSel = [...S.facFcSel.filter(n => n !== oi + 1), ...(nx && !S.facFcSel.includes(nx) ? [nx] : [])]; remember(); }  /* 목록(1~20)은 접지 않음(제제 2026-11-19) */
   S.chkscore = {...S.chkscore, [oi]:rec}; render(); toast(last ? `패션 체크 ${oi+1} 완료 · 옵션 전체 · ★수동` : on ? `패션 체크 ${oi+1} 완료${rw ? ` · 의류 필터에 ${rw} 선택` : ""}` : `패션 체크 ${oi+1} 완료 취소${rw ? ` · ${rw} 선택 해제` : ""}`, on ? () => { if (fcDone(oi)) toggleFcDone(oi); } : null);
-  if (on && rw) goCloSoon(() => fcDone(oi)); else clearTimeout(goCloT);
+  /* 패션 체크는 [이동]을 거의 항상 눌러서(클릭 기록 12-23: 88건 중 81건) 바로 의류 목록으로(제제 2026-12-23). 잘못 눌렀으면 알림의 [되돌리기] */
+  clearTimeout(goCloT); if (on && rw){ if (S.tab !== "clo"){ S.tab = "clo"; S.quick = null; if (innerWidth < 740) S.cloExp = {}; remember(); render(); } requestAnimationFrame(scrollCloList); }
   if (db) try{ await writeSerial(`chkscore/k${oi}`, {...rec, t:Date.now(), by:"app"}); }catch(e){ showNotice("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
 }
 /* 지금 할 패션 체크 = 완료한 것 중 가장 큰 번호 + 1(제제 2026-11-19). 그 체크에 걸린 시설 태그에 경고 표시 */
@@ -3972,6 +3986,7 @@ function viewSet(){
     ${row("테마", segB("mode", [["system","시스템"],["light","라이트"],["dark","다크"]]))}
     ${row("글꼴", segB("font", FONT_OPTS))}
     ${row("움직임", segB("motion", [["normal","기본"],["short","짧게"]]))}
+    ${row("월 넘기기 알림", `<div class="seg">${[[0,"없음"],[2,"2분"],[5,"5분"]].map(([v,l]) => `<button type="button" class="${mnMin() === v ? "on" : ""}" data-mnudge="${v}" aria-pressed="${mnMin() === v}">${l}</button>`).join("")}</div>`)}
     ${/* 모양 고르기(제제 2026-12-18): 고르는 줄(전체 옷/추가옵션…, 미완료/완료/전체)과 칩 버튼의 모양. 기본 = 디자인이 정한 모양 */ row("선택 줄", segB("segst", [["auto","기본"],["line","밑줄"],["stitch","박음질"],["box","칸"]]))}
     ${row("버튼", segB("btnst", [["auto","기본"],["round","둥글게"],["square","각지게"],["line","밑줄"]]))}
     ${row("탭 메뉴 말풍선", `<div class="seg">${[0, 2, 3, 4, 5].map(n => `<button type="button" class="${subPopSec() === n ? "on" : ""}" data-subsec="${n}" aria-pressed="${subPopSec() === n}">${n ? n + "초" : "없음"}</button>`).join("")}</div>`)}
@@ -4336,7 +4351,7 @@ document.addEventListener("click", e => {
 document.addEventListener("click", e => {
   /* 목록 줄의 빈 곳(버튼 사이 여백, 항목 알약 옆 빈칸)을 눌러도 상세가 열리게(제제 2026-11-12 클릭 기록: 맥에서 빈 곳 클릭 4%) */
   if (!e.target.closest("button,a,input,select,textarea,label,summary,[role=button],.pill,.tag,.detail")){
-    const wrap = e.target.closest("#view .list > div"), ob = wrap?.querySelector(":scope > .row [data-ofac], :scope > .row [data-oclo]");
+    const wrap = e.target.closest("#view .list > div"), ob = wrap?.querySelector(":scope > .row [data-ofac]"); /* 옷 줄은 빈 곳으로는 안 열림(제제 2026-12-23: 열었다 바로 닫는 실수가 25%). > 화살표로만 */
     if (ob && !window.getSelection()?.toString()){ ob.click(); return; }
   }
   /* 아래 탭 줄 빈 곳(버튼 사이·아래 여백)을 눌러도 가장 가까운 탭으로(제제 2026-11-19) */
@@ -4347,7 +4362,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id==="saveAll" || b.dataset.act==="saveall"){ saveAll(); return; }
   const d = b.dataset;
-  if (d.tab || d.go){ const t = TAB_MAP[d.tab || d.go] || d.tab || d.go; if (OLD_TAB[t]){ S.tab="tool"; S.recSub=OLD_TAB[t]; } else { if (t === "fac" && S.tab !== "fac" && S.facMode === "fc") fcAutoSel(); S.tab = t; } S.confirmSync=false; S.uflCardOpen = false; /* 탭을 옮기면 해금 포인트 카드는 다시 접힘(제제 2026-12-16) */ remember(); render(); scrollTo({top:0}); return; }
+  if (d.tab || d.go){ const t = TAB_MAP[d.tab || d.go] || d.tab || d.go; if (OLD_TAB[t]){ S.tab="tool"; S.recSub=OLD_TAB[t]; } else { if (t === "fac" && S.tab !== "fac" && S.facMode === "fc") fcAutoSel(); if (t === "clo" && S.tab !== "clo" && innerWidth < 740) S.cloExp = {}; /* 휴대폰은 의류에 들어오면 칩 줄을 접어 목록이 바로 보이게(제제 2026-12-23) */ S.tab = t; } S.confirmSync=false; S.uflCardOpen = false; /* 탭을 옮기면 해금 포인트 카드는 다시 접힘(제제 2026-12-16) */ remember(); render(); scrollTo({top:0}); return; }
   if (d.ihb){ S.ih = {...(S.ih||{}), ["b_"+d.ihb]: +d.v}; ihSave(); render(); return; }
   if (d.nm){ if (d.nm==="open") S.nmOpen = !S.nmOpen; if (d.nm==="edit") S.nmEdit = !S.nmEdit; if (d.nm==="all") S.nmAll = !S.nmAll; render(); return; }
   if (d.own){ const [k, v] = d.own.split("|"); const cur = S.own[k] || []; S.nmEdit = true; S.own = {...S.own, [k]: cur.includes(v) ? cur.filter(x => x!==v) : [...cur, v]}; render();
@@ -4587,6 +4602,7 @@ document.addEventListener("click", e => {
   if (d.act==="needpick"){ const p = S.needPick || []; S.needPick = p.includes(d.k) ? p.filter(x => x !== d.k) : [...p, d.k]; remember(); render(); return; }
   if (d.clopin){ const [id, w] = d.clopin.split("|"); setCloPin(+id, w); render(); return; }
   if (d.act==="peek"){ togglePeek(); return; }
+  if (d.mnudge != null){ try{ localStorage.setItem(MN_KEY, d.mnudge); }catch(e){} mnLast = 0; render(); return; }
   /* 머리줄의 다음 목표치를 누르면 바로 채움 체크(제제 2026-12-23). 승리는 목표치 창에서 */
   if (d.act==="goalnext"){ const k = +d.k; if (!btReady(k) && !btDone(k)) toggleBtReady(k); return; }
   /* 주소 뒤에 시각을 붙여 다시 열어서 기기에 남은 예전 화면 대신 새 버전을 받게 한다 */
@@ -4624,6 +4640,7 @@ document.addEventListener("click", e => {
   if (d.gdy){ const y = +d.gdy, g = gameDate(); mqNowSave({year:y, ...(g?.m ? {month:g.m} : {})}); toast(`${y}년${g?.m ? ` ${g.m}월` : ""}`); return; }
   if (d.act==="gdnext" || d.gdm){ const g = gameDate(); let y = g?.y || 1, m;
     /* 다음 달(제제 2026-11-19): 12월 다음은 다음 해 1월. 10년 3월이 끝 */
+    mnTouch();
     if (d.act==="gdnext"){ m = g ? (g.m || 4) + 1 : 4; if (m > 12){ m = 1; y = Math.min(10, y + 1); } if (y >= 10 && m > 3 && g?.y >= 10){ toast("10년 3월이 마지막이에요"); return; } }
     else m = +d.gdm;
     mqNowSave({year:y, month:m}); monthSnap(y, m);
