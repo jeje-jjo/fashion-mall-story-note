@@ -155,8 +155,8 @@ const p40Tag = f => `<span class="tag p40${p40Done(f)?" on":""}" title="40P로 �
 function toggleP40(id){ const f = DATA.fac.find(x => x.id===id); if (!f) return; const on = !p40Done(f);
   persist("fac", id, {p40: on}); toast(on?"40P 업그레이드 체크":"40P 체크 해제"); }
 /* 앱 버전(제제 2026-12-17): 화면 맨 아래 출처 밑에 작게. 배포할 때마다 마지막 자리를 올리고, 배포했다고 알릴 때 이 번호를 같이 말한다 */
-const APP_VER = "1.0.78";
-{ const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; }
+const APP_VER = "1.0.79";
+{ const e = document.getElementById("appVer"); if (e) e.textContent = `v${APP_VER}`; const h = document.getElementById("hdrVer"); if (h) h.textContent = `v${APP_VER}`; }
 const SP_OPTS = ["카모플라주","폼폼","자수","레오파드","보타이","스터드","고블랭","게리코튼","하네스","자수 패치","크로스","나사와 볼트","찐빵"];
 const isSp = c => SP_OPTS.includes(c.o);
 /* 체크 대상: 추가옵션이 있는 옷(시트 반영) + 특수 옵션 옷(노트 전용). 예전 특수옵션 체크(sp)는 읽기만 하고 clo로 합쳐 씀 */
@@ -414,7 +414,7 @@ async function saveAll(){
   btn.disabled = false; btn.textContent = "지금 저장";
   if (bad) showNotice(`${bad}건을 저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.`); else toast(`${w.length}건 모두 저장했어요`);
 }
-function setSync(on, txt){ if (window.__FMS_PREVIEW__) txt = "미리보기"; const el=$("#sync"); el.classList.toggle("on", on); el.querySelector("span").textContent=txt; }
+function setSync(on, txt){ if (window.__FMS_PREVIEW__) txt = "미리보기"; const el=$("#sync"); el.classList.toggle("on", on); el.classList.toggle("quiet", txt === "저장됨"); el.title = txt; el.querySelector("span").textContent=txt; }
 
 /* ---------- actions ---------- */
 let undoFn = null, toastT = null;
@@ -3720,7 +3720,7 @@ function viewTool(){
   const cur = TOOL_SUBS.some(([k]) => k===S.recSub) ? S.recSub : "contest";
   if (cur==="log") subLog(LOG_FULL);
   const pc = pendingList().length;
-  return `<section class="card subnav"><div class="seg wide toolnav">${TOOL_SUBS.map(([k,l]) => `<button class="${cur===k?"on":""}" data-rsub="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>${/* 새로고침(제제 2026-12-22): 패드 홈 화면 앱에는 새로고침이 없어 앱을 껐다 켜야 했음 */ ""}<div class="toolreload"><span class="hint">지금 v${APP_VER}</span><button type="button" class="chip sm" data-act="reload" title="새 버전을 받아 화면을 다시 열어요">${RELOAD_IC}새로고침</button></div></section>
+  return `<section class="card subnav"><div class="seg wide toolnav">${TOOL_SUBS.map(([k,l]) => `<button class="${cur===k?"on":""}" data-rsub="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div></section>
   ${({prog:() => rankUnlockCard() + viewProg() + seasonColCard(), contest:viewContest, calc:viewCalc, ref:viewRef, save:viewSave, log:viewLog, set:viewSet, more:viewMore})[cur]()}`;
 }
 /* 저장(제제 2026-11-19): 흩어져 있던 저장 기능을 한곳에. 진행 백업 파일 · 클릭 기록 · 의류 선택 · 서버에 지금 저장 */
