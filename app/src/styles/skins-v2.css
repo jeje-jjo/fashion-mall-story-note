@@ -1405,3 +1405,9 @@ html:not(#_):not(#_):not(#_):not(#_) .sync.on.quiet i { background: light-dark(#
 /* 알림 안 월 넘기기 버튼(제제 2026-12-23) */
 html:not(#_):not(#_):not(#_):not(#_) .toast .toast-cal { display: inline-grid; place-items: center; width: 30px; height: 28px; margin-left: 8px; padding: 0; vertical-align: middle; border: 1px solid var(--blue); border-radius: var(--v-rs, 7px); background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue-ink, var(--blue)); cursor: pointer; }
 html:not(#_):not(#_):not(#_):not(#_) .toast .toast-cal svg { width: 16px; height: 16px; }
+/* 새 버전 띠는 화면 위쪽 가운데로(제제 2026-12-23): 아래의 완료 알림과 겹치거나 어긋나 보였음 */
+html:not(#_):not(#_):not(#_):not(#_) .newver { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 60px); }
+@media (min-width: 740px) { html:not(#_):not(#_):not(#_):not(#_) .newver { top: 14px; } }
+/* 머리줄의 버전·새로고침 바로 아래 오른쪽에 붙임: 가운데에 두면 제목을 가림 */
+html:not(#_):not(#_):not(#_):not(#_) .newver { left: auto; right: 12px; translate: none; top: calc(env(safe-area-inset-top, 0px) + 118px); }
+@media (min-width: 740px) { html:not(#_):not(#_):not(#_):not(#_) .newver { top: 72px; right: 34px; } }
